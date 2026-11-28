@@ -130,6 +130,7 @@ export default function PcActorCard({
   setClockSections,
   clockState,
   setClockState,
+  nameError = false,
 }) {
   const theme = useTheme();
   const secondary = theme.palette.secondary.main;
@@ -193,6 +194,7 @@ export default function PcActorCard({
           canLevelUpFromExp={canLevelUpFromExp}
           onLevelUpRequest={onLevelUpRequest}
           updateMaxStats={updateMaxStats}
+          nameError={nameError}
         />
       </Card>
 

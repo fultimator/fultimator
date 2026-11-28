@@ -53,6 +53,7 @@ export default function PcActorCardCompact({
   isExpanded = false,
   onToggleEditMode,
   onAddClass: _onAddClass,
+  nameError = false,
   onAddFeature: _onAddFeature,
 }) {
   const { t } = useTranslate();
@@ -188,6 +189,7 @@ export default function PcActorCardCompact({
         canLevelUpFromExp={canLevelUpFromExp}
         onLevelUpRequest={onLevelUpRequest}
         updateMaxStats={updateMaxStats}
+        nameError={nameError}
       />
 
       <PcCompactResources {...sharedProps} />

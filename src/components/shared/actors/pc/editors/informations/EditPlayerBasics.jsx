@@ -39,6 +39,7 @@ export default function EditPlayerBasics({
   advancement,
   onLevelUpRequest,
   db,
+  nameError = false,
 }) {
   const { t } = useTranslate();
   const [imgUrlTemp, setImgUrlTemp] = React.useState(player.info.imgurl);
@@ -146,6 +147,8 @@ export default function EditPlayerBasics({
                 label={t("Name") + ":"}
                 value={player.name}
                 onChange={onChange("name")}
+                error={nameError}
+                helperText={nameError ? t("Name is required") : undefined}
                 slotProps={{
                   input: {
                     readOnly: !isEditMode,
@@ -565,7 +568,20 @@ function EditPlayerLevel({
         sx={{ width: "100%" }}
         value={levelInput}
         type="number"
-        onChange={(e) => setLevelInput(e.target.value)}
+        onChange={(e) => {
+          const raw = e.target.value;
+          setLevelInput(raw);
+          if (!isEditMode || advancement) return;
+          const parsed = parseInt(raw, 10);
+          if (
+            !Number.isNaN(parsed) &&
+            parsed >= MIN_LEVEL &&
+            parsed <= MAX_LEVEL
+          ) {
+            setPlayer((prevState) => ({ ...prevState, lvl: parsed }));
+            updateMaxStats();
+          }
+        }}
         onBlur={commitLevel}
         onKeyDown={(e) => {
           if (e.key === "Enter") {

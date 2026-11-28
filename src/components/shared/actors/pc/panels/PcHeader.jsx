@@ -102,6 +102,7 @@ export function PcNameBar({
   canLevelUpFromExp = false,
   onLevelUpRequest,
   updateMaxStats,
+  nameError = false,
 }) {
   const { t } = useTranslate();
   const theme = useTheme();
@@ -157,20 +158,38 @@ export function PcNameBar({
             onChange={(e) =>
               onUpdate?.((p) => ({ ...p, name: e.target.value }))
             }
+            error={nameError}
+            placeholder={nameError ? t("Name is required") : undefined}
             variant="standard"
             size="small"
             sx={{
               flex: 1,
               minWidth: 0,
-              "& .MuiInputBase-input": { color: "#fff", ...NAME_FONT },
+              "& .MuiInputBase-input": {
+                color: "#fff",
+                ...NAME_FONT,
+                "&::placeholder": {
+                  color: "warning.light",
+                  opacity: 0.95,
+                },
+              },
               "& .MuiInputBase-input:hover": { backgroundColor: "transparent" },
               "& .MuiInput-underline:before": {
-                borderBottomColor: "rgba(255,255,255,0.5)",
+                borderBottomColor: nameError
+                  ? theme.palette.warning.light
+                  : "rgba(255,255,255,0.5)",
+                borderBottomWidth: nameError ? "2px" : undefined,
               },
               "& .MuiInput-underline:hover:before": {
-                borderBottomColor: "#fff",
+                borderBottomColor: nameError
+                  ? theme.palette.warning.light
+                  : "#fff",
               },
-              "& .MuiInput-underline:after": { borderBottomColor: "#fff" },
+              "& .MuiInput-underline:after": {
+                borderBottomColor: nameError
+                  ? theme.palette.warning.light
+                  : "#fff",
+              },
             }}
             slotProps={{ htmlInput: { maxLength: 50 } }}
           />
@@ -240,7 +259,19 @@ export function PcNameBar({
               <Typography sx={LABEL_FONT}>{t("Lvl")}</Typography>
               <TextField
                 value={levelInput}
-                onChange={(e) => setLevelInput(e.target.value)}
+                onChange={(e) => {
+                  const raw = e.target.value;
+                  setLevelInput(raw);
+                  const parsed = parseInt(raw, 10);
+                  if (
+                    !Number.isNaN(parsed) &&
+                    parsed >= MIN_LEVEL &&
+                    parsed <= MAX_LEVEL
+                  ) {
+                    onUpdate?.((p) => ({ ...p, lvl: parsed }));
+                    updateMaxStats?.();
+                  }
+                }}
                 onBlur={commitLevel}
                 onKeyDown={(e) => {
                   if (e.key === "Enter") {

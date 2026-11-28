@@ -6,7 +6,6 @@ import {
   HpResourceIcon,
   MpResourceIcon,
   IpResourceIcon,
-  InitIcon,
   CheckMagicIcon,
 } from "/src/components/icons";
 
@@ -131,7 +130,19 @@ export default function EditManualStats({
       label: t("Max INIT Modifier"),
       value: initModifier,
       onChange: setInitModifier,
-      icon: <InitIcon size={iconSize} color="currentColor" />,
+      icon: (
+        <Box
+          component="img"
+          src="/assets/icons/stats/icon_clock.png"
+          alt=""
+          sx={{
+            width: iconSize,
+            height: iconSize,
+            display: "block",
+            objectFit: "contain",
+          }}
+        />
+      ),
     },
     {
       label: t("Melee Accuracy Modifier"),

@@ -230,6 +230,8 @@ export default function PlayerEdit() {
   const bottomNavRef = useDrawerBottomInset();
   const [savedSnackbarOpen, setSavedSnackbarOpen] = useState(false);
   const [saveErrorSnackbarOpen, setSaveErrorSnackbarOpen] = useState(false);
+  const [nameError, setNameError] = useState(false);
+  const [nameErrorSnackbarOpen, setNameErrorSnackbarOpen] = useState(false);
   const [compactView, setCompactView] = useState(false);
   const [compactViewExpanded, setCompactViewExpanded] = useState(false);
 
@@ -260,7 +262,18 @@ export default function PlayerEdit() {
     isUsingLocalDb || Boolean(user && player && user.uid === player.uid);
   const isEditMode = isOwner && isSheetEditMode;
 
+  useEffect(() => {
+    if (nameError && playerTemp?.name?.trim()) {
+      setNameError(false);
+    }
+  }, [nameError, playerTemp?.name]);
+
   const handleSave = useCallback(async () => {
+    if (!playerTemp?.name?.trim()) {
+      setNameError(true);
+      setNameErrorSnackbarOpen(true);
+      return;
+    }
     const playerToSave = {
       ...playerTemp,
       settings: {
@@ -1119,6 +1132,7 @@ export default function PlayerEdit() {
                   onUpdate={setPlayerTemp}
                   isInteractive={isEditMode}
                   isOwner={isOwner}
+                  nameError={nameError}
                   optionalRules={optionalRules}
                   characterImage={playerTemp.info.imgurl}
                   id="character-sheet-short"
@@ -1160,6 +1174,7 @@ export default function PlayerEdit() {
                 onUpdate={setPlayerTemp}
                 isInteractive={isEditMode}
                 isOwner={isOwner}
+                nameError={nameError}
                 onQuickCheck={handleQuickCheck}
                 characterImage={playerTemp.info.imgurl}
                 updateMaxStats={updateMaxStats}
@@ -1235,6 +1250,7 @@ export default function PlayerEdit() {
             player={playerTemp}
             setPlayer={setPlayerTemp}
             isOwner={isOwner}
+            nameError={nameError}
             optionalRules={optionalRules}
             updateMaxStats={updateMaxStats}
             advancement={advancement}
@@ -2107,6 +2123,21 @@ export default function PlayerEdit() {
           sx={{ width: "100%" }}
         >
           {t("Saved")}
+        </Alert>
+      </Snackbar>
+      <Snackbar
+        open={nameErrorSnackbarOpen}
+        autoHideDuration={4000}
+        onClose={() => setNameErrorSnackbarOpen(false)}
+        anchorOrigin={{ vertical: "bottom", horizontal: "center" }}
+      >
+        <Alert
+          onClose={() => setNameErrorSnackbarOpen(false)}
+          severity="warning"
+          variant="filled"
+          sx={{ width: "100%" }}
+        >
+          {t("Please enter a character name before saving.")}
         </Alert>
       </Snackbar>
       <Snackbar

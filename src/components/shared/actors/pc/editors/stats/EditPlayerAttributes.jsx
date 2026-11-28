@@ -96,7 +96,10 @@ export default function EditPlayerAttributes({
                   sx={{ alignItems: "center" }}
                   size={12}
                 >
-                  <Grid size={3} sx={{ display: "flex", alignItems: "center" }}>
+                  <Grid
+                    size={{ xs: 3, sm: 4, lg: 3 }}
+                    sx={{ display: "flex", alignItems: "center" }}
+                  >
                     <Typography
                       variant="h2"
                       component="div"
@@ -105,8 +108,13 @@ export default function EditPlayerAttributes({
                         display: "flex",
                         flexDirection: { xs: "column", sm: "row" },
                         alignItems: "center",
-                        gap: { xs: 0.35, sm: 1 },
+                        gap: { xs: 0.35, sm: 0.75, lg: 1 },
                         lineHeight: 1,
+                        fontSize: {
+                          sm: "1.2rem",
+                          md: "1.3rem",
+                          lg: "1.5em",
+                        },
                         [theme.breakpoints.down("sm")]: {
                           "& > :last-child": {
                             fontSize: "0.8rem",
@@ -118,7 +126,10 @@ export default function EditPlayerAttributes({
                       <span>{attribute.label}</span>
                     </Typography>
                   </Grid>
-                  <Grid size={9} sx={{ display: "flex", alignItems: "center" }}>
+                  <Grid
+                    size={{ xs: 9, sm: 8, lg: 9 }}
+                    sx={{ display: "flex", alignItems: "center" }}
+                  >
                     <FormControl variant="standard" fullWidth>
                       <Slider
                         marks={attribute.marks}

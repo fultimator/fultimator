@@ -71,18 +71,23 @@ export default function EditPlayerAffinities({
               sm: 10,
             }}
           >
-            <Grid container sx={{ pr: 2, py: 2 }} rowSpacing={2}>
+            <Grid
+              container
+              sx={{ pr: 2, py: 2 }}
+              rowSpacing={2}
+              columnSpacing={2}
+            >
               {Object.keys(typeList).map((type, i, arr) => {
+                const markSx = {
+                  fontSize: { xs: "11px", sm: "13px", md: "15px", lg: "18px" },
+                };
                 const marks =
                   i === arr.length - 1
                     ? [
                         {
                           value: 0,
                           label: (
-                            <Typography
-                              variant="body2"
-                              sx={{ fontSize: { xs: "12px", sm: "18px" } }}
-                            >
+                            <Typography variant="body2" sx={markSx}>
                               {t("Vulnerability")}
                             </Typography>
                           ),
@@ -94,10 +99,7 @@ export default function EditPlayerAffinities({
                         {
                           value: 2,
                           label: (
-                            <Typography
-                              variant="body2"
-                              sx={{ fontSize: { xs: "12px", sm: "18px" } }}
-                            >
+                            <Typography variant="body2" sx={markSx}>
                               {t("Resistance")}
                             </Typography>
                           ),
@@ -105,10 +107,7 @@ export default function EditPlayerAffinities({
                         {
                           value: 3,
                           label: (
-                            <Typography
-                              variant="body2"
-                              sx={{ fontSize: { xs: "12px", sm: "18px" } }}
-                            >
+                            <Typography variant="body2" sx={markSx}>
                               {t("Immunity")}
                             </Typography>
                           ),
@@ -116,10 +115,7 @@ export default function EditPlayerAffinities({
                         {
                           value: 4,
                           label: (
-                            <Typography
-                              variant="body2"
-                              sx={{ fontSize: { xs: "12px", sm: "18px" } }}
-                            >
+                            <Typography variant="body2" sx={markSx}>
                               {t("Absorption")}
                             </Typography>
                           ),
@@ -133,7 +129,7 @@ export default function EditPlayerAffinities({
                 return (
                   <Fragment key={i}>
                     <Grid
-                      size={3}
+                      size={{ xs: 3, sm: 4, lg: 3 }}
                       sx={{ display: "flex", alignItems: "center" }}
                     >
                       <Typography
@@ -144,8 +140,13 @@ export default function EditPlayerAffinities({
                           display: "flex",
                           flexDirection: { xs: "column", sm: "row" },
                           alignItems: "center",
-                          gap: { xs: 0.35, sm: 1 },
+                          gap: { xs: 0.35, sm: 0.75, lg: 1 },
                           lineHeight: 1,
+                          fontSize: {
+                            sm: "1.2rem",
+                            md: "1.3rem",
+                            lg: "1.5em",
+                          },
                           [theme.breakpoints.down("sm")]: {
                             "& > :last-child": {
                               fontSize: "0.8rem",
@@ -170,7 +171,7 @@ export default function EditPlayerAffinities({
                       </Typography>
                     </Grid>
                     <Grid
-                      size={9}
+                      size={{ xs: 9, sm: 8, lg: 9 }}
                       sx={{ display: "flex", alignItems: "center" }}
                     >
                       <FormControl variant="standard" fullWidth>

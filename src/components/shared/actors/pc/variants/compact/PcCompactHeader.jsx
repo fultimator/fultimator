@@ -184,6 +184,7 @@ export default function PcCompactHeader({
   canLevelUpFromExp = false,
   onLevelUpRequest,
   updateMaxStats,
+  nameError = false,
 }) {
   const { t } = useTranslate();
   const theme = useTheme();
@@ -277,6 +278,8 @@ export default function PcCompactHeader({
               onChange={(e) =>
                 onUpdate?.((p) => ({ ...p, name: e.target.value }))
               }
+              error={nameError}
+              placeholder={nameError ? t("Name is required") : undefined}
               variant="standard"
               size="small"
               fullWidth
@@ -289,14 +292,27 @@ export default function PcCompactHeader({
                   fontSize: "1.5rem",
                   fontWeight: "medium",
                   textTransform: "uppercase",
+                  "&::placeholder": {
+                    color: "warning.light",
+                    opacity: 0.95,
+                  },
                 },
                 "& .MuiInput-underline:before": {
-                  borderBottomColor: "rgba(255,255,255,0.5)",
+                  borderBottomColor: nameError
+                    ? theme.palette.warning.light
+                    : "rgba(255,255,255,0.5)",
+                  borderBottomWidth: nameError ? "2px" : undefined,
                 },
                 "& .MuiInput-underline:hover:before": {
-                  borderBottomColor: "#fff",
+                  borderBottomColor: nameError
+                    ? theme.palette.warning.light
+                    : "#fff",
                 },
-                "& .MuiInput-underline:after": { borderBottomColor: "#fff" },
+                "& .MuiInput-underline:after": {
+                  borderBottomColor: nameError
+                    ? theme.palette.warning.light
+                    : "#fff",
+                },
               }}
               slotProps={{ htmlInput: { maxLength: 50 } }}
             />

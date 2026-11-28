@@ -16,6 +16,7 @@ export default function InformationTab({
   advancement,
   onLevelUpRequest,
   db,
+  nameError = false,
 }) {
   return (
     <Box sx={{ display: "flex", flexDirection: "column", gap: 1 }}>
@@ -27,6 +28,7 @@ export default function InformationTab({
         advancement={advancement}
         onLevelUpRequest={onLevelUpRequest}
         db={db}
+        nameError={nameError}
       />
       <EditPlayerTraits
         player={player}
