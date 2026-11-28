@@ -40,6 +40,7 @@ import {
   BottomNavigation,
   BottomNavigationAction,
   Checkbox,
+  Chip,
   Select,
   MenuItem,
   FormControl,
@@ -145,7 +146,8 @@ export default function PlayerEdit() {
 
   const [isSpecialSkillsModalOpen, setIsSpecialSkillsModalOpen] =
     useState(false);
-  const [specialSkillsDraft, setSpecialSkillsDraft] = useState(null);
+  // Override toggles disabled for now (nothing reads specialSkillOverrides):
+  // const [specialSkillsDraft, setSpecialSkillsDraft] = useState(null);
   const [isOptionalRulesModalOpen, setIsOptionalRulesModalOpen] =
     useState(false);
   const [optionalRulesDraft, setOptionalRulesDraft] = useState(null);
@@ -1432,20 +1434,19 @@ export default function PlayerEdit() {
                   )}
 
                   <SettingRow
-                    label={t("Special Skills Overrides")}
-                    hint={t(
-                      "Open a modal with active special skills and override toggles.",
-                    )}
+                    label={t("Special Skills")}
+                    hint={t("View which special skills are active.")}
                   >
                     <Button
                       variant="outlined"
                       size="small"
-                      onClick={() => {
-                        setSpecialSkillsDraft(
-                          playerTemp?.settings?.specialSkillOverrides ?? {},
-                        );
-                        setIsSpecialSkillsModalOpen(true);
-                      }}
+                      // onClick={() => {
+                      //   setSpecialSkillsDraft(
+                      //     playerTemp?.settings?.specialSkillOverrides ?? {},
+                      //   );
+                      //   setIsSpecialSkillsModalOpen(true);
+                      // }}
+                      onClick={() => setIsSpecialSkillsModalOpen(true)}
                     >
                       {t("Open")}
                     </Button>
@@ -1785,32 +1786,34 @@ export default function PlayerEdit() {
         fullWidth
         maxWidth="sm"
       >
-        <DialogTitle>{t("Special Skills Overrides")}</DialogTitle>
+        <DialogTitle>{t("Special Skills")}</DialogTitle>
         <DialogContent dividers>
           <Box sx={{ mt: 1 }}>
             {allSpecialSkills.length > 0 ? (
               allSpecialSkills.map((skillName) => {
                 const activeSkill = activeSpecialSkillMap.get(skillName);
-                const isActive = Boolean(activeSkill);
                 return (
                   <SettingRow
                     key={skillName}
                     label={t(skillName)}
                     hint={
-                      isActive
+                      activeSkill
                         ? `${t("Active in")}: ${activeSkill.classList.join(", ")} • ${t("Highest Level")}: ${activeSkill.level}`
-                        : t(
-                            "Not currently active. Enable to force this special skill behavior.",
-                          )
+                        : t("Not active")
                     }
                     compactControl
                   >
-                    <Checkbox
+                    <Chip
+                      size="small"
+                      color={activeSkill ? "success" : "default"}
+                      label={activeSkill ? t("Active") : t("Inactive")}
+                    />
+                    {/* <Checkbox
                       checked={
-                        isActive ||
+                        Boolean(activeSkill) ||
                         Boolean((specialSkillsDraft ?? {})[skillName])
                       }
-                      disabled={isActive}
+                      disabled={Boolean(activeSkill)}
                       onChange={(e) => {
                         const checked = e.target.checked;
                         setSpecialSkillsDraft((prev) => {
@@ -1823,7 +1826,7 @@ export default function PlayerEdit() {
                           return next;
                         });
                       }}
-                    />
+                    /> */}
                   </SettingRow>
                 );
               })
@@ -1841,9 +1844,9 @@ export default function PlayerEdit() {
         </DialogContent>
         <DialogActions>
           <Button onClick={() => setIsSpecialSkillsModalOpen(false)}>
-            {t("Cancel")}
+            {t("Close")}
           </Button>
-          <Button
+          {/* <Button
             variant="contained"
             onClick={() => {
               updatePlayerSettings((prevSettings) => ({
@@ -1854,7 +1857,7 @@ export default function PlayerEdit() {
             }}
           >
             {t("Apply")}
-          </Button>
+          </Button> */}
         </DialogActions>
       </Dialog>
       <Dialog
