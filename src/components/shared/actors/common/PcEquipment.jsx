@@ -212,6 +212,7 @@ function CompactSection({
 
 function FullSectionHeader({
   label,
+  proficiencies,
   isEditMode,
   onAdd,
   onCompendium,
@@ -246,38 +247,80 @@ function FullSectionHeader({
         >
           {label}
         </Typography>
-        {isEditMode && (
-          <Box sx={{ display: "flex", alignItems: "center", gap: 0.5 }}>
-            <Tooltip title={t("Add Item")}>
-              <IconButton
-                size="small"
-                onClick={onAdd}
-                sx={{
-                  p: "4px",
-                  color: "#fff",
-                  border: "1px solid rgba(255,255,255,0.4)",
-                  borderRadius: "4px",
-                }}
-              >
-                <Add fontSize="small" />
-              </IconButton>
-            </Tooltip>
-            <Tooltip title={t("Open Compendium")}>
-              <IconButton
-                size="small"
-                onClick={onCompendium}
-                sx={{
-                  p: "4px",
-                  color: "#fff",
-                  border: "1px solid rgba(255,255,255,0.4)",
-                  borderRadius: "4px",
-                }}
-              >
-                <SearchIcon fontSize="small" />
-              </IconButton>
-            </Tooltip>
-          </Box>
-        )}
+        <Box sx={{ display: "flex", alignItems: "center", gap: 0.75 }}>
+          {proficiencies?.length > 0 && (
+            <Box sx={{ display: "flex", alignItems: "center", gap: 0.5 }}>
+              {proficiencies.map(({ key, label: profLabel, src, enabled }) => (
+                <Tooltip
+                  key={key}
+                  title={`${profLabel} (${enabled ? "✓" : "✗"})`}
+                >
+                  <Box
+                    sx={{
+                      display: "inline-flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      p: "2px",
+                      borderRadius: "6px",
+                      bgcolor: enabled
+                        ? "rgba(255,255,255,0.16)"
+                        : "rgba(0,0,0,0.25)",
+                      border: enabled
+                        ? "1px solid rgba(255,255,255,0.5)"
+                        : "1px solid rgba(255,255,255,0.14)",
+                    }}
+                  >
+                    <Box
+                      component="img"
+                      src={src}
+                      alt={profLabel}
+                      sx={{
+                        width: { xs: 22, sm: 26 },
+                        height: { xs: 22, sm: 26 },
+                        display: "block",
+                        objectFit: "contain",
+                        opacity: enabled ? 1 : 0.35,
+                        filter: enabled ? "none" : "grayscale(100%)",
+                      }}
+                    />
+                  </Box>
+                </Tooltip>
+              ))}
+            </Box>
+          )}
+          {isEditMode && (
+            <Box sx={{ display: "flex", alignItems: "center", gap: 0.5 }}>
+              <Tooltip title={t("Add Item")}>
+                <IconButton
+                  size="small"
+                  onClick={onAdd}
+                  sx={{
+                    p: "4px",
+                    color: "#fff",
+                    border: "1px solid rgba(255,255,255,0.4)",
+                    borderRadius: "4px",
+                  }}
+                >
+                  <Add fontSize="small" />
+                </IconButton>
+              </Tooltip>
+              <Tooltip title={t("Open Compendium")}>
+                <IconButton
+                  size="small"
+                  onClick={onCompendium}
+                  sx={{
+                    p: "4px",
+                    color: "#fff",
+                    border: "1px solid rgba(255,255,255,0.4)",
+                    borderRadius: "4px",
+                  }}
+                >
+                  <SearchIcon fontSize="small" />
+                </IconButton>
+              </Tooltip>
+            </Box>
+          )}
+        </Box>
       </Box>
     </Grid>
   );
@@ -905,12 +948,59 @@ function CompactTransformingPair({
 
 // --- Full (non-compact) item row ---
 
+function EquippedBadge({ slotLabel, warning = false, tooltip }) {
+  if (!slotLabel) return null;
+  return (
+    <Box
+      component="span"
+      sx={{
+        display: "inline-flex",
+        alignItems: "center",
+        gap: 0.4,
+        flexShrink: 0,
+      }}
+    >
+      <Box
+        component="span"
+        sx={{
+          px: 0.65,
+          py: 0.15,
+          borderRadius: "4px",
+          bgcolor: "primary.main",
+          color: "#fff",
+          fontFamily: "Antonio",
+          fontWeight: 700,
+          fontSize: "0.7rem",
+          lineHeight: 1.2,
+          letterSpacing: "0.04em",
+          textTransform: "uppercase",
+          whiteSpace: "nowrap",
+        }}
+      >
+        {slotLabel}
+      </Box>
+      {warning && (
+        <Tooltip title={tooltip || ""}>
+          <ErrorIcon
+            sx={{
+              fontSize: 15,
+              color: "text.secondary",
+              opacity: 0.85,
+            }}
+          />
+        </Tooltip>
+      )}
+    </Box>
+  );
+}
+
 const FullItemRow = memo(function FullItemRow({
   item,
   source,
   index,
   slotLabel,
   isEditMode,
+  isEquippable = true,
   onEquip,
   onEquipToSlot,
   onDelete,
@@ -925,6 +1015,16 @@ const FullItemRow = memo(function FullItemRow({
   const [menuAnchorEl, setMenuAnchorEl] = useState(null);
   const isEquipped = Boolean(slotLabel);
   const isCustom = source === "customWeapons";
+  const isMartial =
+    Boolean(item?.martial) ||
+    (isCustom &&
+      (item?.customizations ?? []).some((c) =>
+        [
+          "weapon_customization_quick",
+          "weapon_customization_magicdefenseboost",
+          "weapon_customization_powerful",
+        ].includes(c.name),
+      ));
   const isTwoHand = isCustom || item?.hands === 2 || item?.isTwoHand;
   const isWeapon = source === "weapons" || source === "customWeapons";
   const equipType =
@@ -948,13 +1048,35 @@ const FullItemRow = memo(function FullItemRow({
           ? ShieldIcon
           : AccessoryIcon;
 
+  const equipMenuIcon = !isEquippable ? (
+    <Tooltip title={t("Not proficient with this martial item")}>
+      <ErrorIcon
+        fontSize="small"
+        sx={{ mr: 1.5, flexShrink: 0, color: "error.light" }}
+      />
+    </Tooltip>
+  ) : (
+    <RadioButtonUnchecked fontSize="small" sx={{ mr: 1.5, flexShrink: 0 }} />
+  );
+
+  const unproficientEquipped = isEquipped && !isEquippable;
+
   return (
     <ItemRowCard
       variant="outlined"
       onCardClick={() => onPreview?.(item, equipType)}
+      paperSx={
+        isEquipped
+          ? {
+              borderColor: "primary.main",
+              boxShadow: (theme) =>
+                `inset 3px 0 0 ${theme.palette.primary.main}`,
+            }
+          : undefined
+      }
       label={
         <Box
-          sx={{ display: "flex", alignItems: "center", gap: 0.5, minWidth: 0 }}
+          sx={{ display: "flex", alignItems: "center", gap: 0.75, minWidth: 0 }}
         >
           <Typography
             noWrap
@@ -964,10 +1086,21 @@ const FullItemRow = memo(function FullItemRow({
               fontSize: "1rem",
               textTransform: "uppercase",
               lineHeight: 1.3,
+              minWidth: 0,
             }}
           >
             {item?.name || t("Unnamed")}
           </Typography>
+          {isMartial && <Martial />}
+          <EquippedBadge
+            slotLabel={slotLabel}
+            warning={unproficientEquipped}
+            tooltip={
+              unproficientEquipped
+                ? t("Not proficient with this martial item")
+                : undefined
+            }
+          />
         </Box>
       }
       subtitle={<ItemStatSubtitle item={{ ...item, equipType }} />}
@@ -1022,7 +1155,18 @@ const FullItemRow = memo(function FullItemRow({
                     setMenuAnchorEl(null);
                   }}
                 >
-                  <EquipIcon fontSize="small" sx={{ mr: 1.5, flexShrink: 0 }} />
+                  <Box
+                    component="span"
+                    sx={{
+                      mr: 1.5,
+                      display: "inline-flex",
+                      alignItems: "center",
+                      flexShrink: 0,
+                      "& svg": { width: 20, height: 20 },
+                    }}
+                  >
+                    <EquipIcon />
+                  </Box>
                   <ListItemText>{`${t("Unequip")}${slotLabel && slotLabel !== "E" ? ` (${slotLabel})` : ""}`}</ListItemText>
                 </MenuItem>
               ) : source === "weapons" && !isTwoHand ? (
@@ -1035,10 +1179,7 @@ const FullItemRow = memo(function FullItemRow({
                       setMenuAnchorEl(null);
                     }}
                   >
-                    <RadioButtonUnchecked
-                      fontSize="small"
-                      sx={{ mr: 1.5, flexShrink: 0 }}
-                    />
+                    {equipMenuIcon}
                     <ListItemText>{t("Main Hand")}</ListItemText>
                   </MenuItem>,
                   <MenuItem
@@ -1049,10 +1190,7 @@ const FullItemRow = memo(function FullItemRow({
                       setMenuAnchorEl(null);
                     }}
                   >
-                    <RadioButtonUnchecked
-                      fontSize="small"
-                      sx={{ mr: 1.5, flexShrink: 0 }}
-                    />
+                    {equipMenuIcon}
                     <ListItemText>{t("Off Hand")}</ListItemText>
                   </MenuItem>,
                 ]
@@ -1066,10 +1204,7 @@ const FullItemRow = memo(function FullItemRow({
                       setMenuAnchorEl(null);
                     }}
                   >
-                    <RadioButtonUnchecked
-                      fontSize="small"
-                      sx={{ mr: 1.5, flexShrink: 0 }}
-                    />
+                    {equipMenuIcon}
                     <ListItemText>{t("Main Hand")}</ListItemText>
                   </MenuItem>,
                   <MenuItem
@@ -1080,10 +1215,7 @@ const FullItemRow = memo(function FullItemRow({
                       setMenuAnchorEl(null);
                     }}
                   >
-                    <RadioButtonUnchecked
-                      fontSize="small"
-                      sx={{ mr: 1.5, flexShrink: 0 }}
-                    />
+                    {equipMenuIcon}
                     <ListItemText>{t("Off Hand")}</ListItemText>
                   </MenuItem>,
                 ]
@@ -1095,10 +1227,7 @@ const FullItemRow = memo(function FullItemRow({
                     setMenuAnchorEl(null);
                   }}
                 >
-                  <RadioButtonUnchecked
-                    fontSize="small"
-                    sx={{ mr: 1.5, flexShrink: 0 }}
-                  />
+                  {equipMenuIcon}
                   <ListItemText>{t("Equip")}</ListItemText>
                 </MenuItem>
               )}
@@ -1152,6 +1281,7 @@ const FullTransformingPair = memo(function FullTransformingPair({
   index,
   slotLabel,
   isEditMode,
+  isEquippable = true,
   onEdit,
   onEquip,
   onDelete,
@@ -1165,14 +1295,27 @@ const FullTransformingPair = memo(function FullTransformingPair({
   const isEquipped = Boolean(slotLabel);
   const activeForm = item.activeForm === "secondary" ? "secondary" : "primary";
 
-  const buildFormData = (cw, form) =>
-    form === "primary"
+  const buildFormData = (cw, form) => {
+    const martialCustomizations = [
+      "weapon_customization_quick",
+      "weapon_customization_magicdefenseboost",
+      "weapon_customization_powerful",
+    ];
+    const customizations =
+      form === "primary"
+        ? (cw.customizations ?? [])
+        : (cw.secondCurrentCustomizations ?? []);
+    const martial =
+      Boolean(cw.martial) ||
+      customizations.some((c) => martialCustomizations.includes(c.name));
+    return form === "primary"
       ? {
           name: cw.name,
           category: cw.category || "weapon_category_brawling",
           range: cw.range || "weapon_range_melee",
           accuracy: cw.accuracy,
           damage: cw.damage,
+          martial,
           equipType: "custom-weapon",
         }
       : {
@@ -1181,8 +1324,10 @@ const FullTransformingPair = memo(function FullTransformingPair({
           range: cw.secondSelectedRange || "weapon_range_melee",
           accuracy: cw.secondAccuracy ?? cw.accuracy,
           damage: cw.secondDamage ?? cw.damage,
+          martial,
           equipType: "custom-weapon",
         };
+  };
 
   return (
     <>
@@ -1201,12 +1346,21 @@ const FullTransformingPair = memo(function FullTransformingPair({
             >
               <ItemRowCard
                 variant="outlined"
+                paperSx={
+                  isEquipped && isActive
+                    ? {
+                        borderColor: "primary.main",
+                        boxShadow: (theme) =>
+                          `inset 3px 0 0 ${theme.palette.primary.main}`,
+                      }
+                    : undefined
+                }
                 label={
                   <Box
                     sx={{
                       display: "flex",
                       alignItems: "center",
-                      gap: 0.5,
+                      gap: 0.75,
                       minWidth: 0,
                     }}
                   >
@@ -1218,10 +1372,23 @@ const FullTransformingPair = memo(function FullTransformingPair({
                         fontSize: "1rem",
                         textTransform: "uppercase",
                         lineHeight: 1.3,
+                        minWidth: 0,
                       }}
                     >
                       {fd.name}
                     </Typography>
+                    {fd.martial && <Martial />}
+                    {isActive && (
+                      <EquippedBadge
+                        slotLabel={slotLabel}
+                        warning={!isEquippable}
+                        tooltip={
+                          !isEquippable
+                            ? t("Not proficient with this martial item")
+                            : undefined
+                        }
+                      />
+                    )}
                   </Box>
                 }
                 subtitle={<ItemStatSubtitle item={fd} />}
@@ -1271,10 +1438,18 @@ const FullTransformingPair = memo(function FullTransformingPair({
                               setMenuAnchorEl(null);
                             }}
                           >
-                            <MeleeIcon
-                              fontSize="small"
-                              sx={{ mr: 1.5, flexShrink: 0 }}
-                            />
+                            <Box
+                              component="span"
+                              sx={{
+                                mr: 1.5,
+                                display: "inline-flex",
+                                alignItems: "center",
+                                flexShrink: 0,
+                                "& svg": { width: 20, height: 20 },
+                              }}
+                            >
+                              <MeleeIcon />
+                            </Box>
                             <ListItemText>{`${t("Unequip")}${slotLabel ? ` (${slotLabel})` : ""}`}</ListItemText>
                           </MenuItem>
                         ) : (
@@ -1292,10 +1467,27 @@ const FullTransformingPair = memo(function FullTransformingPair({
                               setMenuAnchorEl(null);
                             }}
                           >
-                            <RadioButtonUnchecked
-                              fontSize="small"
-                              sx={{ mr: 1.5, flexShrink: 0 }}
-                            />
+                            {!isEquippable ? (
+                              <Tooltip
+                                title={t(
+                                  "Not proficient with this martial item",
+                                )}
+                              >
+                                <ErrorIcon
+                                  fontSize="small"
+                                  sx={{
+                                    mr: 1.5,
+                                    flexShrink: 0,
+                                    color: "error.light",
+                                  }}
+                                />
+                              </Tooltip>
+                            ) : (
+                              <RadioButtonUnchecked
+                                fontSize="small"
+                                sx={{ mr: 1.5, flexShrink: 0 }}
+                              />
+                            )}
                             <ListItemText>{t("Equip")}</ListItemText>
                           </MenuItem>
                         )}
@@ -2027,16 +2219,24 @@ export default function PcEquipment({
         (item.equipType === "weapon" || item.equipType === "custom-weapon")
       )
         return true;
+      const isMelee =
+        Boolean(item.melee) ||
+        item.range === "melee" ||
+        item.range === "weapon_range_melee";
+      const isRanged =
+        Boolean(item.ranged) ||
+        item.range === "ranged" ||
+        item.range === "weapon_range_ranged";
       return (player.classes ?? []).some((cls) => {
         const m = cls.benefits?.martials;
         if (!m) return false;
         if (
           (item.equipType === "weapon" || item.equipType === "custom-weapon") &&
-          ((item.melee && m.melee) || (item.ranged && m.ranged))
+          ((isMelee && m.melee) || (isRanged && m.ranged))
         )
           return true;
         if (item.equipType === "armor" && m.armor) return true;
-        if (item.equipType === "shield" && m.shield) return true;
+        if (item.equipType === "shield" && (m.shields || m.shield)) return true;
         return false;
       });
     },
@@ -2986,6 +3186,44 @@ export default function PcEquipment({
 
   // ---- full (non-compact) layout ----
   const primary = theme.primary;
+  const hasMartial = (check) =>
+    (player.classes ?? []).some((cls) =>
+      Boolean(cls.benefits?.martials && check(cls.benefits.martials)),
+    );
+  const weaponProficiencies = [
+    {
+      key: "melee",
+      label: t("Martial Melee Weapons"),
+      src: "/assets/icons/martials/icon_prof-melee.png",
+      enabled: hasMartial((m) => m.melee),
+    },
+    {
+      key: "ranged",
+      label: t("Martial Ranged Weapons"),
+      src: "/assets/icons/martials/icon_prof-ranged.png",
+      enabled: hasMartial((m) => m.ranged),
+    },
+  ];
+  const sectionProficiencies = {
+    weapons: weaponProficiencies,
+    customWeapons: weaponProficiencies,
+    shields: [
+      {
+        key: "shields",
+        label: t("Martial Shields"),
+        src: "/assets/icons/martials/icon_prof-shield.png",
+        enabled: hasMartial((m) => m.shields || m.shield),
+      },
+    ],
+    armor: [
+      {
+        key: "armor",
+        label: t("Martial Armor"),
+        src: "/assets/icons/martials/icon_prof-armor.png",
+        enabled: hasMartial((m) => m.armor),
+      },
+    ],
+  };
 
   const body = (
     <Grid container spacing={1} sx={{ p: 0.75, width: "100%" }}>
@@ -2993,6 +3231,7 @@ export default function PcEquipment({
         <React.Fragment key={key}>
           <FullSectionHeader
             label={label}
+            proficiencies={sectionProficiencies[key]}
             isEditMode={canAddItems}
             onAdd={() => handleAddNew(key)}
             onCompendium={() =>
@@ -3022,6 +3261,20 @@ export default function PcEquipment({
                 row.item?.name,
                 row.item,
               );
+              const rowEquipType =
+                row.source === "customWeapons"
+                  ? "custom-weapon"
+                  : row.source === "weapons"
+                    ? "weapon"
+                    : row.source === "shields"
+                      ? "shield"
+                      : row.source === "armor"
+                        ? "armor"
+                        : "accessory";
+              const isRowEquippable = checkIfEquippable({
+                ...row.item,
+                equipType: rowEquipType,
+              });
               if (
                 row.source === "customWeapons" &&
                 isTransformingCustomWeapon(row.item)
@@ -3033,6 +3286,7 @@ export default function PcEquipment({
                     index={row.index}
                     slotLabel={slotLabel}
                     isEditMode={isEditMode}
+                    isEquippable={isRowEquippable}
                     onEdit={openEditDialog}
                     onEquip={handleEquipFull}
                     onDelete={requestDelete}
@@ -3055,6 +3309,7 @@ export default function PcEquipment({
                     index={row.index}
                     slotLabel={slotLabel}
                     isEditMode={isEditMode}
+                    isEquippable={isRowEquippable}
                     onEdit={openEditDialog}
                     onEquip={handleEquipFull}
                     onEquipToSlot={handleEquipToSlot}

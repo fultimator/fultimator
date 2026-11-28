@@ -3,7 +3,7 @@ import { Fragment } from "react";
 import { Box, Grid, FormControl, Slider, Typography } from "@mui/material";
 import { useTranslate } from "/src/translation/translate";
 import SectionCard from "/src/components/shared/actors/common/SectionCard";
-import { TypeIcon, TypeName } from "/src/components/types";
+import { TypeName } from "/src/components/types";
 import { typeList } from "/src/components/typeConstants";
 
 export default function EditPlayerAffinities({
@@ -139,19 +139,31 @@ export default function EditPlayerAffinities({
                       <Typography
                         variant="h2"
                         component="div"
-                        sx={{
+                        sx={(theme) => ({
                           minWidth: "50px",
                           display: "flex",
                           flexDirection: { xs: "column", sm: "row" },
                           alignItems: "center",
-                          gap: { xs: 0.25, sm: 0.5 },
+                          gap: { xs: 0.35, sm: 1 },
                           lineHeight: 1,
-                          "& > :last-child": {
-                            fontSize: { xs: "0.8rem", sm: "inherit" },
+                          [theme.breakpoints.down("sm")]: {
+                            "& > :last-child": {
+                              fontSize: "0.8rem",
+                            },
                           },
-                        }}
+                        })}
                       >
-                        <TypeIcon type={typeKey} />
+                        <Box
+                          component="img"
+                          src={`/assets/icons/affinities/icons/${typeKey}.png`}
+                          alt=""
+                          sx={{
+                            width: "1.1em",
+                            height: "1.1em",
+                            display: "block",
+                            objectFit: "contain",
+                          }}
+                        />
                         <span>
                           <TypeName type={typeKey} />
                         </span>

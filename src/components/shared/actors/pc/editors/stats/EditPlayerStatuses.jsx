@@ -41,6 +41,19 @@ export default function EditPlayerStatuses({ player, setPlayer, isEditMode }) {
     wlpUp: "Willpower is increased by 2",
   };
 
+  const statusIcons = {
+    slow: "/assets/icons/statuses/Slow.webp",
+    dazed: "/assets/icons/statuses/Dazed.webp",
+    enraged: "/assets/icons/statuses/Enraged.webp",
+    weak: "/assets/icons/statuses/Weak.webp",
+    shaken: "/assets/icons/statuses/Shaken.webp",
+    poisoned: "/assets/icons/statuses/Poisoned.webp",
+    dexUp: "/assets/icons/statuses/DexUp.webp",
+    insUp: "/assets/icons/statuses/InsUp.webp",
+    migUp: "/assets/icons/statuses/MigUp.webp",
+    wlpUp: "/assets/icons/statuses/WlpUp.webp",
+  };
+
   return (
     <SectionCard title={t("Statuses")}>
       <Box sx={{ p: 2 }}>
@@ -66,7 +79,25 @@ export default function EditPlayerStatuses({ player, setPlayer, isEditMode }) {
                       disabled={!isEditMode || isImmune}
                     />
                   }
-                  label={t(status.charAt(0).toUpperCase() + status.slice(1))}
+                  label={
+                    <Box
+                      sx={{
+                        display: "inline-flex",
+                        alignItems: "center",
+                        gap: 0.75,
+                      }}
+                    >
+                      <Box
+                        component="img"
+                        src={statusIcons[status]}
+                        alt=""
+                        sx={{ width: 22, height: 22, objectFit: "contain" }}
+                      />
+                      <span>
+                        {t(status.charAt(0).toUpperCase() + status.slice(1))}
+                      </span>
+                    </Box>
+                  }
                   sx={{ marginRight: 2 }}
                 />
                 <Typography

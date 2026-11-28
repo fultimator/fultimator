@@ -57,6 +57,15 @@ export default function EditPlayerImmunities({
     poisoned: "Both Might and Willpower are lowered by 2",
   };
 
+  const immunityIcons = {
+    slow: "/assets/icons/statuses/immunities/SlowImmune.webp",
+    dazed: "/assets/icons/statuses/immunities/DazedImmune.webp",
+    enraged: "/assets/icons/statuses/immunities/EnragedImmune.webp",
+    weak: "/assets/icons/statuses/immunities/WeakImmune.webp",
+    shaken: "/assets/icons/statuses/immunities/ShakenImmune.webp",
+    poisoned: "/assets/icons/statuses/immunities/PoisonedImmune.webp",
+  };
+
   return (
     <SectionCard title={t("Status Effect Immunities")}>
       <Box sx={{ p: 2 }}>
@@ -77,7 +86,25 @@ export default function EditPlayerImmunities({
                     disabled={!isEditMode}
                   />
                 }
-                label={t(status.charAt(0).toUpperCase() + status.slice(1))}
+                label={
+                  <Box
+                    sx={{
+                      display: "inline-flex",
+                      alignItems: "center",
+                      gap: 0.75,
+                    }}
+                  >
+                    <Box
+                      component="img"
+                      src={immunityIcons[status]}
+                      alt=""
+                      sx={{ width: 22, height: 22, objectFit: "contain" }}
+                    />
+                    <span>
+                      {t(status.charAt(0).toUpperCase() + status.slice(1))}
+                    </span>
+                  </Box>
+                }
                 sx={{ marginRight: 2 }}
               />
               <Typography

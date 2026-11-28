@@ -245,11 +245,19 @@ export default function SlotPickerDialog({
       isMartial = (item.customizations ?? []).some((c) =>
         MARTIAL_CUSTOMIZATIONS.includes(c.name),
       );
+      const activeRange =
+        item.activeForm === "secondary" ? item.secondSelectedRange : item.range;
       itemType =
-        item.range === "weapon_range_ranged" ? "rangedWeapon" : "meleeWeapon";
+        activeRange === "weapon_range_ranged" || activeRange === "ranged"
+          ? "rangedWeapon"
+          : "meleeWeapon";
     } else if (source === "weapons") {
       isMartial = item.martial ?? false;
-      itemType = item.ranged ? "rangedWeapon" : "meleeWeapon";
+      const isRanged =
+        item.ranged === true ||
+        item.range === "ranged" ||
+        item.range === "weapon_range_ranged";
+      itemType = isRanged ? "rangedWeapon" : "meleeWeapon";
     } else if (source === "shields") {
       isMartial = item.martial ?? false;
       itemType = "shield";
@@ -276,7 +284,8 @@ export default function SlotPickerDialog({
       if (!martials) continue;
       if (itemType === "meleeWeapon" && martials.melee) return true;
       if (itemType === "rangedWeapon" && martials.ranged) return true;
-      if (itemType === "shield" && martials.shield) return true;
+      if (itemType === "shield" && (martials.shields || martials.shield))
+        return true;
       if (itemType === "armor" && martials.armor) return true;
     }
     return false;

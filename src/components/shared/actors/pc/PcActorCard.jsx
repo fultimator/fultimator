@@ -72,7 +72,7 @@ function PortraitStatsCard({
           updateMaxStats={updateMaxStats}
           scale="sm"
         />
-        <PcAffinities {...sharedProps} />
+        <PcAffinities {...sharedProps} scale="sm" />
       </Paper>
 
       {/* Desktop: portrait + stats side by side in one card */}
@@ -109,7 +109,7 @@ function PortraitStatsCard({
             />
           </Box>
         </Box>
-        <PcAffinities {...sharedProps} />
+        <PcAffinities {...sharedProps} scale="lg" />
       </Paper>
     </>
   );
