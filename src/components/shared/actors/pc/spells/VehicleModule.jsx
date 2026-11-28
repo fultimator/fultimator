@@ -236,19 +236,32 @@ const VehicleModule = memo(
             e.stopPropagation();
             onModuleChange(vehicleIndex, moduleIndex, "equippedSlot", value);
           }}
-          style={{
+          sx={{
             minWidth: 32,
             height: 32,
-            padding: 0,
+            p: 0,
             fontSize: "0.75rem",
             fontWeight: 800,
-            border: "none",
-            color: disabled
-              ? `${theme.primary}44`
+            border: "1px solid",
+            borderColor: disabled
+              ? "rgba(255,255,255,0.2)"
               : isActive
-                ? theme.primary
-                : `${theme.primary}88`,
-            backgroundColor: disabled ? "rgba(255,255,255,0.2)" : theme.white,
+                ? "rgba(255,255,255,0.85)"
+                : "rgba(255,255,255,0.4)",
+            color: disabled
+              ? "rgba(255,255,255,0.35)"
+              : isActive
+                ? "#fff"
+                : "rgba(255,255,255,0.75)",
+            bgcolor: isActive ? "rgba(255,255,255,0.25)" : "transparent",
+            "&:hover": {
+              bgcolor: "rgba(255,255,255,0.2)",
+              borderColor: "rgba(255,255,255,0.8)",
+            },
+            "&.Mui-disabled": {
+              color: "rgba(255,255,255,0.35)",
+              borderColor: "rgba(255,255,255,0.2)",
+            },
           }}
         >
           {label}
@@ -262,15 +275,18 @@ const VehicleModule = memo(
           <Button
             size="small"
             disabled
-            style={{
+            sx={{
               minWidth: 36,
               height: 26,
-              padding: 0,
+              p: 0,
               fontSize: "0.75rem",
               fontWeight: 800,
-              border: "none",
-              color: `${theme.primary}55`,
-              backgroundColor: "rgba(255,255,255,0.3)",
+              border: "1px solid rgba(255,255,255,0.35)",
+              bgcolor: "rgba(255,255,255,0.15)",
+              "&.Mui-disabled": {
+                color: "rgba(255,255,255,0.7)",
+                borderColor: "rgba(255,255,255,0.35)",
+              },
             }}
           >
             {t("mo_abbr")}
@@ -300,17 +316,29 @@ const VehicleModule = memo(
           disabled={!isEquipped && !canEquip}
           onClick={handleEquipToggle}
           size="small"
-          style={{
+          sx={{
             minWidth: 72,
             height: 32,
             fontSize: "0.8rem",
             fontWeight: 800,
-            border: "none",
-            gap: 4,
-            color:
-              !isEquipped && !canEquip ? `${theme.primary}55` : theme.primary,
-            backgroundColor:
-              !isEquipped && !canEquip ? "rgba(255,255,255,0.3)" : theme.white,
+            border: "1px solid",
+            borderColor:
+              !isEquipped && !canEquip
+                ? "rgba(255,255,255,0.2)"
+                : isEquipped
+                  ? "rgba(255,255,255,0.75)"
+                  : "rgba(255,255,255,0.4)",
+            gap: "4px",
+            color: "#fff",
+            bgcolor: isEquipped ? "rgba(255,255,255,0.22)" : "transparent",
+            "&:hover": {
+              bgcolor: "rgba(255,255,255,0.2)",
+              borderColor: "rgba(255,255,255,0.8)",
+            },
+            "&.Mui-disabled": {
+              color: "rgba(255,255,255,0.38)",
+              borderColor: "rgba(255,255,255,0.2)",
+            },
           }}
         >
           {isEquipped ? (
@@ -483,6 +511,7 @@ const VehicleModule = memo(
             onClick={() => setOpen((v) => !v)}
             sx={{
               display: "flex",
+              flexDirection: { xs: "column", sm: "row" },
               alignItems: "stretch",
               minHeight: 44,
               fontSize: "0.9rem",
@@ -528,7 +557,10 @@ const VehicleModule = memo(
                 bgcolor: theme.primary,
                 display: "flex",
                 alignItems: "center",
+                justifyContent: { xs: "flex-end", sm: "flex-start" },
+                flexWrap: { xs: "wrap", sm: "nowrap" },
                 px: "6px",
+                py: { xs: "4px", sm: 0 },
                 gap: 0.25,
                 flexShrink: 0,
                 "& .MuiIconButton-root": {
@@ -544,7 +576,7 @@ const VehicleModule = memo(
             </Box>
           </Box>
           <Collapse in={open}>
-            <Box sx={{ px: 2, py: 1.5 }}>
+            <Box sx={{ px: { xs: 1, sm: 2 }, py: 1.5 }}>
               {!isCustomModule && module.description && (
                 <Box
                   sx={{

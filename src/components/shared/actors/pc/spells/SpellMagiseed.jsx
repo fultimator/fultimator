@@ -506,14 +506,23 @@ function ThemedSpellMagiseed({
                           onMagiseedChange &&
                           onMagiseedChange(isPlanted ? null : seed, index)
                         }
-                        style={{
+                        sx={{
                           minWidth: 64,
                           height: 32,
                           fontSize: "0.75rem",
                           fontWeight: 800,
-                          border: "none",
-                          color: theme.primary,
-                          backgroundColor: theme.white,
+                          border: "1px solid",
+                          borderColor: isPlanted
+                            ? "rgba(255,255,255,0.75)"
+                            : "rgba(255,255,255,0.4)",
+                          color: "#fff",
+                          bgcolor: isPlanted
+                            ? "rgba(255,255,255,0.22)"
+                            : "transparent",
+                          "&:hover": {
+                            bgcolor: "rgba(255,255,255,0.2)",
+                            borderColor: "rgba(255,255,255,0.8)",
+                          },
                         }}
                       >
                         {isPlanted
