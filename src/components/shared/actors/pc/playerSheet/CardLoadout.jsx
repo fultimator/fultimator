@@ -212,11 +212,27 @@ export default function CardLoadout({
         ? (item.secondDamage ?? item.damage)
         : item.damage;
       if (!accuracy?.attr1 || !accuracy?.attr2) return;
+      const itemRange =
+        item.range === "ranged" || item.range === "weapon_range_ranged"
+          ? "ranged"
+          : "melee";
+      const masterySkill =
+        itemRange === "ranged"
+          ? "Ranged Weapon Mastery"
+          : "Melee Weapon Mastery";
+      const masteryBonus = (player?.classes ?? [])
+        .flatMap((c) => c.skills ?? [])
+        .filter((s) => s.specialSkill === masterySkill)
+        .reduce((acc, s) => acc + (s.currentLvl ?? 0), 0);
+      const playerPrec =
+        (itemRange === "ranged"
+          ? player?.modifiers?.rangedPrec
+          : player?.modifiers?.meleePrec) || 0;
       weaponOption = {
         name: item.name || slot,
         attr1: accuracy.attr1,
         attr2: accuracy.attr2,
-        accuracyBonus: accuracy.value ?? 0,
+        accuracyBonus: (accuracy.value ?? 0) + masteryBonus + playerPrec,
         description: item.quality || undefined,
         baseDamage: damage?.value ?? damage ?? 0,
         damageType: damage?.type ?? item.type ?? "physical",
@@ -224,10 +240,7 @@ export default function CardLoadout({
         hands: item.hands,
         category: item.category,
         damageHrZero: damage?.hrZero === true,
-        range:
-          item.range === "ranged" || item.range === "weapon_range_ranged"
-            ? "ranged"
-            : "melee",
+        range: itemRange,
       };
     }
 

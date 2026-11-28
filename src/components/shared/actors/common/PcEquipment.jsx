@@ -2282,7 +2282,10 @@ export default function PcEquipment({
     (weapon) => {
       const attr1 = normalizeAttrKey(weapon.accuracy?.attr1);
       const attr2 = normalizeAttrKey(weapon.accuracy?.attr2);
-      const isRanged = !weapon.melee;
+      const isRanged =
+        weapon.melee !== undefined
+          ? !weapon.melee
+          : weapon.range === "ranged" || weapon.range === "weapon_range_ranged";
       const precModifier = isRanged ? precRangedModifier : precMeleeModifier;
       const damageModifier = isRanged
         ? damageRangedModifier
