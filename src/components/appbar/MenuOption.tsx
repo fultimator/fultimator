@@ -154,6 +154,7 @@ const MenuOption: React.FC<MenuOptionProps> = ({
   };
 
   const signInWithGoogle = async () => {
+    handleClose();
     googleAuthProvider.setCustomParameters({ prompt: "select_account" });
     await handleAuthentication(
       async () => {

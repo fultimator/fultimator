@@ -5,10 +5,26 @@ import { storeAccessToken } from "./platform/web/drive";
 
 const DRIVE_SCOPE = "https://www.googleapis.com/auth/drive.file";
 
+async function signInNativeWithFallback(withDriveScope: boolean) {
+  const scopesOption = withDriveScope ? { scopes: [DRIVE_SCOPE] } : undefined;
+  try {
+    return await FirebaseAuthentication.signInWithGoogle(scopesOption);
+  } catch (error) {
+    const message =
+      (error as { message?: string })?.message?.toLowerCase() ?? "";
+    if (message.includes("cancel") || message.includes("dismiss")) {
+      throw error;
+    }
+    // Fall back to legacy Google Sign-In when Credential Manager is unavailable.
+    return FirebaseAuthentication.signInWithGoogle({
+      useCredentialManager: false,
+      ...scopesOption,
+    });
+  }
+}
+
 export async function signInWithGoogleNative(withDriveScope = false) {
-  const result = await FirebaseAuthentication.signInWithGoogle(
-    withDriveScope ? { scopes: [DRIVE_SCOPE] } : undefined,
-  );
+  const result = await signInNativeWithFallback(withDriveScope);
   const idToken = result.credential?.idToken;
   if (!idToken) {
     throw new Error("Native Google sign-in did not return an idToken");
