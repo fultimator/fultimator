@@ -9,14 +9,9 @@ import {
 } from "../../hooks/useDrawerActions";
 import { useThemeStore } from "../../store/themeStore";
 import {
-  TAB_RAIL_WIDTH,
-  APP_DRAWER_WIDTH,
-} from "../../components/app-drawer/constants";
-import {
   BottomNavigation,
   BottomNavigationAction,
   Grid,
-  Fab,
   Tooltip,
   IconButton,
   Paper,
@@ -177,7 +172,6 @@ export default function NpcEdit() {
   const bottomNavRef = useDrawerBottomInset();
   const [savedSnackbarOpen, setSavedSnackbarOpen] = useState(false);
   const [saveErrorSnackbarOpen, setSaveErrorSnackbarOpen] = useState(false);
-  const isDesktop = useMediaQuery("(min-width: 769px)");
 
   const handleSave = useCallback(async () => {
     try {
@@ -449,244 +443,230 @@ export default function NpcEdit() {
   return (
     <NpcProvider npcData={npcTemp}>
       <Layout unsavedChanges={isUpdated}>
-        {/* Main Grid Container */}
-        {user && isModerator && !isOwner && (
-          <Alert
-            severity="warning"
-            variant="filled"
-            sx={{ marginBottom: "10px" }}
-          >
-            Moderator view
-          </Alert>
-        )}
-
-        {(!isSmallScreen || mobileTab === 0) && (
-          <>
-            <Grid id="edit-section-overview" container spacing={2}>
-              <Grid
-                size={{
-                  xs: 12,
-                  md: 8,
-                }}
-              >
-                <NpcActorCard
-                  npc={npcTemp}
-                  cardRef={prettyRef}
-                  npcImage={npcTemp.imgurl}
-                  collapse={true}
-                  variant="interactive"
-                />
-              </Grid>
-
-              <Grid
-                size={{
-                  xs: 12,
-                  md: 4,
-                }}
-              >
-                <ExplainSkills npc={npcTemp} />
-
-                <Tooltip title={t("Download as Image")}>
-                  <IconButton onClick={() => setExportDialogOpen(true)}>
-                    <Download />
-                  </IconButton>
-                </Tooltip>
-
-                <Tooltip
-                  title={
-                    isLocalNpc ? (
-                      <>
-                        {t("Share URL")}
-                        <br />
-                        {t("Disabled for local")}
-                      </>
-                    ) : (
-                      t("Share URL")
-                    )
-                  }
-                >
-                  <span
-                    onClick={
-                      isLocalNpc
-                        ? () => setLocalShareSnackbarOpen(true)
-                        : undefined
-                    }
-                  >
-                    <IconButton
-                      onClick={() => shareNpc(npc.id)}
-                      disabled={isLocalNpc}
-                    >
-                      <Share />
-                    </IconButton>
-                  </span>
-                </Tooltip>
-
-                <Export name={`${npc.name}`} dataType="npc" data={npc} />
-
-                {!isOwner && (
-                  <Tooltip title={t("Copy and Edit Sheet")} placement="bottom">
-                    <IconButton
-                      aria-label="duplicate"
-                      onClick={() => copyNpc(npcTemp)}
-                    >
-                      <ContentCopy />
-                    </IconButton>
-                  </Tooltip>
-                )}
-
-                {!isLocalNpc && (
-                  <EditPublish
-                    npc={npcTemp}
-                    setNpc={setNpcTemp}
-                    user={user}
-                    isModerator={isModerator}
-                    checkedRules={checkedRules}
-                    rulesDialogOpen={rulesDialogOpen}
-                    handleDialogOpen={handleDialogOpen}
-                    handleDialogClose={handleDialogClose}
-                    handleCheckboxChange={handleCheckboxChange}
-                    publish={publish}
-                    unPublish={unPublish}
-                    updatePublishLanguage={updatePublishLanguage}
-                    isUpdated={isUpdated}
-                  />
-                )}
-                {isOwner && (
-                  <TagList npc={npcTemp} setNpc={setNpcTemp} db={db} />
-                )}
-                {isOwner && <NpcClockList npc={npcTemp} setNpc={setNpcTemp} />}
-              </Grid>
-            </Grid>
-          </>
-        )}
-
-        {/* NPC Edit Options for Creator */}
-        {isOwner && (
-          <>
-            <Box
-              sx={{
-                display: "flex",
-                flexDirection: "column",
-                gap: 2,
-                mt: 2,
-                mb: isSmallScreen ? 24 : 20,
-              }}
-            >
-              {(!isSmallScreen || mobileTab === 1) && (
-                <Box
-                  id="edit-section-basics"
-                  sx={{ display: "flex", flexDirection: "column", gap: 2 }}
-                >
-                  <EditBasics npc={npcTemp} setNpc={setNpcTemp} />
-                </Box>
-              )}
-
-              {(!isSmallScreen || mobileTab === 2) && (
-                <Grid id="edit-section-affinities" container spacing={2}>
-                  <Grid size={{ xs: 12, md: 6 }}>
-                    <SectionCard title={t("Affinity")}>
-                      <Box sx={{ p: 2 }}>
-                        <ExplainAffinities npc={npcTemp} setNpc={setNpcTemp} />
-                        <EditAffinities npc={npcTemp} setNpc={setNpcTemp} />
-                      </Box>
-                    </SectionCard>
-                  </Grid>
-                  <Grid size={{ xs: 12, md: 6 }}>
-                    <SectionCard title={t("Bonuses")}>
-                      <Box sx={{ p: 2 }}>
-                        <EditExtra npc={npcTemp} setNpc={setNpcTemp} />
-                      </Box>
-                    </SectionCard>
-                  </Grid>
-                </Grid>
-              )}
-
-              {(!isSmallScreen || mobileTab === 3) && (
-                <Box
-                  id="edit-section-attacks"
-                  sx={{ display: "flex", flexDirection: "column", gap: 2 }}
-                >
-                  <EditAttacks npc={npcTemp} setNpc={setNpcTemp} />
-                  <EditWeaponAttacks npc={npcTemp} setNpc={setNpcTemp} />
-                </Box>
-              )}
-
-              {(!isSmallScreen || mobileTab === 4) && (
-                <Box id="edit-section-spells">
-                  <EditSpells npc={npcTemp} setNpc={setNpcTemp} />
-                </Box>
-              )}
-
-              {(!isSmallScreen || mobileTab === 5) && (
-                <Grid id="edit-section-extras" container spacing={2}>
-                  <Grid size={{ xs: 12, md: 6 }} id="edit-section-actions">
-                    <EditActions npc={npcTemp} setNpc={setNpcTemp} />
-                  </Grid>
-                  <Grid size={{ xs: 12, md: 6 }} id="edit-section-special">
-                    <EditSpecial npc={npcTemp} setNpc={setNpcTemp} />
-                  </Grid>
-                  <Grid size={{ xs: 12, md: 6 }} id="edit-section-raregear">
-                    <EditRareGear npc={npcTemp} setNpc={setNpcTemp} />
-                  </Grid>
-                  <Grid size={{ xs: 12, md: 6 }} id="edit-section-notes">
-                    <EditNotes npc={npcTemp} setNpc={setNpcTemp} />
-                  </Grid>
-                  <Grid size={12} id="edit-section-effects">
-                    <EditEffects npc={npcTemp} setNpc={setNpcTemp} />
-                  </Grid>
-                </Grid>
-              )}
-
-              {(!isSmallScreen || mobileTab === 5) && (
-                <Paper
-                  id="edit-section-attackchance"
-                  elevation={3}
-                  sx={{
-                    p: "15px",
-                    borderRadius: "8px",
-                    border: "2px solid",
-                    borderColor: secondary,
-                  }}
-                >
-                  <Probs />
-                </Paper>
-              )}
-            </Box>
-          </>
-        )}
-        {isOwner && !isSmallScreen && <NpcSectionTimeline />}
-        {/* <NpcUgly npc={npcTemp} /> */}
-        {/* FAB container */}
         <Box
           sx={{
-            position: "fixed",
-            bottom: 16,
-            right: appDrawerOpen
-              ? APP_DRAWER_WIDTH + 16
-              : isDesktop
-                ? TAB_RAIL_WIDTH + 16
-                : 16,
-            transition: "right 0.3s ease",
-            zIndex: 1200,
-            display: "flex",
-            flexDirection: "column-reverse",
-            alignItems: "center",
-            gap: 1,
+            pl:
+              isOwner && !isSmallScreen
+                ? { xs: "60px", xl: appDrawerOpen ? "60px" : 0 }
+                : 0,
           }}
         >
-          {!isSmallScreen && isUpdated && isOwner && (
-            <Tooltip title={t("Save")} placement="left">
-              <Fab
-                color="primary"
-                aria-label="save"
-                size="medium"
-                onClick={handleSave}
+          {/* Main Grid Container */}
+          {user && isModerator && !isOwner && (
+            <Alert
+              severity="warning"
+              variant="filled"
+              sx={{ marginBottom: "10px" }}
+            >
+              Moderator view
+            </Alert>
+          )}
+
+          {(!isSmallScreen || mobileTab === 0) && (
+            <>
+              <Grid id="edit-section-overview" container spacing={2}>
+                <Grid
+                  size={{
+                    xs: 12,
+                    md: 8,
+                  }}
+                >
+                  <NpcActorCard
+                    npc={npcTemp}
+                    cardRef={prettyRef}
+                    npcImage={npcTemp.imgurl}
+                    collapse={true}
+                    variant="interactive"
+                  />
+                </Grid>
+
+                <Grid
+                  size={{
+                    xs: 12,
+                    md: 4,
+                  }}
+                >
+                  <ExplainSkills npc={npcTemp} />
+
+                  <Tooltip title={t("Download as Image")}>
+                    <IconButton onClick={() => setExportDialogOpen(true)}>
+                      <Download />
+                    </IconButton>
+                  </Tooltip>
+
+                  <Tooltip
+                    title={
+                      isLocalNpc ? (
+                        <>
+                          {t("Share URL")}
+                          <br />
+                          {t("Disabled for local")}
+                        </>
+                      ) : (
+                        t("Share URL")
+                      )
+                    }
+                  >
+                    <span
+                      onClick={
+                        isLocalNpc
+                          ? () => setLocalShareSnackbarOpen(true)
+                          : undefined
+                      }
+                    >
+                      <IconButton
+                        onClick={() => shareNpc(npc.id)}
+                        disabled={isLocalNpc}
+                      >
+                        <Share />
+                      </IconButton>
+                    </span>
+                  </Tooltip>
+
+                  <Export name={`${npc.name}`} dataType="npc" data={npc} />
+
+                  {!isOwner && (
+                    <Tooltip
+                      title={t("Copy and Edit Sheet")}
+                      placement="bottom"
+                    >
+                      <IconButton
+                        aria-label="duplicate"
+                        onClick={() => copyNpc(npcTemp)}
+                      >
+                        <ContentCopy />
+                      </IconButton>
+                    </Tooltip>
+                  )}
+
+                  {!isLocalNpc && (
+                    <EditPublish
+                      npc={npcTemp}
+                      setNpc={setNpcTemp}
+                      user={user}
+                      isModerator={isModerator}
+                      checkedRules={checkedRules}
+                      rulesDialogOpen={rulesDialogOpen}
+                      handleDialogOpen={handleDialogOpen}
+                      handleDialogClose={handleDialogClose}
+                      handleCheckboxChange={handleCheckboxChange}
+                      publish={publish}
+                      unPublish={unPublish}
+                      updatePublishLanguage={updatePublishLanguage}
+                      isUpdated={isUpdated}
+                    />
+                  )}
+                  {isOwner && (
+                    <TagList npc={npcTemp} setNpc={setNpcTemp} db={db} />
+                  )}
+                  {isOwner && (
+                    <NpcClockList npc={npcTemp} setNpc={setNpcTemp} />
+                  )}
+                </Grid>
+              </Grid>
+            </>
+          )}
+
+          {/* NPC Edit Options for Creator */}
+          {isOwner && (
+            <>
+              <Box
+                sx={{
+                  display: "flex",
+                  flexDirection: "column",
+                  gap: 2,
+                  mt: 2,
+                  mb: isSmallScreen ? 24 : 20,
+                }}
               >
-                <Save />
-              </Fab>
-            </Tooltip>
+                {(!isSmallScreen || mobileTab === 1) && (
+                  <Box
+                    id="edit-section-basics"
+                    sx={{ display: "flex", flexDirection: "column", gap: 2 }}
+                  >
+                    <EditBasics npc={npcTemp} setNpc={setNpcTemp} />
+                  </Box>
+                )}
+
+                {(!isSmallScreen || mobileTab === 2) && (
+                  <Grid id="edit-section-affinities" container spacing={2}>
+                    <Grid size={{ xs: 12, md: 6 }}>
+                      <SectionCard title={t("Affinity")}>
+                        <Box sx={{ p: 2 }}>
+                          <ExplainAffinities
+                            npc={npcTemp}
+                            setNpc={setNpcTemp}
+                          />
+                          <EditAffinities npc={npcTemp} setNpc={setNpcTemp} />
+                        </Box>
+                      </SectionCard>
+                    </Grid>
+                    <Grid size={{ xs: 12, md: 6 }}>
+                      <SectionCard title={t("Bonuses")}>
+                        <Box sx={{ p: 2 }}>
+                          <EditExtra npc={npcTemp} setNpc={setNpcTemp} />
+                        </Box>
+                      </SectionCard>
+                    </Grid>
+                  </Grid>
+                )}
+
+                {(!isSmallScreen || mobileTab === 3) && (
+                  <Box
+                    id="edit-section-attacks"
+                    sx={{ display: "flex", flexDirection: "column", gap: 2 }}
+                  >
+                    <EditAttacks npc={npcTemp} setNpc={setNpcTemp} />
+                    <EditWeaponAttacks npc={npcTemp} setNpc={setNpcTemp} />
+                  </Box>
+                )}
+
+                {(!isSmallScreen || mobileTab === 4) && (
+                  <Box id="edit-section-spells">
+                    <EditSpells npc={npcTemp} setNpc={setNpcTemp} />
+                  </Box>
+                )}
+
+                {(!isSmallScreen || mobileTab === 5) && (
+                  <Grid id="edit-section-extras" container spacing={2}>
+                    <Grid size={{ xs: 12, md: 6 }} id="edit-section-actions">
+                      <EditActions npc={npcTemp} setNpc={setNpcTemp} />
+                    </Grid>
+                    <Grid size={{ xs: 12, md: 6 }} id="edit-section-special">
+                      <EditSpecial npc={npcTemp} setNpc={setNpcTemp} />
+                    </Grid>
+                    <Grid size={{ xs: 12, md: 6 }} id="edit-section-raregear">
+                      <EditRareGear npc={npcTemp} setNpc={setNpcTemp} />
+                    </Grid>
+                    <Grid size={{ xs: 12, md: 6 }} id="edit-section-notes">
+                      <EditNotes npc={npcTemp} setNpc={setNpcTemp} />
+                    </Grid>
+                    <Grid size={12} id="edit-section-effects">
+                      <EditEffects npc={npcTemp} setNpc={setNpcTemp} />
+                    </Grid>
+                  </Grid>
+                )}
+
+                {(!isSmallScreen || mobileTab === 5) && (
+                  <Paper
+                    id="edit-section-attackchance"
+                    elevation={3}
+                    sx={{
+                      p: "15px",
+                      borderRadius: "8px",
+                      border: "2px solid",
+                      borderColor: secondary,
+                    }}
+                  >
+                    <Probs />
+                  </Paper>
+                )}
+              </Box>
+            </>
           )}
         </Box>
+        {isOwner && !isSmallScreen && <NpcSectionTimeline />}
+        {/* <NpcUgly npc={npcTemp} /> */}
         <Snackbar
           anchorOrigin={{ vertical: "bottom", horizontal: "center" }}
           open={openShareSnackbar}

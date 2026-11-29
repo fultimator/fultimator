@@ -1,13 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import {
-  Box,
-  Button,
-  Fab,
-  Paper,
-  Popover,
-  Tooltip,
-  useMediaQuery,
-} from "@mui/material";
+import { Box, Button, Paper, Tooltip } from "@mui/material";
 import {
   AutoAwesome,
   AutoFixHigh,
@@ -20,7 +12,6 @@ import {
   Shield,
   Star,
   StickyNote2,
-  Timeline,
 } from "@mui/icons-material";
 import { useTranslate } from "../../translation/translate";
 
@@ -203,61 +194,30 @@ function TimelineList({ sections, active, showLabels, onSelect }) {
 
 export default function NpcSectionTimeline() {
   const { t } = useTranslate();
-  const wide = useMediaQuery("(min-width: 1400px)");
-  const roomy = useMediaQuery("(min-width: 1640px)");
   const { active, sections, select } = useActiveSection();
-  const [anchor, setAnchor] = useState(null);
-  const list = { sections, active };
-
-  if (wide)
-    return (
-      <Paper
-        component="nav"
-        aria-label={t("Sections")}
-        sx={{
-          position: "fixed",
-          left: 12,
-          top: "50%",
-          transform: "translateY(-50%)",
-          zIndex: 1100,
-          p: 1,
-        }}
-      >
-        <TimelineList {...list} showLabels={roomy} onSelect={select} />
-      </Paper>
-    );
+  const [hovered, setHovered] = useState(false);
 
   return (
-    <>
-      <Tooltip title={t("Sections")} placement="right">
-        <Fab
-          size="small"
-          color="primary"
-          aria-label={t("Sections")}
-          onClick={(e) => setAnchor(e.currentTarget)}
-          sx={{ position: "fixed", bottom: 16, left: 16, zIndex: 1200 }}
-        >
-          <Timeline />
-        </Fab>
-      </Tooltip>
-      <Popover
-        open={Boolean(anchor)}
-        anchorEl={anchor}
-        onClose={() => setAnchor(null)}
-        anchorOrigin={{ vertical: "top", horizontal: "right" }}
-        transformOrigin={{ vertical: "bottom", horizontal: "left" }}
-      >
-        <Box sx={{ p: 1.5, minWidth: 200 }}>
-          <TimelineList
-            {...list}
-            showLabels
-            onSelect={(id) => {
-              select(id);
-              setAnchor(null);
-            }}
-          />
-        </Box>
-      </Popover>
-    </>
+    <Paper
+      component="nav"
+      aria-label={t("Sections")}
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
+      sx={{
+        position: "fixed",
+        left: 12,
+        top: "50%",
+        transform: "translateY(-50%)",
+        zIndex: 1100,
+        p: 1,
+      }}
+    >
+      <TimelineList
+        sections={sections}
+        active={active}
+        showLabels={hovered}
+        onSelect={select}
+      />
+    </Paper>
   );
 }
