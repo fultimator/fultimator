@@ -28,6 +28,9 @@ function AttackRow({ attack, npc, attackType, showRoll }) {
   const { t } = useTranslate();
   const addMessage = useAddChatMessage();
   const isWeapon = attackType === "weapon";
+  const specialEffects = attack.effect?.trim()
+    ? [attack.effect.trim()]
+    : (attack.special ?? []).filter((e) => typeof e === "string" && e.trim());
 
   const handleRoll = (e) => {
     e.stopPropagation();
@@ -155,7 +158,7 @@ function AttackRow({ attack, npc, attackType, showRoll }) {
               )}
             </>
           )}{" "}
-          {attack.special?.map((effect, i) => (
+          {specialEffects.map((effect, i) => (
             <Typography component="span" key={i}>
               {" "}
               - <SpanMarkdown>{effect}</SpanMarkdown>{" "}
