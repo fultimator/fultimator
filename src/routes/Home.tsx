@@ -6,6 +6,7 @@ import {
   Grid,
   Button,
   Tooltip,
+  Paper,
 } from "@mui/material";
 import { Link as RouterLink, useNavigate } from "react-router";
 import Layout from "../components/Layout";
@@ -113,8 +114,8 @@ function Home() {
           display: "flex",
           flexWrap: "wrap",
           justifyContent: "center",
-          gap: { xs: 1, sm: 2 },
-          m: { xs: 1, sm: 2 },
+          gap: { xs: 1, sm: 1.5 },
+          my: { xs: 1.5, sm: 2.5 },
         }}
       >
         {navItems.map((item) => (
@@ -131,15 +132,19 @@ function Home() {
               alignItems: "center",
               width: {
                 xs: "calc((100% - 8px) / 2)",
-                sm: "calc((100% - 32px) / 3)",
-                lg: "calc((100% - 48px) / 4)",
+                sm: "calc((100% - 24px) / 3)",
+                lg: "calc((100% - 36px) / 4)",
               },
               maxWidth: 340,
               aspectRatio: { sm: "600 / 360" },
               py: { xs: 0.5, sm: 0 },
               borderRadius: 2,
-              transition: "transform 0.2s",
-              "&:hover, &:focus-visible": { transform: "scale(1.05)" },
+              transition: "transform 0.2s ease, filter 0.2s ease",
+              "&:hover, &:focus-visible": {
+                transform: "scale(1.12)",
+                zIndex: 2,
+                filter: "drop-shadow(0 6px 12px rgba(0, 0, 0, 0.22))",
+              },
             }}
           >
             <Box
@@ -175,36 +180,51 @@ function Home() {
       </Box>
       <Box
         sx={{
-          my: { xs: 3, sm: 5 },
-          p: { xs: 1.5, sm: 4 },
+          my: { xs: 2.5, sm: 4 },
+          p: { xs: 1.5, sm: 3 },
           backgroundColor: alpha(theme.text.primary, isDarkMode ? 0.06 : 0.04),
           border: `1px solid ${alpha(theme.quaternary || theme.text.primary, 0.35)}`,
           borderRadius: `${theme.panelRadius}px`,
         }}
       >
-        <Box sx={{ mb: 4 }}>
-          <InfoCard
-            icon={<WarningAmberIcon sx={{ color: orangeAccent }} />}
-            title={t("important_announcement")}
+        <Paper
+          elevation={0}
+          sx={{
+            px: 2,
+            py: 1.5,
+            mb: 2.5,
+            display: "flex",
+            flexWrap: "wrap",
+            alignItems: "center",
+            gap: 1,
+            border: `1px solid ${alpha(theme.text.primary, 0.12)}`,
+          }}
+        >
+          <WarningAmberIcon sx={{ color: orangeAccent, fontSize: 20 }} />
+          <Typography
+            variant="h6"
+            component="h2"
+            sx={{ fontWeight: "bold", color: "text.primary" }}
           >
-            <Typography variant="body1">
-              {t("important_announcement_desc")}:{" "}
-              <Link
-                href="https://fultimator.com"
-                target="_blank"
-                rel="noopener noreferrer"
-                underline="hover"
-                sx={{ ...linkSx, fontWeight: "bold" }}
-              >
-                https://fultimator.com
-              </Link>
-            </Typography>
-          </InfoCard>
-        </Box>
-        <Grid container spacing={{ xs: 2, sm: 4 }}>
-          <Grid size={{ xs: 12, md: 6 }}>
+            {t("important_announcement")}:
+          </Typography>
+          <Typography variant="body2">
+            {t("important_announcement_desc")}:{" "}
+            <Link
+              href="https://fultimator.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              underline="hover"
+              sx={{ ...linkSx, fontWeight: "bold", whiteSpace: "nowrap" }}
+            >
+              https://fultimator.com
+            </Link>
+          </Typography>
+        </Paper>
+        <Grid container spacing={{ xs: 2, sm: 2.5 }}>
+          <Grid size={{ xs: 12, md: 4 }}>
             <InfoCard
-              icon={<DiscordIcon size={24} color="#7289da" />}
+              icon={<DiscordIcon size={22} color="#7289da" />}
               title={t("join_fultimator_community")}
               actions={
                 <Button
@@ -218,13 +238,13 @@ function Home() {
                 </Button>
               }
             >
-              <Typography variant="body1">
+              <Typography variant="body2">
                 {t("join_fultimator_community_desc")}
               </Typography>
             </InfoCard>
           </Grid>
 
-          <Grid size={{ xs: 12, md: 6 }}>
+          <Grid size={{ xs: 12, md: 4 }}>
             <InfoCard
               icon={<DesktopMacIcon sx={{ color: primaryAccent }} />}
               title={t("download_desktop_app_header")}
@@ -244,8 +264,8 @@ function Home() {
                     sx={{
                       display: "flex",
                       alignItems: "center",
-                      gap: 1.5,
-                      fontSize: 28,
+                      gap: 1.25,
+                      fontSize: 24,
                     }}
                   >
                     {platforms.map(({ label, icon, color }) => (
@@ -257,8 +277,8 @@ function Home() {
                             display: "flex",
                             alignItems: "center",
                             justifyContent: "center",
-                            width: 32,
-                            height: 32,
+                            width: 28,
+                            height: 28,
                             color: color[isDarkMode ? 1 : 0],
                           }}
                         >
@@ -270,8 +290,28 @@ function Home() {
                 </>
               }
             >
-              <Typography variant="body1">
+              <Typography variant="body2">
                 {t("download_desktop_app_desc")}
+              </Typography>
+            </InfoCard>
+          </Grid>
+
+          <Grid size={{ xs: 12, md: 4 }}>
+            <InfoCard
+              icon={<LanguageIcon sx={{ color: orangeAccent }} />}
+              title={t("fabula_ultima_resources_header")}
+              actions={
+                <Button
+                  variant="contained"
+                  onClick={() => navigate("/resources")}
+                  sx={orangeFilledSx}
+                >
+                  {t("fabula_ultima_resources_btn")}
+                </Button>
+              }
+            >
+              <Typography variant="body2">
+                {t("fabula_ultima_resources_desc")}
               </Typography>
             </InfoCard>
           </Grid>
@@ -290,7 +330,7 @@ function Home() {
                 </Button>
               }
             >
-              <Typography variant="body1">{t("credits_desc")}</Typography>
+              <Typography variant="body2">{t("credits_desc")}</Typography>
             </InfoCard>
           </Grid>
 
@@ -319,62 +359,49 @@ function Home() {
                 </>
               }
             >
-              <Typography variant="body1">
+              <Typography variant="body2">
                 {t("feedback_description")}
               </Typography>
             </InfoCard>
           </Grid>
 
           <Grid size={12}>
-            <InfoCard
-              icon={<LanguageIcon sx={{ color: orangeAccent }} />}
-              title={t("fabula_ultima_resources_header")}
-              actions={
-                <Button
-                  variant="contained"
-                  onClick={() => navigate("/resources")}
-                  sx={orangeFilledSx}
-                >
-                  {t("fabula_ultima_resources_btn")}
-                </Button>
-              }
-            >
-              <Typography variant="body1">
-                {t("fabula_ultima_resources_desc")}
-              </Typography>
-            </InfoCard>
-          </Grid>
-          <Grid size={12}>
             <Divider />
           </Grid>
+
           <Grid size={12}>
-            <InfoCard
-              icon={
-                <CopyrightIcon
-                  sx={{ color: isDarkMode ? "#bbdefb" : "#1976d2" }}
-                />
-              }
-              title={t("copyright_notice_header")}
-              aside={
-                <Box
-                  component="img"
-                  src={powered_by_fu}
-                  alt="Powered by Fabula Ultima"
-                  onClick={() =>
-                    window.open("https://need.games/fabula-ultima/", "_blank")
-                  }
-                  sx={{
-                    width: 160,
-                    maxWidth: "100%",
-                    height: "auto",
-                    flexShrink: 0,
-                    cursor: "pointer",
-                  }}
-                />
-              }
+            <Paper
+              elevation={0}
+              sx={{
+                p: { xs: 2, sm: 2.5 },
+                display: "flex",
+                flexDirection: { xs: "column", sm: "row" },
+                alignItems: { sm: "center" },
+                justifyContent: "space-between",
+                gap: 2,
+                border: `1px solid ${alpha(theme.text.primary, 0.12)}`,
+              }}
             >
-              <Box sx={{ display: "grid", gap: 1.5 }}>
-                <Typography variant="body1">
+              <Box sx={{ display: "grid", gap: 0.75 }}>
+                <Typography
+                  variant="h6"
+                  component="h2"
+                  sx={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: 1,
+                    fontWeight: "bold",
+                    color: "text.primary",
+                  }}
+                >
+                  <CopyrightIcon
+                    sx={{
+                      color: isDarkMode ? "#bbdefb" : "#1976d2",
+                    }}
+                  />
+                  {t("copyright_notice_header")}
+                </Typography>
+                <Typography variant="body2" color="text.secondary">
                   {t("copyright_notice_desc_1")}{" "}
                   <Link
                     href="https://github.com/fultimator"
@@ -387,7 +414,7 @@ function Home() {
                   </Link>
                   {t("copyright_notice_desc_2")}
                 </Typography>
-                <Typography variant="body1">
+                <Typography variant="body2" color="text.secondary">
                   {t("copyright_notice_desc_3")}{" "}
                   <Link
                     href="https://need.games/wp-content/uploads/2024/06/Fabula-Ultima-Third-Party-Tabletop-License-1.0.pdf"
@@ -397,15 +424,27 @@ function Home() {
                     sx={{ ...linkSx, fontWeight: "bold" }}
                   >
                     Fabula Ultima Third Party Tabletop License 1.0
-                  </Link>
-                </Typography>
-                <Typography variant="body1">
-                  {t("copyright_notice_desc_4")}
-                  <br />
+                  </Link>{" "}
+                  — {t("copyright_notice_desc_4")}{" "}
                   {t("copyright_notice_desc_5")}
                 </Typography>
               </Box>
-            </InfoCard>
+              <Box
+                component="img"
+                src={powered_by_fu}
+                alt="Powered by Fabula Ultima"
+                onClick={() =>
+                  window.open("https://need.games/fabula-ultima/", "_blank")
+                }
+                sx={{
+                  width: 112,
+                  maxWidth: "100%",
+                  height: "auto",
+                  flexShrink: 0,
+                  cursor: "pointer",
+                }}
+              />
+            </Paper>
           </Grid>
         </Grid>
       </Box>

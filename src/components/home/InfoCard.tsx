@@ -1,5 +1,6 @@
 import React from "react";
 import { Box, Paper, Typography } from "@mui/material";
+import { alpha } from "@mui/material/styles";
 
 interface InfoCardProps {
   icon: React.ReactNode;
@@ -18,14 +19,16 @@ export default function InfoCard({
 }: InfoCardProps) {
   return (
     <Paper
-      sx={{
-        p: { xs: 2, sm: 3 },
+      elevation={0}
+      sx={(theme) => ({
+        p: { xs: 2, sm: 2.5 },
         height: "100%",
         display: "flex",
         flexDirection: { xs: "column", md: "row" },
         alignItems: { md: "center" },
-        gap: 3,
-      }}
+        gap: 2,
+        border: `1px solid ${alpha(theme.palette.text.primary, 0.12)}`,
+      })}
     >
       <Box
         sx={{
@@ -34,11 +37,11 @@ export default function InfoCard({
           alignSelf: "stretch",
           display: "flex",
           flexDirection: "column",
-          gap: 2,
+          gap: 1.5,
         }}
       >
         <Typography
-          variant="h5"
+          variant="h6"
           component="h2"
           sx={{
             display: "flex",
@@ -51,7 +54,15 @@ export default function InfoCard({
           {icon}
           {title}
         </Typography>
-        <Box sx={{ flex: 1, display: "grid", gap: 2, alignContent: "start" }}>
+        <Box
+          sx={{
+            flex: 1,
+            display: "grid",
+            gap: 1,
+            alignContent: "start",
+            color: "text.secondary",
+          }}
+        >
           {children}
         </Box>
         {actions && (
@@ -60,11 +71,11 @@ export default function InfoCard({
               display: "flex",
               flexWrap: "wrap",
               alignItems: "center",
-              gap: 2,
+              gap: 1.25,
               "& .MuiButton-root": {
-                minHeight: 48,
-                px: 3,
-                fontSize: "1rem",
+                minHeight: 40,
+                px: 2.5,
+                fontSize: "0.9375rem",
                 fontWeight: "bold",
               },
             }}
