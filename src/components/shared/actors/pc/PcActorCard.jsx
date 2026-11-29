@@ -72,7 +72,7 @@ function PortraitStatsCard({
           updateMaxStats={updateMaxStats}
           scale="sm"
         />
-        <PcAffinities {...sharedProps} />
+        <PcAffinities {...sharedProps} scale="sm" />
       </Paper>
 
       {/* Desktop: portrait + stats side by side in one card */}
@@ -109,7 +109,7 @@ function PortraitStatsCard({
             />
           </Box>
         </Box>
-        <PcAffinities {...sharedProps} />
+        <PcAffinities {...sharedProps} scale="lg" />
       </Paper>
     </>
   );
@@ -130,6 +130,7 @@ export default function PcActorCard({
   setClockSections,
   clockState,
   setClockState,
+  nameError = false,
 }) {
   const theme = useTheme();
   const secondary = theme.palette.secondary.main;
@@ -193,6 +194,7 @@ export default function PcActorCard({
           canLevelUpFromExp={canLevelUpFromExp}
           onLevelUpRequest={onLevelUpRequest}
           updateMaxStats={updateMaxStats}
+          nameError={nameError}
         />
       </Card>
 
@@ -221,7 +223,7 @@ export default function PcActorCard({
               "@container (min-width: 900px)": { display: "none" },
             }}
           >
-            <PcControlsPanel {...sharedProps} />
+            <PcControlsPanel {...sharedProps} canAdjust={ownerInteractive} />
             <PcTraitsDescription {...sharedProps} />
           </Box>
         </Box>
@@ -251,11 +253,11 @@ export default function PcActorCard({
               "@container (min-width: 900px)": { display: "block" },
             }}
           >
-            <PcControlsPanel {...sharedProps} />
+            <PcControlsPanel {...sharedProps} canAdjust={ownerInteractive} />
             <PcTraitsDescription {...sharedProps} />
           </Box>
 
-          <PlayerBonds {...ownerPsProps} />
+          <PlayerBonds {...ownerPsProps} isEditMode={isInteractive} />
           <CardLoadout
             {...ownerPsProps}
             isOwner={ownerInteractive}
@@ -264,9 +266,10 @@ export default function PcActorCard({
             showSupportColumn={false}
           />
           <PcVehicle {...sharedProps} />
-          <PlayerEquipment {...ownerPsProps} />
+          <PlayerEquipment {...ownerPsProps} isLocked={!isInteractive} />
           <PlayerNotes
             {...ownerPsProps}
+            isEditMode={isInteractive}
             defaultExpanded={!ownerInteractive}
             speaker={pc?.name ?? ""}
           />
@@ -298,6 +301,7 @@ export default function PcActorCard({
           <PcClasses
             {...ownerSharedProps}
             variant="full"
+            isLocked={!isInteractive}
             updateMaxStats={updateMaxStats}
             defaultExpanded={!ownerInteractive}
           />

@@ -65,9 +65,16 @@ function VehicleAccordion({
       >
         {/* Label area - entire left side is the accordion trigger */}
         <Box
-          sx={{ flex: 1, px: "10px", display: "flex", alignItems: "center" }}
+          sx={{
+            flex: 1,
+            minWidth: 0,
+            px: "10px",
+            display: "flex",
+            alignItems: "center",
+          }}
         >
           <Typography
+            noWrap
             sx={{
               fontFamily: "Antonio",
               fontWeight: 800,
@@ -98,20 +105,27 @@ function VehicleAccordion({
         >
           <Button
             size="small"
-            variant="outlined"
-            color="inherit"
             onClick={() =>
               onVehicleChange(vehicleIndex, "enabled", !vehicle.enabled)
             }
-            style={{
+            sx={{
               minWidth: 64,
               height: 32,
               fontSize: "0.8rem",
               fontWeight: 800,
-              border: "none",
-              gap: 4,
-              color: theme.primary,
-              backgroundColor: theme.white,
+              border: "1px solid",
+              borderColor: vehicle.enabled
+                ? "rgba(255,255,255,0.75)"
+                : "rgba(255,255,255,0.4)",
+              gap: "4px",
+              color: "#fff",
+              bgcolor: vehicle.enabled
+                ? "rgba(255,255,255,0.22)"
+                : "transparent",
+              "&:hover": {
+                bgcolor: "rgba(255,255,255,0.2)",
+                borderColor: "rgba(255,255,255,0.8)",
+              },
             }}
           >
             {vehicle.enabled ? (
@@ -858,7 +872,7 @@ export default function PilotContentSection({
               onClone={() => handleCloneVehicle(vehicleIndex)}
               t={t}
             >
-              <Box sx={{ px: 2, pt: 1.5, pb: 2 }}>
+              <Box sx={{ px: { xs: 1, sm: 2 }, pt: 1.5, pb: 2 }}>
                 <Grid container spacing={1}>
                   <Grid size={12}>
                     <TabbedSchemaFormRenderer

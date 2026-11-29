@@ -3,7 +3,7 @@ import { TypeAffinity } from "/src/components/shared/actors/common/TypeAffinity"
 import {
   AffinityStrip,
   AffinityCell,
-} from "/src/components/shared/actors/pc/shared";
+} from "/src/components/shared/actors/pc/pcStyled";
 import { AFFINITY_TYPES } from "/src/components/shared/actors/core-utils";
 import { resolveActorEffects } from "/src/libs/actorEffectsResolver";
 
@@ -14,6 +14,7 @@ function AffinityIconOnly({
   iconSize,
   editable,
   onChangeAffinity,
+  scale = "sm",
 }) {
   return (
     <Box
@@ -25,7 +26,10 @@ function AffinityIconOnly({
         width: "100%",
         minWidth: 0,
         "& > .MuiBox-root": { minWidth: 0, gap: 0.3 },
-        "& .MuiTypography-root": { fontSize: "0.88rem", letterSpacing: 0 },
+        "& .MuiTypography-root": {
+          fontSize: scale === "lg" ? "1rem" : "0.88rem",
+          letterSpacing: 0,
+        },
         "& img, & svg": {
           width: "1.35em !important",
           height: "1.35em !important",
@@ -60,7 +64,12 @@ function AffinityIconOnly({
   );
 }
 
-export default function PcAffinities({ pc, isInteractive = false, onUpdate }) {
+export default function PcAffinities({
+  pc,
+  isInteractive = false,
+  onUpdate,
+  scale = "sm",
+}) {
   const handleChange = (type) => (nextAffinity) => {
     if (!onUpdate) return;
     onUpdate((prev) => ({
@@ -105,6 +114,7 @@ export default function PcAffinities({ pc, isInteractive = false, onUpdate }) {
               iconSize="1.35em"
               editable={isInteractive}
               onChangeAffinity={isInteractive ? handleChange(type) : undefined}
+              scale={scale}
             />
           </AffinityCell>
         ))}

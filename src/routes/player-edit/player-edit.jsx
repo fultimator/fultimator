@@ -7,6 +7,7 @@ import React, {
 } from "react";
 import { flushSync } from "react-dom";
 import { useLocation, useParams } from "react-router";
+import PlayerActionsMenu from "../../components/shared/actors/pc/PlayerActionsMenu";
 import { useDatabase } from "../../hooks/useDatabase";
 import { useAppDrawerStore } from "../../store/appDrawerStore";
 import { useChatMessagesStore } from "../../store/chatMessagesStore";
@@ -39,6 +40,7 @@ import {
   BottomNavigation,
   BottomNavigationAction,
   Checkbox,
+  Chip,
   Select,
   MenuItem,
   FormControl,
@@ -124,6 +126,15 @@ import {
 } from "../../libs/player/levelUpLogic";
 import { executeCommand } from "../../components/app-drawer/panels/chat/domain/commands";
 
+const ICON_BTN_SX = {
+  width: 36,
+  height: 36,
+  flexShrink: 0,
+  border: 1,
+  borderColor: "divider",
+  borderRadius: 1,
+};
+
 export default function PlayerEdit() {
   const { t } = useTranslate();
   const theme = useTheme();
@@ -135,7 +146,8 @@ export default function PlayerEdit() {
 
   const [isSpecialSkillsModalOpen, setIsSpecialSkillsModalOpen] =
     useState(false);
-  const [specialSkillsDraft, setSpecialSkillsDraft] = useState(null);
+  // Override toggles disabled for now (nothing reads specialSkillOverrides):
+  // const [specialSkillsDraft, setSpecialSkillsDraft] = useState(null);
   const [isOptionalRulesModalOpen, setIsOptionalRulesModalOpen] =
     useState(false);
   const [optionalRulesDraft, setOptionalRulesDraft] = useState(null);
@@ -218,6 +230,8 @@ export default function PlayerEdit() {
   const bottomNavRef = useDrawerBottomInset();
   const [savedSnackbarOpen, setSavedSnackbarOpen] = useState(false);
   const [saveErrorSnackbarOpen, setSaveErrorSnackbarOpen] = useState(false);
+  const [nameError, setNameError] = useState(false);
+  const [nameErrorSnackbarOpen, setNameErrorSnackbarOpen] = useState(false);
   const [compactView, setCompactView] = useState(false);
   const [compactViewExpanded, setCompactViewExpanded] = useState(false);
 
@@ -248,7 +262,18 @@ export default function PlayerEdit() {
     isUsingLocalDb || Boolean(user && player && user.uid === player.uid);
   const isEditMode = isOwner && isSheetEditMode;
 
+  useEffect(() => {
+    if (nameError && playerTemp?.name?.trim()) {
+      setNameError(false);
+    }
+  }, [nameError, playerTemp?.name]);
+
   const handleSave = useCallback(async () => {
+    if (!playerTemp?.name?.trim()) {
+      setNameError(true);
+      setNameErrorSnackbarOpen(true);
+      return;
+    }
     const playerToSave = {
       ...playerTemp,
       settings: {
@@ -976,70 +1001,45 @@ export default function PlayerEdit() {
                 <Settings />
               </Tab>
             </TabsList>
-            {isOwner ? (
-              <Paper
-                elevation={0}
-                sx={{
-                  backgroundColor: ternary,
-                  borderRadius: "12px",
-                  px: 0.5,
-                  py: 0.5,
-                  boxShadow: "0px 4px 6px rgba(0, 0, 0, 0.2)",
-                  display: "flex",
-                  alignItems: "center",
-                }}
-              >
-                <Tooltip
-                  title={
-                    isSheetEditMode
-                      ? t("Switch to Preview Mode")
-                      : t("Switch to Edit Mode")
-                  }
-                >
-                  <IconButton
-                    size="small"
-                    onClick={() => setIsSheetEditMode((v) => !v)}
-                    sx={{ color: "inherit", flexShrink: 0 }}
-                  >
-                    {isSheetEditMode ? <LockOpen /> : <Lock />}
-                  </IconButton>
-                </Tooltip>
-              </Paper>
-            ) : null}
           </Box>
         )}
 
         {/* Compact View Toggle: only show when on Player Sheet tab */}
         {openTab === 0 && (
-          <Grid container spacing={1} sx={{ mb: 2, paddingX: 1 }}>
-            <Grid size={isSmallScreen ? (compactView ? 8 : 10) : 6}>
-              <Button
-                variant="contained"
-                color="primary"
-                onClick={() => setExportDialogOpen(true)}
-                style={{ width: "100%" }}
-                startIcon={<Download />}
+          <Box
+            sx={{
+              display: "flex",
+              alignItems: "center",
+              gap: 1,
+              mb: 2,
+              px: 1,
+              "& .MuiButton-root": { height: 36 },
+            }}
+          >
+            <Button
+              variant="contained"
+              color="primary"
+              onClick={() => setExportDialogOpen(true)}
+              startIcon={<Download />}
+              sx={{ flex: 1, minWidth: 0, whiteSpace: "nowrap" }}
+            >
+              <Box
+                component="span"
+                sx={{ overflow: "hidden", textOverflow: "ellipsis" }}
               >
                 {t("Download Character Sheet")}
-              </Button>
-            </Grid>
-            <Grid size={isSmallScreen ? 2 : 6}>
-              <Button
-                variant="outlined"
-                color="primary"
-                onClick={() => setCompactView(!compactView)}
-                style={{ width: "100%" }}
-                sx={{ display: isSmallScreen ? "none" : "flex" }}
+              </Box>
+            </Button>
+            {isSmallScreen ? (
+              <Tooltip
+                title={compactView ? t("Normal View") : t("Compact View")}
               >
-                {compactView ? t("Normal View") : t("Compact View")}
-              </Button>
-
-              {/* Mobile icon version */}
-              {isSmallScreen && (
                 <IconButton
+                  aria-label={
+                    compactView ? t("Normal View") : t("Compact View")
+                  }
                   onClick={() => setCompactView(!compactView)}
-                  color="primary"
-                  sx={{ display: "flex", mx: "auto" }}
+                  sx={ICON_BTN_SX}
                 >
                   {compactView ? (
                     <FullscreenTwoTone />
@@ -1047,28 +1047,75 @@ export default function PlayerEdit() {
                     <FullscreenExitTwoTone />
                   )}
                 </IconButton>
-              )}
-            </Grid>
+              </Tooltip>
+            ) : (
+              <Button
+                variant="outlined"
+                color="primary"
+                onClick={() => setCompactView(!compactView)}
+                sx={{ flex: 1 }}
+              >
+                {compactView ? t("Normal View") : t("Compact View")}
+              </Button>
+            )}
+            {isOwner && (
+              <Tooltip
+                title={
+                  isSheetEditMode
+                    ? t("Switch to Preview Mode")
+                    : t("Switch to Edit Mode")
+                }
+              >
+                <IconButton
+                  aria-label={
+                    isSheetEditMode
+                      ? t("Switch to Preview Mode")
+                      : t("Switch to Edit Mode")
+                  }
+                  aria-pressed={isSheetEditMode}
+                  onClick={() => setIsSheetEditMode((v) => !v)}
+                  sx={{
+                    ...ICON_BTN_SX,
+                    ...(isSheetEditMode && {
+                      bgcolor: "primary.main",
+                      borderColor: "primary.main",
+                      color: "primary.contrastText",
+                      "&:hover": { bgcolor: "primary.dark" },
+                    }),
+                  }}
+                >
+                  {isSheetEditMode ? <LockOpen /> : <Lock />}
+                </IconButton>
+              </Tooltip>
+            )}
             {isSmallScreen && compactView && (
-              <Grid size={2}>
-                <Tooltip
-                  title={
+              <Tooltip
+                title={
+                  compactViewExpanded
+                    ? t("Collapse Details")
+                    : t("Expand Details")
+                }
+              >
+                <IconButton
+                  aria-label={
                     compactViewExpanded
                       ? t("Collapse Details")
                       : t("Expand Details")
                   }
+                  onClick={() => setCompactViewExpanded((prev) => !prev)}
+                  sx={ICON_BTN_SX}
                 >
-                  <IconButton
-                    onClick={() => setCompactViewExpanded((prev) => !prev)}
-                    color="primary"
-                    sx={{ display: "flex", mx: "auto" }}
-                  >
-                    {compactViewExpanded ? <ExpandLess /> : <ExpandMore />}
-                  </IconButton>
-                </Tooltip>
-              </Grid>
+                  {compactViewExpanded ? <ExpandLess /> : <ExpandMore />}
+                </IconButton>
+              </Tooltip>
             )}
-          </Grid>
+            <PlayerActionsMenu
+              player={{ ...playerTemp, id: params.playerId }}
+              isLocal={isUsingLocalDb}
+              onDownloadImage={() => setExportDialogOpen(true)}
+              buttonSx={ICON_BTN_SX}
+            />
+          </Box>
         )}
         <TabPanel value={0} currentValue={openTab}>
           {compactView ? (
@@ -1085,6 +1132,7 @@ export default function PlayerEdit() {
                   onUpdate={setPlayerTemp}
                   isInteractive={isEditMode}
                   isOwner={isOwner}
+                  nameError={nameError}
                   optionalRules={optionalRules}
                   characterImage={playerTemp.info.imgurl}
                   id="character-sheet-short"
@@ -1126,6 +1174,7 @@ export default function PlayerEdit() {
                 onUpdate={setPlayerTemp}
                 isInteractive={isEditMode}
                 isOwner={isOwner}
+                nameError={nameError}
                 onQuickCheck={handleQuickCheck}
                 characterImage={playerTemp.info.imgurl}
                 updateMaxStats={updateMaxStats}
@@ -1201,10 +1250,12 @@ export default function PlayerEdit() {
             player={playerTemp}
             setPlayer={setPlayerTemp}
             isOwner={isOwner}
+            nameError={nameError}
             optionalRules={optionalRules}
             updateMaxStats={updateMaxStats}
             advancement={advancement}
             onLevelUpRequest={openLevelUpDialog}
+            db={db}
           />
         </TabPanel>
         <TabPanel value={2} currentValue={openTab}>
@@ -1399,20 +1450,19 @@ export default function PlayerEdit() {
                   )}
 
                   <SettingRow
-                    label={t("Special Skills Overrides")}
-                    hint={t(
-                      "Open a modal with active special skills and override toggles.",
-                    )}
+                    label={t("Special Skills")}
+                    hint={t("View which special skills are active.")}
                   >
                     <Button
                       variant="outlined"
                       size="small"
-                      onClick={() => {
-                        setSpecialSkillsDraft(
-                          playerTemp?.settings?.specialSkillOverrides ?? {},
-                        );
-                        setIsSpecialSkillsModalOpen(true);
-                      }}
+                      // onClick={() => {
+                      //   setSpecialSkillsDraft(
+                      //     playerTemp?.settings?.specialSkillOverrides ?? {},
+                      //   );
+                      //   setIsSpecialSkillsModalOpen(true);
+                      // }}
+                      onClick={() => setIsSpecialSkillsModalOpen(true)}
                     >
                       {t("Open")}
                     </Button>
@@ -1481,6 +1531,7 @@ export default function PlayerEdit() {
             right: 0,
             bottom: 0,
             zIndex: 1300,
+            backgroundImage: "none",
             borderTop: "1px solid",
             borderColor: "divider",
             display: "flex",
@@ -1560,10 +1611,20 @@ export default function PlayerEdit() {
             <Tooltip title={t("Save")} placement="top">
               <span>
                 <IconButton
-                  color={isUpdated && isOwner ? "primary" : "default"}
                   onClick={handleSave}
                   disabled={!isOwner || !isUpdated}
                   aria-label="save"
+                  sx={{
+                    borderRadius: 1,
+                    color: "#fff",
+                    bgcolor: "primary.main",
+                    "&:hover": { bgcolor: "primary.dark" },
+                    "&.Mui-disabled": {
+                      bgcolor: "transparent",
+                      color: "text.secondary",
+                      opacity: 0.6,
+                    },
+                  }}
                 >
                   <Save />
                 </IconButton>
@@ -1610,28 +1671,6 @@ export default function PlayerEdit() {
               onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
             >
               <KeyboardArrowUp fontSize="medium" />
-            </Fab>
-          </Tooltip>
-        )}
-
-        {isSmallScreen && isOwner && openTab === 0 && (
-          <Tooltip
-            title={
-              isSheetEditMode
-                ? t("Switch to Preview Mode")
-                : t("Switch to Edit Mode")
-            }
-          >
-            <Fab
-              size="medium"
-              onClick={() => setIsSheetEditMode((v) => !v)}
-              color="primary"
-            >
-              {isSheetEditMode ? (
-                <LockOpen fontSize="medium" />
-              ) : (
-                <Lock fontSize="medium" />
-              )}
             </Fab>
           </Tooltip>
         )}
@@ -1763,32 +1802,34 @@ export default function PlayerEdit() {
         fullWidth
         maxWidth="sm"
       >
-        <DialogTitle>{t("Special Skills Overrides")}</DialogTitle>
+        <DialogTitle>{t("Special Skills")}</DialogTitle>
         <DialogContent dividers>
           <Box sx={{ mt: 1 }}>
             {allSpecialSkills.length > 0 ? (
               allSpecialSkills.map((skillName) => {
                 const activeSkill = activeSpecialSkillMap.get(skillName);
-                const isActive = Boolean(activeSkill);
                 return (
                   <SettingRow
                     key={skillName}
                     label={t(skillName)}
                     hint={
-                      isActive
+                      activeSkill
                         ? `${t("Active in")}: ${activeSkill.classList.join(", ")} • ${t("Highest Level")}: ${activeSkill.level}`
-                        : t(
-                            "Not currently active. Enable to force this special skill behavior.",
-                          )
+                        : t("Not active")
                     }
                     compactControl
                   >
-                    <Checkbox
+                    <Chip
+                      size="small"
+                      color={activeSkill ? "success" : "default"}
+                      label={activeSkill ? t("Active") : t("Inactive")}
+                    />
+                    {/* <Checkbox
                       checked={
-                        isActive ||
+                        Boolean(activeSkill) ||
                         Boolean((specialSkillsDraft ?? {})[skillName])
                       }
-                      disabled={isActive}
+                      disabled={Boolean(activeSkill)}
                       onChange={(e) => {
                         const checked = e.target.checked;
                         setSpecialSkillsDraft((prev) => {
@@ -1801,7 +1842,7 @@ export default function PlayerEdit() {
                           return next;
                         });
                       }}
-                    />
+                    /> */}
                   </SettingRow>
                 );
               })
@@ -1819,9 +1860,9 @@ export default function PlayerEdit() {
         </DialogContent>
         <DialogActions>
           <Button onClick={() => setIsSpecialSkillsModalOpen(false)}>
-            {t("Cancel")}
+            {t("Close")}
           </Button>
-          <Button
+          {/* <Button
             variant="contained"
             onClick={() => {
               updatePlayerSettings((prevSettings) => ({
@@ -1832,7 +1873,7 @@ export default function PlayerEdit() {
             }}
           >
             {t("Apply")}
-          </Button>
+          </Button> */}
         </DialogActions>
       </Dialog>
       <Dialog
@@ -2082,6 +2123,21 @@ export default function PlayerEdit() {
           sx={{ width: "100%" }}
         >
           {t("Saved")}
+        </Alert>
+      </Snackbar>
+      <Snackbar
+        open={nameErrorSnackbarOpen}
+        autoHideDuration={4000}
+        onClose={() => setNameErrorSnackbarOpen(false)}
+        anchorOrigin={{ vertical: "bottom", horizontal: "center" }}
+      >
+        <Alert
+          onClose={() => setNameErrorSnackbarOpen(false)}
+          severity="warning"
+          variant="filled"
+          sx={{ width: "100%" }}
+        >
+          {t("Please enter a character name before saving.")}
         </Alert>
       </Snackbar>
       <Snackbar

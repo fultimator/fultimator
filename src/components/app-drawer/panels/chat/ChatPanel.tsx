@@ -702,7 +702,7 @@ export const ChatPanel: React.FC = () => {
         ? sourceCollection === "npc-personal"
         : isCombatSim
           ? selectedCombatSimActor?.source === "npc"
-          : !playerDoc || selectedSpeaker !== contextActorName;
+          : !playerDoc;
       const collection = isNpc ? "npc-personal" : "player-personal";
       const docRef = db.doc(collection, docId);
 
@@ -749,7 +749,6 @@ export const ChatPanel: React.FC = () => {
     [
       activeActorDoc,
       cloudDb,
-      contextActorName,
       addMessage,
       isCombatSim,
       localDb,

@@ -3,6 +3,10 @@ export const ATTR_LABEL: Record<string, string> = {
   ins: "INS",
   mig: "MIG",
   wlp: "WLP",
+  dexterity: "DEX",
+  insight: "INS",
+  might: "MIG",
+  willpower: "WLP",
 };
 
 export function normalizeDamageType(damageType: string): string {

@@ -370,22 +370,29 @@ function ThemedSpellPilot({
                       }}
                     >
                       <Button
-                        variant="outlined"
-                        color="inherit"
                         size="small"
                         onClick={() =>
                           onVehicleChange &&
                           onVehicleChange(i, "enabled", !vehicle.enabled)
                         }
-                        style={{
+                        sx={{
                           minWidth: 72,
                           height: 32,
                           fontSize: "0.8rem",
                           fontWeight: 800,
-                          border: "none",
-                          gap: 4,
-                          color: theme.primary,
-                          backgroundColor: theme.white,
+                          border: "1px solid",
+                          borderColor: vehicle.enabled
+                            ? "rgba(255,255,255,0.75)"
+                            : "rgba(255,255,255,0.4)",
+                          gap: "4px",
+                          color: "#fff",
+                          bgcolor: vehicle.enabled
+                            ? "rgba(255,255,255,0.22)"
+                            : "transparent",
+                          "&:hover": {
+                            bgcolor: "rgba(255,255,255,0.2)",
+                            borderColor: "rgba(255,255,255,0.8)",
+                          },
                         }}
                       >
                         {vehicle.enabled ? (

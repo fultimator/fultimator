@@ -225,7 +225,13 @@ export default function UnifiedSpellModal({
         open={open}
         onClose={onClose}
         slotProps={{
-          paper: { sx: { width: "85%", maxWidth: "lg" } },
+          paper: {
+            sx: {
+              width: { xs: "96%", sm: "85%" },
+              maxWidth: "lg",
+              m: { xs: 1, sm: 4 },
+            },
+          },
         }}
       >
         <DialogTitle variant="h3" sx={{ fontWeight: "bold" }}>
@@ -265,7 +271,7 @@ export default function UnifiedSpellModal({
           </Box>
         )}
 
-        <DialogContent>
+        <DialogContent sx={{ px: { xs: 1.5, sm: 3 } }}>
           {activeSection && (
             <activeSection.component
               {...activeSection.props}

@@ -3,7 +3,7 @@ import { Fragment } from "react";
 import { Box, Grid, FormControl, Slider, Typography } from "@mui/material";
 import { useTranslate } from "/src/translation/translate";
 import SectionCard from "/src/components/shared/actors/common/SectionCard";
-import { TypeIcon, TypeName } from "/src/components/types";
+import { TypeName } from "/src/components/types";
 import { typeList } from "/src/components/typeConstants";
 
 export default function EditPlayerAffinities({
@@ -71,18 +71,23 @@ export default function EditPlayerAffinities({
               sm: 10,
             }}
           >
-            <Grid container sx={{ pr: 2, py: 2 }} rowSpacing={2}>
+            <Grid
+              container
+              sx={{ pr: 2, py: 2 }}
+              rowSpacing={2}
+              columnSpacing={2}
+            >
               {Object.keys(typeList).map((type, i, arr) => {
+                const markSx = {
+                  fontSize: { xs: "11px", sm: "13px", md: "15px", lg: "18px" },
+                };
                 const marks =
                   i === arr.length - 1
                     ? [
                         {
                           value: 0,
                           label: (
-                            <Typography
-                              variant="body2"
-                              sx={{ fontSize: { xs: "12px", sm: "18px" } }}
-                            >
+                            <Typography variant="body2" sx={markSx}>
                               {t("Vulnerability")}
                             </Typography>
                           ),
@@ -94,10 +99,7 @@ export default function EditPlayerAffinities({
                         {
                           value: 2,
                           label: (
-                            <Typography
-                              variant="body2"
-                              sx={{ fontSize: { xs: "12px", sm: "18px" } }}
-                            >
+                            <Typography variant="body2" sx={markSx}>
                               {t("Resistance")}
                             </Typography>
                           ),
@@ -105,10 +107,7 @@ export default function EditPlayerAffinities({
                         {
                           value: 3,
                           label: (
-                            <Typography
-                              variant="body2"
-                              sx={{ fontSize: { xs: "12px", sm: "18px" } }}
-                            >
+                            <Typography variant="body2" sx={markSx}>
                               {t("Immunity")}
                             </Typography>
                           ),
@@ -116,10 +115,7 @@ export default function EditPlayerAffinities({
                         {
                           value: 4,
                           label: (
-                            <Typography
-                              variant="body2"
-                              sx={{ fontSize: { xs: "12px", sm: "18px" } }}
-                            >
+                            <Typography variant="body2" sx={markSx}>
                               {t("Absorption")}
                             </Typography>
                           ),
@@ -132,20 +128,52 @@ export default function EditPlayerAffinities({
 
                 return (
                   <Fragment key={i}>
-                    <Grid size={3}>
+                    <Grid
+                      size={{ xs: 3, sm: 4, lg: 3 }}
+                      sx={{ display: "flex", alignItems: "center" }}
+                    >
                       <Typography
                         variant="h2"
-                        sx={{
+                        component="div"
+                        sx={(theme) => ({
                           minWidth: "50px",
                           display: "flex",
+                          flexDirection: { xs: "column", sm: "row" },
                           alignItems: "center",
-                          gap: 0.5,
-                        }}
+                          gap: { xs: 0.35, sm: 0.75, lg: 1 },
+                          lineHeight: 1,
+                          fontSize: {
+                            sm: "1.2rem",
+                            md: "1.3rem",
+                            lg: "1.5em",
+                          },
+                          [theme.breakpoints.down("sm")]: {
+                            "& > :last-child": {
+                              fontSize: "0.8rem",
+                            },
+                          },
+                        })}
                       >
-                        <TypeIcon type={typeKey} /> <TypeName type={typeKey} />
+                        <Box
+                          component="img"
+                          src={`/assets/icons/affinities/icons/${typeKey}.png`}
+                          alt=""
+                          sx={{
+                            width: "1.1em",
+                            height: "1.1em",
+                            display: "block",
+                            objectFit: "contain",
+                          }}
+                        />
+                        <span>
+                          <TypeName type={typeKey} />
+                        </span>
                       </Typography>
                     </Grid>
-                    <Grid size={9}>
+                    <Grid
+                      size={{ xs: 9, sm: 8, lg: 9 }}
+                      sx={{ display: "flex", alignItems: "center" }}
+                    >
                       <FormControl variant="standard" fullWidth>
                         <Slider
                           marks={marks}
