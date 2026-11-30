@@ -6,14 +6,18 @@ import fs from "fs";
 import path from "node:path";
 import http from "node:http";
 import { Readable } from "node:stream";
-import { app, BrowserWindow } from "electron";
+import { app, shell } from "electron";
 
 const clientId = import.meta.env.VITE_GOOGLE_CLIENT_ID;
+const clientSecret = import.meta.env.VITE_GOOGLE_CLIENT_SECRET;
 
 // Desktop OAuth2 client with PKCE (redirect URI assigned per-login)
 const OAuth2 = new google.auth.OAuth2({
   clientId,
-  clientAuthentication: ClientAuthentication.None,
+  clientSecret,
+  clientAuthentication: clientSecret
+    ? ClientAuthentication.ClientSecretPost
+    : ClientAuthentication.None,
 });
 
 const store = new Store();
@@ -54,13 +58,10 @@ export async function loginGoogle() {
         ],
       });
 
-      let authWindow: BrowserWindow | null = new BrowserWindow({
-        width: 500,
-        height: 600,
-        show: true,
+      shell.openExternal(authUrl).catch((e) => {
+        server.close();
+        reject(e);
       });
-
-      authWindow.loadURL(authUrl);
 
       server.once("request", async (req, res) => {
         const url = new URL(req.url!, `http://127.0.0.1:${port}`);
@@ -73,7 +74,6 @@ export async function loginGoogle() {
         );
 
         server.close();
-        authWindow?.close();
 
         if (error) {
           reject(new Error(`Google sign-in error: ${error}`));
@@ -99,10 +99,15 @@ export async function loginGoogle() {
         }
       });
 
-      authWindow.on("closed", () => {
-        authWindow = null;
-        server.close();
-      });
+      setTimeout(
+        () => {
+          if (server.listening) {
+            server.close();
+            reject(new Error("Google sign-in timed out"));
+          }
+        },
+        5 * 60 * 1000,
+      );
     });
 
     server.on("error", reject);

@@ -16,7 +16,13 @@ export function SignIn() {
       }
       return;
     }
-    signInWithPopup(auth, googleAuthProvider);
+    try {
+      await signInWithPopup(auth, googleAuthProvider);
+    } catch (error) {
+      if (error?.code === "auth/popup-closed-by-user") return;
+      console.error(error);
+      alert(`Sign-in failed: ${error?.message ?? error}`);
+    }
   };
 
   return (
