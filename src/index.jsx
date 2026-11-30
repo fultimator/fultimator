@@ -1,3 +1,4 @@
+import "./polyfills";
 import ReactDOM from "react-dom/client";
 import { registerPwaServiceWorker } from "./pwa/registerSW";
 import { isStaleChunkError, reloadForNewBuild } from "./pwa/staleBuild";
