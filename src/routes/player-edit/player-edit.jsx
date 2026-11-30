@@ -1544,6 +1544,8 @@ export default function PlayerEdit() {
               overflowX: "auto",
               overflowY: "hidden",
               WebkitOverflowScrolling: "touch",
+              scrollbarWidth: "none",
+              "&::-webkit-scrollbar": { display: "none" },
             }}
           >
             <BottomNavigation
@@ -1554,9 +1556,16 @@ export default function PlayerEdit() {
                 width: "max-content",
                 minWidth: "100%",
                 "& .MuiBottomNavigationAction-root": {
-                  flex: "0 0 auto",
-                  minWidth: 80,
-                  px: 1,
+                  flex: "1 0 auto",
+                  minWidth: 52,
+                  px: 0.75,
+                },
+                "& .MuiBottomNavigationAction-label": {
+                  fontSize: "0.7rem",
+                  whiteSpace: "nowrap",
+                  "&.Mui-selected": {
+                    fontSize: "0.72rem",
+                  },
                 },
               }}
             >

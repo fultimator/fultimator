@@ -733,6 +733,8 @@ export default function NpcEdit() {
                 overflowX: "auto",
                 overflowY: "hidden",
                 WebkitOverflowScrolling: "touch",
+                scrollbarWidth: "none",
+                "&::-webkit-scrollbar": { display: "none" },
               }}
             >
               <BottomNavigation
@@ -743,8 +745,16 @@ export default function NpcEdit() {
                   width: "max-content",
                   minWidth: "100%",
                   "& .MuiBottomNavigationAction-root": {
-                    flex: "0 0 auto",
-                    minWidth: 96,
+                    flex: "1 0 auto",
+                    minWidth: 48,
+                    px: 0.5,
+                  },
+                  "& .MuiBottomNavigationAction-label": {
+                    fontSize: "0.7rem",
+                    whiteSpace: "nowrap",
+                    "&.Mui-selected": {
+                      fontSize: "0.72rem",
+                    },
                   },
                 }}
               >
