@@ -29,6 +29,11 @@ import {
 } from "./ThemeContext";
 import ErrorBoundary from "./ErrorBoundary";
 import LoadingPage from "./components/common/LoadingPage";
+import { reloadForNewBuild } from "./pwa/staleBuild";
+
+window.addEventListener("vite:preloadError", (event) => {
+  if (reloadForNewBuild()) event.preventDefault();
+});
 
 const NpcGallery = React.lazy(() => import("./routes/npc-gallery/npc-gallery"));
 const NpcEdit = React.lazy(() => import("./routes/npc-edit/npc-edit"));
