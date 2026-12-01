@@ -216,7 +216,7 @@ export async function downloadFromGoogleDrive(fileId: string) {
       { responseType: "stream" },
     );
 
-    const filePath = path.join(app.getPath("documents"), "fultimatordb.json");
+    const filePath = path.join(app.getPath("userData"), "fultimatordb.json");
     const dest = fs.createWriteStream(filePath);
     res.data.pipe(dest);
 
