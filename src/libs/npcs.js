@@ -193,54 +193,54 @@ export function calcInit(npc) {
   return init;
 }
 
+const LEGACY_DEFENSE_KEYS = {
+  def: ["def", "defOverride"],
+  mdef: ["mDef", "mDefOverride"],
+};
+
+export function getNpcDefense(npc, key) {
+  const d = npc?.derived?.[key];
+  if (d) {
+    return {
+      bonus: Number(d.bonus) || 0,
+      override: d.override === undefined ? undefined : Number(d.override) || 0,
+    };
+  }
+  const [valueKey, overrideKey] = LEGACY_DEFENSE_KEYS[key];
+  const extra = npc?.extra ?? {};
+  if (extra[overrideKey]) {
+    return { bonus: 0, override: Number(extra[valueKey]) || 0 };
+  }
+  return { bonus: Number(extra[valueKey]) || 0, override: undefined };
+}
+
+export function withNpcDefense(npc, key, changes) {
+  const merged = { ...getNpcDefense(npc, key), ...changes };
+  const defense = { bonus: merged.bonus ?? 0 };
+  if (merged.override !== undefined) defense.override = merged.override;
+
+  const next = { ...npc, derived: { ...npc.derived, [key]: defense } };
+  if (npc.extra) {
+    const [valueKey, overrideKey] = LEGACY_DEFENSE_KEYS[key];
+    const { [valueKey]: _value, [overrideKey]: _override, ...rest } = npc.extra;
+    if (Object.keys(rest).length > 0) next.extra = rest;
+    else delete next.extra;
+  }
+  return next;
+}
+
+function calcDefense(npc, key) {
+  const { bonus, override } = getNpcDefense(npc, key);
+  if (override !== undefined) return override;
+  return (npc.armor?.[key] || 0) + (npc.shield?.[key] || 0) + bonus;
+}
+
 export function calcDef(npc) {
-  let def = 0;
-
-  // Check if DEF is overridden
-  const d = npc.derived?.def;
-  if (d?.override !== undefined) return d.override;
-  if (!d && npc.extra?.defOverride) return npc.extra?.def || 0; // pre-v10 fallback
-
-  // Normal calculation when not overridden
-  // Armor
-  if (npc.armor?.def) {
-    def += npc.armor?.def;
-  }
-
-  // Shield
-  if (npc.shield?.def) {
-    def += npc.shield?.def;
-  }
-
-  // Skill Extra def (bonus)
-  def += d?.bonus ?? npc.extra?.def ?? 0;
-
-  return def;
+  return calcDefense(npc, "def");
 }
 
 export function calcMDef(npc) {
-  let mdef = 0;
-
-  // Check if M.DEF is overridden
-  const d = npc.derived?.mdef;
-  if (d?.override !== undefined) return d.override;
-  if (!d && npc.extra?.mDefOverride) return npc.extra?.mDef || 0; // pre-v10 fallback
-
-  // Normal calculation when not overridden
-  // Armor
-  if (npc.armor?.mdef) {
-    mdef += npc.armor?.mdef;
-  }
-
-  // Shield
-  if (npc.shield?.mdef) {
-    mdef += npc.shield?.mdef;
-  }
-
-  // Skill Extra M def (bonus)
-  mdef += d?.bonus ?? npc.extra?.mDef ?? 0;
-
-  return mdef;
+  return calcDefense(npc, "mdef");
 }
 
 export function calcDamage(attack, npc) {
@@ -475,38 +475,21 @@ export function calcUsedSkillsFromSpecialAttacks(npc) {
 }
 
 export function calcUsedSkillsFromExtraDefs(npc) {
-  let defCost = 0;
-  let mDefCost = 0;
-
-  // Only count def bonus if not overridden
-  if (npc.extra?.def && !npc.extra?.defOverride) {
-    defCost = npc.extra.def;
-  }
-
-  // Only count mDef bonus if not overridden
-  if (npc.extra?.mDef && !npc.extra?.mDefOverride) {
-    mDefCost = npc.extra.mDef;
-  }
-
-  if (defCost === 0 && mDefCost === 0) {
-    return 0;
-  }
-
+  const def = getNpcDefense(npc, "def");
+  const mdef = getNpcDefense(npc, "mdef");
+  const defCost = def.override === undefined ? def.bonus : 0;
+  const mDefCost = mdef.override === undefined ? mdef.bonus : 0;
   return (defCost + mDefCost) / 3;
 }
 
 export function calcUsedSkillsFromExtraHP(npc) {
-  if (!npc.extra?.hp) {
-    return 0;
-  }
-  return npc.extra.hp / 10;
+  const bonus = Number(npc.resources?.hp?.bonus ?? npc.extra?.hp) || 0;
+  return bonus / 10;
 }
 
 export function calcUsedSkillsFromExtraMP(npc) {
-  if (!npc.extra?.mp) {
-    return 0;
-  }
-  return npc.extra.mp / 10 / 2;
+  const bonus = Number(npc.resources?.mp?.bonus ?? npc.extra?.mp) || 0;
+  return bonus / 10 / 2;
 }
 
 export function calcUsedSkillsFromExtraInit(npc) {

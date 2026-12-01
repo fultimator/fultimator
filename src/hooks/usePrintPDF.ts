@@ -471,7 +471,7 @@ function buildSpecialSpellBlock(spell: any): string[] {
       break;
     case "gamble":
       lines.push(`[ENTROPIST] ${s.spellName ?? tr(s.name ?? "")}`);
-      if (s.mp) lines.push(`  MP: ${s.mp}`);
+      if (s.cost?.amount ?? s.mp) lines.push(`  MP: ${s.cost?.amount ?? s.mp}`);
       for (const target of s.targets ?? []) {
         const effects = (target.effects ?? [])
           .map((e: { effect?: string }) => stripMarkdown(tr(e.effect ?? "")))

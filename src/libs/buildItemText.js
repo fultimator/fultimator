@@ -384,8 +384,12 @@ function buildPcText(player, md) {
   const equipLines = [];
   if (equip.weapons?.length) {
     for (const w of equip.weapons) {
-      const rangeStr = w.isRanged ? "Ranged" : "Melee";
-      const handsStr = w.isTwoHand ? "Two-handed" : "One-handed";
+      const rangeStr =
+        (w.range ?? (w.isRanged ? "ranged" : "melee")) === "ranged"
+          ? "Ranged"
+          : "Melee";
+      const handsStr =
+        (w.hands ?? (w.isTwoHand ? 2 : 1)) === 2 ? "Two-handed" : "One-handed";
       equipLines.push(`${b(w.name)} (${rangeStr}, ${handsStr})`);
     }
   }

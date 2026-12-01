@@ -528,7 +528,7 @@ function Personal() {
           dexterity: { base: 8 },
           insight: { base: 8 },
           might: { base: 8 },
-          will: { base: 8 },
+          willpower: { base: 8 },
         },
         attacks: [],
         affinities,

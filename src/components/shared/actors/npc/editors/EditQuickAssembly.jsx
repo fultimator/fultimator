@@ -63,6 +63,7 @@ import {
   STATUS_EFFECTS,
 } from "/src/libs/quickAssembly/constants";
 import { getSpeciesStep } from "/src/libs/quickAssembly/species";
+import { getNpcDefense, withNpcDefense } from "/src/libs/npcs";
 import {
   resolveSpellOptions,
   addOfficialSpell,
@@ -478,20 +479,19 @@ export default function EditQuickAssembly({ npc, setNpc }) {
       return next;
     });
 
-  // On: bump extra.def/mDef to at least the grant amount (keep larger). Off: subtract.
   const toggleDefBonus = (def, mdef, done) =>
-    setNpc((prev) => ({
-      ...prev,
-      extra: {
-        ...prev.extra,
-        def: done
-          ? Math.max(0, (prev.extra?.def ?? 0) - def)
-          : Math.max(prev.extra?.def ?? 0, def),
-        mDef: done
-          ? Math.max(0, (prev.extra?.mDef ?? 0) - mdef)
-          : Math.max(prev.extra?.mDef ?? 0, mdef),
-      },
-    }));
+    setNpc((prev) => {
+      const currentDef = getNpcDefense(prev, "def").bonus;
+      const currentMDef = getNpcDefense(prev, "mdef").bonus;
+      const withDef = withNpcDefense(prev, "def", {
+        bonus: done ? Math.max(0, currentDef - def) : Math.max(currentDef, def),
+      });
+      return withNpcDefense(withDef, "mdef", {
+        bonus: done
+          ? Math.max(0, currentMDef - mdef)
+          : Math.max(currentMDef, mdef),
+      });
+    });
 
   return (
     <Card sx={{ p: 2, background }}>
@@ -1423,8 +1423,8 @@ function GrantFiller({
 
     case "defBonus": {
       const done =
-        (npc.extra?.def ?? 0) >= grant.def &&
-        (npc.extra?.mDef ?? 0) >= grant.mdef;
+        getNpcDefense(npc, "def").bonus >= grant.def &&
+        getNpcDefense(npc, "mdef").bonus >= grant.mdef;
       return (
         <ApplyButton
           done={done}

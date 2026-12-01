@@ -237,8 +237,14 @@ export function CustomTextareaRenderer({
 }
 
 // Number input with sign-based color and scroll-wheel stepping.
-export function NumberRenderer({ label, value, onCommit }: FieldRendererProps) {
+export function NumberRenderer({
+  label,
+  value,
+  onCommit,
+  componentProps,
+}: FieldRendererProps) {
   const { t } = useTranslate();
+  const step = (componentProps?.step as number) ?? 1;
   const n = (value as number) ?? 0;
   const nRef = useRef(n);
   nRef.current = n;
@@ -251,11 +257,11 @@ export function NumberRenderer({ label, value, onCommit }: FieldRendererProps) {
       if (document.activeElement !== el) return;
       e.preventDefault();
       e.stopPropagation();
-      onCommit(nRef.current + (e.deltaY < 0 ? 1 : -1));
+      onCommit(nRef.current + (e.deltaY < 0 ? step : -step));
     };
     el.addEventListener("wheel", handler, { passive: false });
     return () => el.removeEventListener("wheel", handler);
-  }, [onCommit]);
+  }, [onCommit, step]);
 
   return (
     <FormControl fullWidth size="small">
@@ -265,6 +271,7 @@ export function NumberRenderer({ label, value, onCommit }: FieldRendererProps) {
         value={n}
         onChange={(e) => onCommit(Number(e.target.value))}
         type="number"
+        slotProps={{ htmlInput: { step } }}
         variant="outlined"
         size="small"
         color={n > 0 ? "success" : n < 0 ? "error" : "primary"}
@@ -1131,15 +1138,16 @@ function defenseCode(def?: number, mDef?: number): string {
   return match?.code ?? "00";
 }
 
-// value is the full `extra` object. Commits a merged extra with updated def/mDef.
+// value is the full `derived` object. Commits a merged derived with updated def/mdef bonuses.
 export function NpcDefenseRadioRenderer({
   value,
   onCommit,
   disabled,
 }: FieldRendererProps) {
   const { t } = useTranslate();
-  const extra = (value as Record<string, unknown>) ?? {};
-  const code = defenseCode(extra.def as number, extra.mDef as number);
+  const derived =
+    (value as Record<string, { bonus?: number } | undefined>) ?? {};
+  const code = defenseCode(derived.def?.bonus ?? 0, derived.mdef?.bonus ?? 0);
 
   return (
     <FormControl disabled={disabled}>
@@ -1148,7 +1156,12 @@ export function NpcDefenseRadioRenderer({
         value={code}
         onChange={(e) => {
           const combo = DEFENSE_COMBOS.find((c) => c.code === e.target.value);
-          if (combo) onCommit({ ...extra, def: combo.def, mDef: combo.mDef });
+          if (combo)
+            onCommit({
+              ...derived,
+              def: { ...derived.def, bonus: combo.def },
+              mdef: { ...derived.mdef, bonus: combo.mDef },
+            });
         }}
       >
         {DEFENSE_COMBOS.map((c) => (

@@ -65,6 +65,7 @@ const Layout: React.FC<LayoutProps> = ({
   );
 
   const isMobile = useMediaQuery("(max-width: 768px)");
+  const drawerInset = isMobile ? 0 : drawerOpen ? DRAWER_WIDTH : TAB_RAIL_WIDTH;
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -222,13 +223,14 @@ const Layout: React.FC<LayoutProps> = ({
 
       <Box
         sx={{
-          marginRight: isMobile
-            ? 0
-            : drawerOpen
-              ? `${DRAWER_WIDTH}px`
-              : `${TAB_RAIL_WIDTH}px`,
+          marginRight: `${drawerInset}px`,
+          paddingLeft:
+            fullWidth || drawerInset === 0
+              ? 0
+              : (theme) =>
+                  `max(0px, min(${drawerInset}px, calc(100vw - ${drawerInset}px - ${theme.breakpoints.values.lg}px)))`,
           transition: (theme) =>
-            theme.transitions.create("marginRight", {
+            theme.transitions.create(["margin-right", "padding-left"], {
               easing: drawerOpen
                 ? theme.transitions.easing.easeOut
                 : theme.transitions.easing.sharp,

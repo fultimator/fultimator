@@ -25,6 +25,75 @@ import { getFreeImmunities } from "/src/forms/rendering/config/actorConfigs/npcS
 import { useTranslate } from "/src/translation/translate";
 import React, { useMemo, useCallback, useState } from "react";
 import { sectionHeadingSx } from "/src/components/shared/actors/common/sectionHeadingSx";
+import { getNpcDefense, withNpcDefense } from "/src/libs/npcs";
+
+function DefenseOverrideField({
+  npc,
+  setNpc,
+  defenseKey,
+  title,
+  switchLabel,
+  valueLabel,
+  bonusLabel,
+}) {
+  const { bonus, override } = getNpcDefense(npc, defenseKey);
+  const isOverridden = override !== undefined;
+
+  return (
+    <Grid size={{ xs: 12, sm: 6 }}>
+      <Typography
+        sx={{
+          fontSize: "0.75rem",
+          fontWeight: 600,
+          textTransform: "uppercase",
+          mb: 1,
+          color: "text.secondary",
+        }}
+      >
+        {title}
+      </Typography>
+      <FormControl fullWidth>
+        <FormControlLabel
+          control={
+            <Switch
+              checked={isOverridden}
+              onChange={(e) => {
+                const checked = e.target.checked;
+                setNpc((prev) => {
+                  const current = getNpcDefense(prev, defenseKey);
+                  return withNpcDefense(prev, defenseKey, {
+                    bonus: 0,
+                    override: checked ? current.bonus : undefined,
+                  });
+                });
+              }}
+            />
+          }
+          label={switchLabel}
+        />
+      </FormControl>
+      <FormControl variant="standard" fullWidth sx={{ mt: 1 }}>
+        <TextField
+          type="number"
+          label={isOverridden ? valueLabel : bonusLabel}
+          value={isOverridden ? override : bonus}
+          onChange={(e) => {
+            const value = parseInt(e.target.value) || 0;
+            setNpc((prev) =>
+              withNpcDefense(
+                prev,
+                defenseKey,
+                getNpcDefense(prev, defenseKey).override !== undefined
+                  ? { override: value }
+                  : { bonus: value },
+              ),
+            );
+          }}
+        />
+      </FormControl>
+    </Grid>
+  );
+}
 
 export default function EditExtra({ npc, setNpc }) {
   const { t } = useTranslate();
@@ -245,110 +314,24 @@ export default function EditExtra({ npc, setNpc }) {
           {t("Overrides")}
         </Typography>
         <Grid container spacing={1.5}>
-          <Grid size={{ xs: 12, sm: 6 }}>
-            <Typography
-              sx={{
-                fontSize: "0.75rem",
-                fontWeight: 600,
-                textTransform: "uppercase",
-                mb: 1,
-                color: "text.secondary",
-              }}
-            >
-              {t("DEF Override")}
-            </Typography>
-            <FormControl fullWidth>
-              <FormControlLabel
-                control={
-                  <Switch
-                    checked={npc.extra?.defOverride || false}
-                    onChange={(e) => {
-                      setNpc((prev) => ({
-                        ...prev,
-                        extra: {
-                          ...prev.extra,
-                          defOverride: e.target.checked,
-                          def: e.target.checked
-                            ? prev.extra?.def || 0
-                            : undefined,
-                        },
-                      }));
-                    }}
-                  />
-                }
-                label={t("Override DEF")}
-              />
-            </FormControl>
-            <FormControl variant="standard" fullWidth sx={{ mt: 1 }}>
-              <TextField
-                type="number"
-                label={npc.extra?.defOverride ? t("DEF Value") : t("DEF Bonus")}
-                value={npc.extra?.def || 0}
-                onChange={(e) => {
-                  setNpc((prev) => ({
-                    ...prev,
-                    extra: {
-                      ...prev.extra,
-                      def: parseInt(e.target.value) || 0,
-                    },
-                  }));
-                }}
-              />
-            </FormControl>
-          </Grid>
-          <Grid size={{ xs: 12, sm: 6 }}>
-            <Typography
-              sx={{
-                fontSize: "0.75rem",
-                fontWeight: 600,
-                textTransform: "uppercase",
-                mb: 1,
-                color: "text.secondary",
-              }}
-            >
-              {t("M.DEF Override")}
-            </Typography>
-            <FormControl fullWidth>
-              <FormControlLabel
-                control={
-                  <Switch
-                    checked={npc.extra?.mDefOverride || false}
-                    onChange={(e) => {
-                      setNpc((prev) => ({
-                        ...prev,
-                        extra: {
-                          ...prev.extra,
-                          mDefOverride: e.target.checked,
-                          mDef: e.target.checked
-                            ? prev.extra?.mDef || 0
-                            : undefined,
-                        },
-                      }));
-                    }}
-                  />
-                }
-                label={t("Override M.DEF")}
-              />
-            </FormControl>
-            <FormControl variant="standard" fullWidth sx={{ mt: 1 }}>
-              <TextField
-                type="number"
-                label={
-                  npc.extra?.mDefOverride ? t("M.DEF Value") : t("M.DEF Bonus")
-                }
-                value={npc.extra?.mDef || 0}
-                onChange={(e) => {
-                  setNpc((prev) => ({
-                    ...prev,
-                    extra: {
-                      ...prev.extra,
-                      mDef: parseInt(e.target.value) || 0,
-                    },
-                  }));
-                }}
-              />
-            </FormControl>
-          </Grid>
+          <DefenseOverrideField
+            npc={npc}
+            setNpc={setNpc}
+            defenseKey="def"
+            title={t("DEF Override")}
+            switchLabel={t("Override DEF")}
+            valueLabel={t("DEF Value")}
+            bonusLabel={t("DEF Bonus")}
+          />
+          <DefenseOverrideField
+            npc={npc}
+            setNpc={setNpc}
+            defenseKey="mdef"
+            title={t("M.DEF Override")}
+            switchLabel={t("Override M.DEF")}
+            valueLabel={t("M.DEF Value")}
+            bonusLabel={t("M.DEF Bonus")}
+          />
         </Grid>
       </Grid>
     </Grid>

@@ -1,3 +1,4 @@
+import { getNpcDefense } from "../npcs";
 // Quick Assembly level-up grants ("New skills and abilities" charts), as level-gated
 // slots per role.
 export const QA_LEVEL_GRANTS = {
@@ -148,8 +149,8 @@ export function isGrantApplied(grant, npc) {
       );
     case "defBonus":
       return (
-        (npc?.extra?.def ?? 0) >= (grant.def ?? 0) &&
-        (npc?.extra?.mDef ?? 0) >= (grant.mdef ?? 0)
+        getNpcDefense(npc, "def").bonus >= (grant.def ?? 0) &&
+        getNpcDefense(npc, "mdef").bonus >= (grant.mdef ?? 0)
       );
     default:
       return false;

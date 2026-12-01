@@ -1,3 +1,4 @@
+import { getNpcDefense } from "../npcs";
 // Role seeds an NPC's four attribute dice from a level-based lookup; the NPC calc
 // then derives HP/MP/init/accuracy/damage from attributes + level + rank.
 
@@ -154,13 +155,11 @@ export function attributesMatchRole(npc, role, level) {
       return false;
     }
   }
+  const hpBonus = (n) => Number(n?.resources?.hp?.bonus ?? n?.extra?.hp) || 0;
   return (
-    eq(npc?.extra?.hp, applied?.extra?.hp) &&
-    eq(npc?.extra?.def, applied?.extra?.def) &&
-    eq(npc?.extra?.mDef, applied?.extra?.mDef) &&
-    eq(npc?.resources?.hp?.bonus, applied?.resources?.hp?.bonus) &&
-    eq(npc?.derived?.def?.bonus, applied?.derived?.def?.bonus) &&
-    eq(npc?.derived?.mdef?.bonus, applied?.derived?.mdef?.bonus)
+    hpBonus(npc) === hpBonus(applied) &&
+    getNpcDefense(npc, "def").bonus === getNpcDefense(applied, "def").bonus &&
+    getNpcDefense(npc, "mdef").bonus === getNpcDefense(applied, "mdef").bonus
   );
 }
 
@@ -181,16 +180,24 @@ export function applyRole(npc, { role, level } = {}) {
 
   const defaults = getRoleDefaults(nextRole);
   const hpBonus = getRoleHpBonus(nextRole, nextLvl);
-  const result = {
-    ...next,
-    attributes,
-    extra: {
-      ...next.extra,
-      hp: hpBonus,
-      def: defaults.def,
-      mDef: defaults.mDef,
-    },
-  };
+  const result = { ...next, attributes };
+  const extra = { ...next.extra };
+  if (next.resources) {
+    delete extra.hp;
+  } else {
+    extra.hp = hpBonus;
+  }
+  if (next.derived) {
+    delete extra.def;
+    delete extra.mDef;
+    delete extra.defOverride;
+    delete extra.mDefOverride;
+  } else {
+    extra.def = defaults.def;
+    extra.mDef = defaults.mDef;
+  }
+  if (Object.keys(extra).length > 0) result.extra = extra;
+  else delete result.extra;
 
   if (next.resources) {
     result.resources = {

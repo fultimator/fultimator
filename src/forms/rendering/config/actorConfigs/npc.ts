@@ -342,7 +342,7 @@ export const npcFieldConfig: ItemFieldConfig<NpcFormState> = [
 
   // defenses - hidden when defOverride or mDefOverride is active
   {
-    key: "extra",
+    key: "derived",
     kind: "editable",
     label: "",
     component: "npc-defense-radio",
@@ -381,6 +381,7 @@ export const npcFieldConfig: ItemFieldConfig<NpcFormState> = [
     kind: "editable",
     label: "Extra HP:",
     component: "number",
+    componentProps: { step: 10 },
     group: "stats",
     order: 0,
     fullWidth: true,
@@ -392,6 +393,7 @@ export const npcFieldConfig: ItemFieldConfig<NpcFormState> = [
     kind: "editable",
     label: "Extra MP:",
     component: "number",
+    componentProps: { step: 10 },
     group: "stats",
     order: 1,
     fullWidth: true,
