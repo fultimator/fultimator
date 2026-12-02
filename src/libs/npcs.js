@@ -243,6 +243,22 @@ export function calcMDef(npc) {
   return calcDefense(npc, "mdef");
 }
 
+function isMartialArmor(armor) {
+  return !!(armor?.martial ?? armor?.isMartial);
+}
+
+export function formatNpcDef(npc) {
+  const flat =
+    getNpcDefense(npc, "def").override !== undefined ||
+    isMartialArmor(npc.armor);
+  return `${flat ? "" : "+"}${calcDef(npc)}`;
+}
+
+export function formatNpcMDef(npc) {
+  const flat = getNpcDefense(npc, "mdef").override !== undefined;
+  return `${flat ? "" : "+"}${calcMDef(npc)}`;
+}
+
 export function calcDamage(attack, npc) {
   let number = 5;
 

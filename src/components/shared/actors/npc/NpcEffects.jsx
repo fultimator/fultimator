@@ -1,9 +1,21 @@
-import React from "react";
+import React, { Fragment } from "react";
 import { Grid, Typography } from "@mui/material";
 import { useActorCardSetup } from "/src/components/shared/actors/core-utils";
-import Diamond from "/src/components/Diamond";
+import Diamond, { ThemedDiamond } from "/src/components/Diamond";
 import { SpanMarkdown } from "./NpcMarkdown";
-import { summarizeEffectChanges } from "./editors/effectChangeSummary";
+import {
+  effectChangeParts,
+  summarizeEffectChanges,
+} from "./editors/effectChangeSummary";
+
+export function EffectChangeSummary({ effect, themed = false }) {
+  return effectChangeParts(effect).map((part, i) => (
+    <Fragment key={i}>
+      {i > 0 && <> {themed ? <ThemedDiamond /> : <Diamond />} </>}
+      {part}
+    </Fragment>
+  ));
+}
 
 function asArray(value) {
   return Array.isArray(value) ? value : [];
@@ -36,7 +48,7 @@ function EffectRow({ effect }) {
         {summary && (
           <>
             {" "}
-            <Diamond /> {summary}
+            <Diamond /> <EffectChangeSummary effect={effect} />
           </>
         )}
         {description && (

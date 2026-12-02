@@ -54,6 +54,7 @@ import {
   outgoingDamageModifiersFromEffects,
 } from "/src/components/app-drawer/panels/chat/domain/effect-modifiers";
 import { TypeName } from "/src/components/types";
+import { ThemedDiamond } from "/src/components/Diamond";
 
 const ATTR_SHORT = {
   dexterity: "DEX",
@@ -530,9 +531,8 @@ export default function EditWeaponAttacks({ npc, setNpc }) {
                       {attr1}+{attr2}
                       <CloseBracket />
                       {accBonus !== 0 &&
-                        `${accBonus > 0 ? "+" : ""}${accBonus}`}
-                      {" ⬥ "}
-                      <OpenBracket />
+                        `${accBonus > 0 ? "+" : ""}${accBonus}`}{" "}
+                      <ThemedDiamond /> <OpenBracket />
                       {hrZero ? "HR0" : "HR+"}
                       {dmgValue}
                       <CloseBracket />

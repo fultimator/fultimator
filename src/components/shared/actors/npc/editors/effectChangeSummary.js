@@ -49,7 +49,7 @@ function formatChange(change) {
   return `${label} ${prefix}${raw}`.trim();
 }
 
-export function summarizeEffectChanges(effect) {
+export function effectChangeParts(effect) {
   const behaviors = Array.isArray(effect?.behaviors) ? effect.behaviors : [];
   const parts = [];
   for (const beh of behaviors) {
@@ -59,5 +59,9 @@ export function summarizeEffectChanges(effect) {
       parts.push(formatChange(change));
     }
   }
-  return parts.join(" ⬥ ");
+  return parts;
+}
+
+export function summarizeEffectChanges(effect) {
+  return effectChangeParts(effect).join(" · ");
 }

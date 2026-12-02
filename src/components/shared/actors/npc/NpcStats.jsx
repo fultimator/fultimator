@@ -8,9 +8,8 @@ import {
   calcHP,
   calcMP,
   calcInit,
-  calcDef,
-  calcMDef,
-  getNpcDefense,
+  formatNpcDef,
+  formatNpcMDef,
 } from "/src/libs/npcs";
 import { resolveActorEffects } from "/src/libs/actorEffectsResolver";
 
@@ -63,8 +62,6 @@ export function NpcStats({ npc }) {
   const theme = useCustomTheme();
 
   const { affinityGrants } = resolveActorEffects(npc);
-  const defOverridden = getNpcDefense(npc, "def").override !== undefined;
-  const mDefOverridden = getNpcDefense(npc, "mdef").override !== undefined;
   const allKeys = new Set([
     ...Object.keys(npc.affinities ?? {}),
     ...Object.keys(affinityGrants),
@@ -290,15 +287,7 @@ export function NpcStats({ npc }) {
             borderRight: `1px solid ${panelBorder}`,
           }}
         >
-          {npc.armor?.def > 0 || defOverridden ? (
-            <>
-              {t("DEF")} {calcDef(npc)}
-            </>
-          ) : (
-            <>
-              {t("DEF")} +{calcDef(npc)}
-            </>
-          )}
+          {t("DEF")} {formatNpcDef(npc)}
         </Box>
         <Box
           sx={{
@@ -309,15 +298,7 @@ export function NpcStats({ npc }) {
             borderRight: `1px solid ${panelBorder}`,
           }}
         >
-          {mDefOverridden ? (
-            <>
-              {t("M.DEF")} {calcMDef(npc)}
-            </>
-          ) : (
-            <>
-              {t("M.DEF")} +{calcMDef(npc)}
-            </>
-          )}
+          {t("M.DEF")} {formatNpcMDef(npc)}
         </Box>
         <Box
           sx={{
@@ -335,8 +316,8 @@ export function NpcStats({ npc }) {
       {/* Row 3: DEF/M.DEF + Affinities */}
       <DefenseAffinityRow
         t={t}
-        defValue={`${npc.armor?.def > 0 || defOverridden ? "" : "+"}${calcDef(npc)}`}
-        mDefValue={`${mDefOverridden ? "" : "+"}${calcMDef(npc)}`}
+        defValue={formatNpcDef(npc)}
+        mDefValue={formatNpcMDef(npc)}
         affinities={npc.affinities}
         effectiveAffinities={effectiveAffinities}
         panelBg={panelBg}

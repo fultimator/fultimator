@@ -1040,8 +1040,18 @@ export function NpcArmorSelectRenderer({
   const { t } = useTranslate();
   const items =
     (componentProps?.items as { name: string; martial?: boolean }[]) ?? [];
-  const currentName =
-    (value as { name?: string } | undefined)?.name ?? items[0]?.name ?? "";
+  const current = value as { name?: string; martial?: boolean } | undefined;
+  const currentName = current?.name ?? items[0]?.name ?? "";
+
+  const renderName = (name: string, martial?: boolean) => (
+    <Box
+      component="span"
+      sx={{ display: "inline-flex", alignItems: "center", gap: 0.75 }}
+    >
+      {t(name)}
+      {martial && <Martial />}
+    </Box>
+  );
 
   return (
     <FormControl fullWidth size="small" disabled={disabled}>
@@ -1053,10 +1063,16 @@ export function NpcArmorSelectRenderer({
           const found = items.find((i) => i.name === e.target.value);
           if (found) onCommit(found);
         }}
+        renderValue={(name) =>
+          renderName(
+            name,
+            items.find((i) => i.name === name)?.martial ?? current?.martial,
+          )
+        }
       >
         {items.map((item) => (
           <MenuItem key={item.name} value={item.name}>
-            {t(item.name)}
+            {renderName(item.name, item.martial)}
           </MenuItem>
         ))}
       </Select>
@@ -1122,8 +1138,8 @@ export function NpcImmunitiesRenderer({
   );
 }
 
-// Defense radio group (+def / +mDef pairs).
-// value is { def: number, mDef: number }.
+// Defense radio group: the Improved Defenses presets plus a Custom option.
+// value is the full `derived` object. Commits a merged derived with updated def/mdef bonuses.
 const DEFENSE_COMBOS = [
   { code: "00", def: 0, mDef: 0 },
   { code: "12", def: 1, mDef: 2 },
@@ -1133,12 +1149,12 @@ const DEFENSE_COMBOS = [
   { code: "42", def: 4, mDef: 2 },
 ] as const;
 
-function defenseCode(def?: number, mDef?: number): string {
-  const match = DEFENSE_COMBOS.find((c) => c.def === def && c.mDef === mDef);
-  return match?.code ?? "00";
+const CUSTOM_DEFENSE_CODE = "custom";
+
+function defenseCode(def: number, mDef: number): string | undefined {
+  return DEFENSE_COMBOS.find((c) => c.def === def && c.mDef === mDef)?.code;
 }
 
-// value is the full `derived` object. Commits a merged derived with updated def/mdef bonuses.
 export function NpcDefenseRadioRenderer({
   value,
   onCommit,
@@ -1147,21 +1163,41 @@ export function NpcDefenseRadioRenderer({
   const { t } = useTranslate();
   const derived =
     (value as Record<string, { bonus?: number } | undefined>) ?? {};
-  const code = defenseCode(derived.def?.bonus ?? 0, derived.mdef?.bonus ?? 0);
+  const defBonus = Number(derived.def?.bonus) || 0;
+  const mDefBonus = Number(derived.mdef?.bonus) || 0;
+  const presetCode = defenseCode(defBonus, mDefBonus);
+  const [customSelected, setCustomSelected] = useState(!presetCode);
+  const isCustom = customSelected || !presetCode;
+
+  const commitBonuses = (def: number, mDef: number) =>
+    onCommit({
+      ...derived,
+      def: { ...derived.def, bonus: def },
+      mdef: { ...derived.mdef, bonus: mDef },
+    });
 
   return (
-    <FormControl disabled={disabled}>
-      <FormLabel>{t("Defenses")}</FormLabel>
+    <FormControl disabled={disabled} fullWidth>
       <RadioGroup
-        value={code}
+        value={isCustom ? CUSTOM_DEFENSE_CODE : presetCode}
+        sx={{
+          display: "grid",
+          gridTemplateColumns: {
+            xs: "repeat(3, minmax(0, 1fr))",
+            sm: "repeat(4, minmax(0, 1fr))",
+          },
+          columnGap: 0.5,
+          "& .MuiFormControlLabel-root": { mr: 0, whiteSpace: "nowrap" },
+        }}
         onChange={(e) => {
+          if (e.target.value === CUSTOM_DEFENSE_CODE) {
+            setCustomSelected(true);
+            return;
+          }
           const combo = DEFENSE_COMBOS.find((c) => c.code === e.target.value);
-          if (combo)
-            onCommit({
-              ...derived,
-              def: { ...derived.def, bonus: combo.def },
-              mdef: { ...derived.mdef, bonus: combo.mDef },
-            });
+          if (!combo) return;
+          setCustomSelected(false);
+          commitBonuses(combo.def, combo.mDef);
         }}
       >
         {DEFENSE_COMBOS.map((c) => (
@@ -1169,10 +1205,46 @@ export function NpcDefenseRadioRenderer({
             key={c.code}
             value={c.code}
             control={<Radio size="small" sx={{ py: 0.8 }} />}
-            label={`+${c.def} ${t("DEF", true)} / +${c.mDef} ${t("M.DEF", true)}`}
+            label={`+${c.def}/+${c.mDef}`}
           />
         ))}
+        <FormControlLabel
+          value={CUSTOM_DEFENSE_CODE}
+          control={<Radio size="small" sx={{ py: 0.8 }} />}
+          label={t("Custom")}
+        />
       </RadioGroup>
+      {isCustom && (
+        <Box
+          sx={{
+            display: "grid",
+            gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
+            gap: 1,
+            mt: 1.5,
+          }}
+        >
+          <TextField
+            type="number"
+            size="small"
+            label={t("DEF Bonus")}
+            value={defBonus}
+            disabled={disabled}
+            onChange={(e) =>
+              commitBonuses(parseInt(e.target.value) || 0, mDefBonus)
+            }
+          />
+          <TextField
+            type="number"
+            size="small"
+            label={t("M.DEF Bonus")}
+            value={mDefBonus}
+            disabled={disabled}
+            onChange={(e) =>
+              commitBonuses(defBonus, parseInt(e.target.value) || 0)
+            }
+          />
+        </Box>
+      )}
     </FormControl>
   );
 }

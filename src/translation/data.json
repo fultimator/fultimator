@@ -9017,7 +9017,7 @@
     "it": "Puoi equipaggiare gli scudi marziali.",
     "de": "Erhalte die Fähigkeit, kriegerische Schilde auszurüsten.",
     "fr": "Vous recevez la capacité de vous équiper de boucliers martiaux.",
-    "es": "Obtén la habilidad de equipar armaduras marciales.",
+    "es": "Obtén la habilidad de equipar escudos marciales.",
     "pt-BR": "Ganhe a habilidade de equipar **escudos marciais**.",
     "ru": "Gain the ability to equip martial shields.",
     "pl": "Możesz wyposażyć się w żołnierskie tarcze.",
@@ -9029,7 +9029,7 @@
     "it": "Puoi equipaggiare le armature marziali.",
     "de": "Erhalte die Fähigkeit, kriegerische Rüstung auszurüsten.",
     "fr": "Vous recevez la capacité de vous équiper d’armures martiales.",
-    "es": "Obtén la habilidad de equipar escudos marciales.",
+    "es": "Obtén la habilidad de equipar armaduras marciales.",
     "pt-BR": "Ganhe a habilidade de equipar **armaduras marciais**.",
     "ru": "Gain the ability to equip martial armor.",
     "pl": "Możesz wyposażyć się w żołnierskie zbroje.",
@@ -29254,6 +29254,18 @@
     "ru": "Martial Ranged Weapons",
     "pl": "Martial Ranged Weapons",
     "zh-CN": "Martial Ranged Weapons"
+  },
+  {
+    "key": "Improved Defenses",
+    "en": "Improved Defenses",
+    "it": "Improved Defenses",
+    "de": "Improved Defenses",
+    "fr": "Improved Defenses",
+    "es": "Improved Defenses",
+    "pt-BR": "Improved Defenses",
+    "ru": "Improved Defenses",
+    "pl": "Improved Defenses",
+    "zh-CN": "Improved Defenses"
   },
   {
     "key": "shared.fuid",
