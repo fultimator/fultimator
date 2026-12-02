@@ -9,6 +9,11 @@ import { Affinities, Elements } from "../../types/Misc";
 import { normalizeDefensiveItem } from "../../libs/equipmentDefensiveNormalization";
 import { calcHP, calcMP, ensureSpeciesGrants } from "../../libs/npcs";
 import { ensureId, backfillIds } from "./itemIds";
+import {
+  QA_ROLE_VULNERABILITIES,
+  getRoleDefaults,
+  isQuickAssemblyRole,
+} from "../quickAssembly/roles";
 import { renameWillAttrValueDeep } from "./renameWillAttrValue";
 
 type NpcTransform = (npc: TypeNpc) => TypeNpc;
@@ -564,7 +569,7 @@ function renameWillAccuracyValue(npc: TypeNpc): TypeNpc {
  * doesn't have one yet. Runs on every load (not just once) so items added
  * after this was introduced also get an id.
  */
-function backfillNpcItemIds(npc: TypeNpc): TypeNpc {
+export function backfillNpcItemIds(npc: TypeNpc): TypeNpc {
   type WithOptionalId = Record<string, unknown> & { id?: string };
   return {
     ...npc,
@@ -643,6 +648,28 @@ function normalizeLegacyNumericNpcFields(npc: TypeNpc): TypeNpc {
         }
       : npc.resources,
   };
+}
+
+function backfillQuickAssemblyGrants(npc: TypeNpc): TypeNpc {
+  const raw = npc as TypeNpc & { qaGrants?: unknown };
+  if (!isQuickAssemblyRole(npc.role) || raw.qaGrants) return npc;
+  const defaults = getRoleDefaults(npc.role);
+  const extra = (npc.extra ?? {}) as Record<string, unknown>;
+  const hpBonus = Number(npc.resources?.hp?.bonus ?? extra.hp) || 0;
+  const defBonus = Number(npc.derived?.def?.bonus ?? extra.def) || 0;
+  const mdefBonus = Number(npc.derived?.mdef?.bonus ?? extra.mDef) || 0;
+  return {
+    ...npc,
+    qaGrants: {
+      hp: Math.min(hpBonus, defaults.hp),
+      def: Math.min(defBonus, defaults.def),
+      mdef: Math.min(mdefBonus, defaults.mDef),
+      vulns:
+        QA_ROLE_VULNERABILITIES[
+          npc.role as keyof typeof QA_ROLE_VULNERABILITIES
+        ] ?? 0,
+    },
+  } as TypeNpc;
 }
 
 const POST_LOAD_TRANSFORMS: VersionedTransform[] = [
@@ -729,6 +756,12 @@ const POST_LOAD_TRANSFORMS: VersionedTransform[] = [
     version: 15,
     label: "Rename attr1/attr2/att1/att2 value 'will' to 'willpower'",
     fn: renameWillAccuracyValue,
+  },
+  {
+    version: 16,
+    label:
+      "Quick Assembly: record role baseline (HP, DEF, M.DEF, vulnerabilities) as free SP grants",
+    fn: backfillQuickAssemblyGrants,
   },
 ];
 

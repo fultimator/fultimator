@@ -1,4 +1,10 @@
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { useParams, useLocation } from "react-router";
 import { useDatabase } from "../../hooks/useDatabase";
 import { useDatabaseContext } from "../../context/useDatabaseContext";
@@ -68,6 +74,7 @@ import deepEqual from "deep-equal";
 import {
   applyNpcPostLoadTransforms,
   applyNpcPreSaveTransforms,
+  backfillNpcItemIds,
 } from "../../libs/actor";
 import { stampSave } from "../../libs/actor/timestamps";
 import { NpcProvider } from "/src/components/shared/actors/npc/context";
@@ -146,23 +153,32 @@ export default function NpcEdit() {
 
   const [isUpdated, setIsUpdated] = useState(false); // State for unsaved changes
   const isUpdatedRef = useRef(false);
+
+  const baseline = useMemo(
+    () =>
+      npc ? applyNpcPostLoadTransforms(JSON.parse(JSON.stringify(npc))) : npc,
+    [npc],
+  );
   const [npcTemp, setNpcTemp] = useState(() =>
-    npc ? applyNpcPostLoadTransforms(JSON.parse(JSON.stringify(npc))) : npc,
+    baseline ? structuredClone(baseline) : baseline,
   ); // Temporary NPC state
+
+  const baselineRef = useRef(baseline);
+  const adoptNextSnapshotRef = useRef(false);
 
   // Sync incoming changes only when there are no unsaved local edits
   useEffect(() => {
-    if (!npc || isUpdatedRef.current) return;
-    setNpcTemp(applyNpcPostLoadTransforms(JSON.parse(JSON.stringify(npc))));
+    baselineRef.current = baseline;
+    if (!baseline) return;
+    if (isUpdatedRef.current && !adoptNextSnapshotRef.current) return;
+    adoptNextSnapshotRef.current = false;
+    setNpcTemp(structuredClone(baseline));
     setIsUpdated(false);
-  }, [npc]);
+  }, [baseline]);
 
   useEffect(() => {
-    const baseline = npc
-      ? applyNpcPostLoadTransforms(JSON.parse(JSON.stringify(npc)))
-      : npc;
     setIsUpdated(!deepEqual(npcTemp, baseline));
-  }, [npcTemp, npc]);
+  }, [npcTemp, baseline]);
 
   useEffect(() => {
     isUpdatedRef.current = isUpdated;
@@ -175,10 +191,16 @@ export default function NpcEdit() {
 
   const handleSave = useCallback(async () => {
     try {
-      await activeSetDoc(
-        ref,
-        stampSave(applyNpcPreSaveTransforms(npcTemp), npcTemp.publishedAt),
+      const toSave = stampSave(
+        applyNpcPreSaveTransforms(backfillNpcItemIds(npcTemp)),
+        npcTemp.publishedAt,
       );
+      await activeSetDoc(ref, toSave);
+      if (baselineRef.current?.updatedAt === toSave.updatedAt) {
+        setNpcTemp(structuredClone(baselineRef.current));
+      } else {
+        adoptNextSnapshotRef.current = true;
+      }
       setIsUpdated(false);
       setSavedSnackbarOpen(true);
     } catch (error) {

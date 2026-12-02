@@ -24,6 +24,7 @@ import {
   calcAvailableSkillsFromLevel,
   calcAvailableSkillsFromVulnerabilities,
   calcAvailableSkillsFromRank,
+  calcAvailableSkillsFromQuickAssembly,
   calcUsedSkills,
   calcUsedSkillsFromSpecialAttacks,
   calcUsedSkillsFromSpells,
@@ -191,6 +192,7 @@ export default function ExplainSkillsSimplified({ npc }) {
                 [t("Levels"), calcAvailableSkillsFromLevel],
                 [t("Vulnerabilities"), calcAvailableSkillsFromVulnerabilities],
                 [t("Rank"), calcAvailableSkillsFromRank],
+                [t("quick_assembly"), calcAvailableSkillsFromQuickAssembly],
               ].map(
                 ([innerLabel, calculator]) =>
                   calculator(npc) > 0 && (

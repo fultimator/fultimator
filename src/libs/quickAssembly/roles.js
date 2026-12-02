@@ -49,9 +49,18 @@ export const QA_ROLE_DEFAULTS = {
   brute: { hp: 10, def: 0, mDef: 0 },
   hunter: { hp: 0, def: 0, mDef: 0 },
   mage: { hp: 0, def: 1, mDef: 2 },
-  saboteur: { hp: 0, def: 1, mDef: 2 },
+  saboteur: { hp: 0, def: 2, mDef: 1 },
   sentinel: { hp: 0, def: 2, mDef: 1 },
   support: { hp: 10, def: 0, mDef: 0 },
+};
+
+export const QA_ROLE_VULNERABILITIES = {
+  brute: 2,
+  hunter: 1,
+  mage: 1,
+  saboteur: 1,
+  sentinel: 2,
+  support: 1,
 };
 
 export function getRoleHpBonus(role, level) {
@@ -171,7 +180,10 @@ export function applyRole(npc, { role, level } = {}) {
   const next = { ...npc, role: nextRole, lvl: nextLvl };
 
   const target = getRoleAttributesForLevel(nextRole, nextLvl);
-  if (!target) return next;
+  if (!target) {
+    if (nextRole === "custom") delete next.qaGrants;
+    return next;
+  }
 
   const attributes = { ...next.attributes };
   for (const attr of ATTRS) {
@@ -180,7 +192,16 @@ export function applyRole(npc, { role, level } = {}) {
 
   const defaults = getRoleDefaults(nextRole);
   const hpBonus = getRoleHpBonus(nextRole, nextLvl);
-  const result = { ...next, attributes };
+  const result = {
+    ...next,
+    attributes,
+    qaGrants: {
+      hp: defaults.hp,
+      def: defaults.def,
+      mdef: defaults.mDef,
+      vulns: QA_ROLE_VULNERABILITIES[nextRole] ?? 0,
+    },
+  };
   const extra = { ...next.extra };
   if (next.resources) {
     delete extra.hp;

@@ -352,6 +352,14 @@ export default function EditExtra({ npc, setNpc }) {
   const skillsCost = formatSp(hpCost + mpCost + featureCost);
   const spCost = (value) => `${t("SP Cost:")} ${formatSp(value)}`;
   const defenseCost = calcUsedSkillsFromExtraDefs(npc);
+  const roleGrants =
+    npc.role && npc.role !== "custom" ? (npc.qaGrants ?? {}) : {};
+  const withFree = (hint, amount) =>
+    amount > 0 ? `${hint} (+${amount} ${t("Free")})` : hint;
+  const freeDefense =
+    roleGrants.def > 0 || roleGrants.mdef > 0
+      ? `+${roleGrants.def ?? 0}/+${roleGrants.mdef ?? 0}`
+      : "";
 
   return (
     <Box sx={{ display: "grid", gap: 1.25 }}>
@@ -371,7 +379,14 @@ export default function EditExtra({ npc, setNpc }) {
             />
           </Grid>
         </Row>
-        <Row label={t("Improved Defenses")} hint={spCost(defenseCost)}>
+        <Row
+          label={t("Improved Defenses")}
+          hint={
+            freeDefense
+              ? `${spCost(defenseCost)} (${freeDefense} ${t("Free")})`
+              : spCost(defenseCost)
+          }
+        >
           <Grid container>
             <SchemaFieldRenderer
               config={DEFENSE_RADIO_FIELDS}
@@ -393,7 +408,11 @@ export default function EditExtra({ npc, setNpc }) {
               onChange={setNpc}
               surface="edit"
             />
-            {[spCost(hpCost), spCost(mpCost), t("Free")].map((hint, i) => (
+            {[
+              withFree(spCost(hpCost), roleGrants.hp),
+              spCost(mpCost),
+              t("Free"),
+            ].map((hint, i) => (
               <Grid key={i} size={4} sx={{ mt: -0.5 }}>
                 <Typography
                   variant="caption"

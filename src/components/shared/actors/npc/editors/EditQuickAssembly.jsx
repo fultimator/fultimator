@@ -572,10 +572,10 @@ export default function EditQuickAssembly({ npc, setNpc }) {
             <Tooltip title={t("role_reapply_hint")}>
               <Button
                 fullWidth
-                size="small"
                 variant="outlined"
                 startIcon={<Refresh />}
                 onClick={() => seedRole(npc.role)}
+                sx={{ height: 40 }}
               >
                 {t("role_reapply")}
               </Button>

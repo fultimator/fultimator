@@ -296,6 +296,14 @@ export const NpcPersistedSchema = z.object({
     ])
     .default("custom"),
   rank: z.string().optional(),
+  qaGrants: z
+    .object({
+      hp: z.number().optional(),
+      def: z.number().optional(),
+      mdef: z.number().optional(),
+      vulns: z.number().optional(),
+    })
+    .optional(),
   qaSelections: z.record(z.string(), z.boolean()).optional(),
   qaNegativeSkills: z
     .array(

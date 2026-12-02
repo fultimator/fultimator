@@ -339,8 +339,19 @@ export function calcAvailableSkills(npc) {
     calcAvailableSkillsFromSpecies(npc) +
     calcAvailableSkillsFromLevel(npc) +
     calcAvailableSkillsFromVulnerabilities(npc) +
-    calcAvailableSkillsFromRank(npc)
+    calcAvailableSkillsFromRank(npc) +
+    calcAvailableSkillsFromQuickAssembly(npc)
   );
+}
+
+export function calcAvailableSkillsFromQuickAssembly(npc) {
+  if (!npc?.role || npc.role === "custom") return 0;
+  const rank = npc.rank || "soldier";
+  const rankPick =
+    rank === "soldier" || rank === "elite" || /^champion[1-6]$/.test(rank)
+      ? 1
+      : 0;
+  return rankPick + (npc.qaNegativeSkills?.length ?? 0);
 }
 
 export function calcAvailableSkillsFromSpecies(npc) {
@@ -373,6 +384,11 @@ export function calcAvailableSkillsFromLevel(npc) {
   return Math.floor(npc.lvl / 10);
 }
 
+function qaBaseline(npc, key) {
+  if (!npc?.role || npc.role === "custom") return 0;
+  return Number(npc.qaGrants?.[key]) || 0;
+}
+
 export function calcAvailableSkillsFromVulnerabilities(npc) {
   let sum = 0;
   Object.entries(npc.affinities ?? {}).forEach((el) => {
@@ -381,9 +397,12 @@ export function calcAvailableSkillsFromVulnerabilities(npc) {
     }
   });
 
-  if (npc.affinities?.physical === "vu") {
+  const isQuickAssembly = npc.role && npc.role !== "custom";
+  if (npc.affinities?.physical === "vu" && !isQuickAssembly) {
     sum++;
   }
+
+  sum -= qaBaseline(npc, "vulns");
 
   // Undeads are vulnerable to light
   if (npc.species === "Undead" && npc.affinities?.light === "vu") {
@@ -493,14 +512,20 @@ export function calcUsedSkillsFromSpecialAttacks(npc) {
 export function calcUsedSkillsFromExtraDefs(npc) {
   const def = getNpcDefense(npc, "def");
   const mdef = getNpcDefense(npc, "mdef");
-  const defCost = def.override === undefined ? def.bonus : 0;
-  const mDefCost = mdef.override === undefined ? mdef.bonus : 0;
+  const defCost =
+    def.override === undefined
+      ? Math.max(0, def.bonus - qaBaseline(npc, "def"))
+      : 0;
+  const mDefCost =
+    mdef.override === undefined
+      ? Math.max(0, mdef.bonus - qaBaseline(npc, "mdef"))
+      : 0;
   return (defCost + mDefCost) / 3;
 }
 
 export function calcUsedSkillsFromExtraHP(npc) {
   const bonus = Number(npc.resources?.hp?.bonus ?? npc.extra?.hp) || 0;
-  return bonus / 10;
+  return Math.max(0, bonus - qaBaseline(npc, "hp")) / 10;
 }
 
 export function calcUsedSkillsFromExtraMP(npc) {

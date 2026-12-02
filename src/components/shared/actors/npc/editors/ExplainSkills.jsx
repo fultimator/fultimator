@@ -11,6 +11,7 @@ import {
   calcAvailableSkills,
   calcAvailableSkillsFromLevel,
   calcAvailableSkillsFromRank,
+  calcAvailableSkillsFromQuickAssembly,
   calcAvailableSkillsFromSpecies,
   calcAvailableSkillsFromVulnerabilities,
   calcUsedSkills,
@@ -93,6 +94,12 @@ export default function ExplainSkills({ npc }) {
             <TableRow>
               <TableCell>{t("Available Skills from rank")}</TableCell>
               <TableCell>{calcAvailableSkillsFromRank(npc)}</TableCell>
+            </TableRow>
+          )}
+          {calcAvailableSkillsFromQuickAssembly(npc) > 0 && (
+            <TableRow>
+              <TableCell>{t("quick_assembly")}</TableCell>
+              <TableCell>{calcAvailableSkillsFromQuickAssembly(npc)}</TableCell>
             </TableRow>
           )}
         </TableBody>
