@@ -1,6 +1,12 @@
 import { useNavigate, useLocation } from "react-router";
 import { useEffect } from "react";
 
+let unloadPromptBypassed = false;
+
+export const bypassUnloadPrompt = () => {
+  unloadPromptBypassed = true;
+};
+
 export const usePrompt = (message, when) => {
   const navigate = useNavigate();
   const location = useLocation();
@@ -10,6 +16,7 @@ export const usePrompt = (message, when) => {
 
     // Handle navigation logic when the user tries to navigate
     const handleNavigate = (event) => {
+      if (unloadPromptBypassed) return;
       if (window.confirm(message)) {
         // Proceed with navigation
         return;
