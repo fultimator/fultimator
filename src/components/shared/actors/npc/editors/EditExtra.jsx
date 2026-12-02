@@ -1,3 +1,4 @@
+import { freeBasicMp } from "/src/libs/quickAssembly/basics";
 import {
   Grid,
   TextField,
@@ -334,8 +335,12 @@ export default function EditExtra({ npc, setNpc }) {
       return next;
     });
 
+  const isQuickAssembly = !!npc.role && npc.role !== "custom";
+  const hasEquipment =
+    (npc.armor?.cost ?? 0) !== 0 || (npc.shield?.cost ?? 0) !== 0;
   const isEquipmentFree =
-    npc.species === "Humanoid" || npc.species === "Variant Humanoid";
+    !isQuickAssembly &&
+    (npc.species === "Humanoid" || npc.species === "Variant Humanoid");
   const defenseSummary = (
     <>
       {t("DEF")} {formatNpcDef(npc)} <ThemedDiamond /> {t("M.DEF")}{" "}
@@ -364,21 +369,30 @@ export default function EditExtra({ npc, setNpc }) {
   return (
     <Box sx={{ display: "grid", gap: 1.25 }}>
       <Section title={t("Defenses")} summary={defenseSummary}>
-        <Row
-          label={t("Equipment")}
-          hint={
-            isEquipmentFree ? t("Free") : spCost(calcUsedSkillsFromEquip(npc))
-          }
-        >
-          <Grid container spacing={1}>
-            <SchemaFieldRenderer
-              config={EQUIPMENT_FIELDS}
-              state={npc}
-              onChange={setNpc}
-              surface="edit"
-            />
-          </Grid>
-        </Row>
+        {(!isQuickAssembly || hasEquipment) && (
+          <Row
+            label={t("Equipment")}
+            hint={
+              isEquipmentFree ? t("Free") : spCost(calcUsedSkillsFromEquip(npc))
+            }
+          >
+            <Grid container spacing={1}>
+              <SchemaFieldRenderer
+                config={EQUIPMENT_FIELDS}
+                state={npc}
+                onChange={setNpc}
+                surface="edit"
+              />
+              {isQuickAssembly && (
+                <Grid size={12}>
+                  <Typography variant="caption" color="warning.main">
+                    {t("role_qa_no_equipment")}
+                  </Typography>
+                </Grid>
+              )}
+            </Grid>
+          </Row>
+        )}
         <Row
           label={t("Improved Defenses")}
           hint={
@@ -410,7 +424,7 @@ export default function EditExtra({ npc, setNpc }) {
             />
             {[
               withFree(spCost(hpCost), roleGrants.hp),
-              spCost(mpCost),
+              withFree(spCost(mpCost), freeBasicMp(npc)),
               t("Free"),
             ].map((hint, i) => (
               <Grid key={i} size={4} sx={{ mt: -0.5 }}>

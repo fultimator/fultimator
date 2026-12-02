@@ -1,3 +1,8 @@
+import {
+  freeBasicMp,
+  freeBasicSpellCount,
+  isFreeBasicAttack,
+} from "./quickAssembly/basics";
 const SPECIES_BENEFITS = {
   Construct: {
     affinities: [
@@ -519,6 +524,7 @@ export function calcUsedSkillsFromOtherActions(npc) {
 export function calcUsedSkillsFromSpecialAttacks(npc) {
   let sum = 0;
   npc.attacks?.forEach((attack) => {
+    if (isFreeBasicAttack(npc, attack)) return;
     if (attack.effect || attack.special?.length) sum++;
     if (attack.extraDamage) sum++;
   });
@@ -547,12 +553,16 @@ export function calcUsedSkillsFromExtraDefs(npc) {
 
 export function calcUsedSkillsFromExtraHP(npc) {
   const bonus = Number(npc.resources?.hp?.bonus ?? npc.extra?.hp) || 0;
-  return Math.max(0, bonus - qaBaseline(npc, "hp")) / 10;
+  return (
+    (Math.max(0, bonus - qaBaseline(npc, "hp")) +
+      qaPaidEffectAmount(npc, "hp")) /
+    10
+  );
 }
 
 export function calcUsedSkillsFromExtraMP(npc) {
   const bonus = Number(npc.resources?.mp?.bonus ?? npc.extra?.mp) || 0;
-  return bonus / 10 / 2;
+  return Math.max(0, bonus - freeBasicMp(npc)) / 10 / 2;
 }
 
 export function calcUsedSkillsFromExtraInit(npc) {
@@ -654,7 +664,8 @@ export function calcUsedSkillsFromSpecial(npc) {
 }
 
 export function calcUsedSkillsFromSpells(npc) {
-  return npc.spells?.length / 2 || 0;
+  const count = (npc.spells?.length ?? 0) - freeBasicSpellCount(npc);
+  return Math.max(0, count) / 2;
 }
 
 export function calcUsedSkillsFromEquip(npc) {
@@ -672,7 +683,11 @@ export function calcUsedSkillsFromEquip(npc) {
     equip = true;
   }
 
-  if (npc.species === "Humanoid" || npc.species === "Variant Humanoid") {
+  const isQuickAssembly = npc.role && npc.role !== "custom";
+  if (
+    !isQuickAssembly &&
+    (npc.species === "Humanoid" || npc.species === "Variant Humanoid")
+  ) {
     equip = false;
   }
 

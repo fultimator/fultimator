@@ -16,6 +16,7 @@ import {
 import { useTranslate, t as staticT } from "/src/translation/translate";
 import SectionCard from "/src/components/shared/actors/common/SectionCard";
 import ItemRowCard from "/src/components/shared/common/ItemRowCard";
+import QaLinkIcon from "./QaLinkIcon";
 import { TabbedSchemaFormRenderer } from "/src/forms/rendering/TabbedSchemaFormRenderer";
 import {
   npcSpellFieldConfig,
@@ -501,6 +502,7 @@ export default function EditSpells({ npc, setNpc }) {
                       >
                         {spell.name || t("(unnamed)")}
                       </Typography>
+                      <QaLinkIcon npc={npc} item={spell} />
                       {spell.isOffensive && <OffensiveSpellIcon />}
                     </Box>
                   }

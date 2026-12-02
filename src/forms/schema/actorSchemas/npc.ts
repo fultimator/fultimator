@@ -212,6 +212,8 @@ export const NpcAttackSchema = z
     extraDamage: z.boolean().optional(),
     itemType: z.string().optional(),
     behaviors: z.array(BehaviorSchema).optional(),
+    _qaAdded: z.boolean().optional(),
+    _qaSlot: z.string().nullable().optional(),
   })
   .loose();
 
@@ -241,6 +243,7 @@ export const NpcSpellSchema = z
     spellType: z.string().optional(),
     behaviors: z.array(BehaviorSchema).optional(),
     _qaAdded: z.boolean().optional(),
+    _qaSlot: z.string().nullable().optional(),
   })
   .loose();
 

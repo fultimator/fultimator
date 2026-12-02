@@ -63,6 +63,17 @@ import {
   STATUS_EFFECTS,
 } from "/src/libs/quickAssembly/constants";
 import { getSpeciesStep } from "/src/libs/quickAssembly/species";
+import {
+  BASIC_SPELLS_MP_BONUS,
+  BASIC_SPELLS_MP_SLOT,
+  BASIC_SPELLS_SLOT,
+  basicAttackSlot,
+  basicSpellCap,
+  buildBasicAttack,
+  getRoleBasicAttacks,
+  hasBasicSpellsMp,
+  roleHasBasicSpells,
+} from "/src/libs/quickAssembly/basics";
 import { getNpcDefense, withNpcDefense } from "/src/libs/npcs";
 import {
   resolveSpellOptions,
@@ -223,6 +234,61 @@ export default function EditQuickAssembly({ npc, setNpc }) {
     "role_species_note_thorns_desc",
   );
 
+  const changeMpBonus = (prev, delta) => {
+    const current = prev.resources?.mp?.bonus ?? prev.extra?.mp ?? 0;
+    const bonus = Math.max(0, current + delta);
+    if (prev.resources?.mp) {
+      return {
+        ...prev,
+        resources: { ...prev.resources, mp: { ...prev.resources.mp, bonus } },
+      };
+    }
+    return { ...prev, extra: { ...prev.extra, mp: bonus } };
+  };
+
+  const basicAttackTemplates = isQuickAssembly
+    ? getRoleBasicAttacks(npc.role)
+    : [];
+  const basicAttackRefs = basicAttackTemplates.map((template) => {
+    const slot = basicAttackSlot(npc.role, template.key);
+    const index = (npc.attacks ?? []).findIndex((a) => a?._qaSlot === slot);
+    return {
+      template,
+      ref:
+        index >= 0 ? { ...npc.attacks[index], index, list: "attacks" } : null,
+    };
+  });
+  const hasBasicSpells = isQuickAssembly && roleHasBasicSpells(npc.role);
+  const basicSpellsMp = hasBasicSpellsMp(npc);
+  const basicSpellLimit = basicSpellCap(npc);
+  const basicSpellRefs = (npc.spells ?? [])
+    .map((s, index) => ({ ...s, index, list: "spells" }))
+    .filter((s) => s._qaSlot === BASIC_SPELLS_SLOT);
+  const basicsDone =
+    basicAttackRefs.every((row) => row.ref) &&
+    (!hasBasicSpells || basicSpellRefs.length >= basicSpellLimit);
+
+  const addBasicAttack = (template) =>
+    setNpc((prev) => ({
+      ...prev,
+      attacks: [
+        ...(prev.attacks || []),
+        buildBasicAttack(template, prev.role, t),
+      ],
+    }));
+
+  const toggleBasicSpellsMp = () =>
+    setNpc((prev) => {
+      const on = !prev.qaSelections?.[BASIC_SPELLS_MP_SLOT];
+      return changeMpBonus(
+        {
+          ...prev,
+          qaSelections: { ...prev.qaSelections, [BASIC_SPELLS_MP_SLOT]: on },
+        },
+        on ? BASIC_SPELLS_MP_BONUS : -BASIC_SPELLS_MP_BONUS,
+      );
+    });
+
   const toggleSelection = (slot) =>
     setNpc((prev) => ({
       ...prev,
@@ -304,7 +370,9 @@ export default function EditQuickAssembly({ npc, setNpc }) {
 
   // Route and combat-sim modal use different anchor ids; try both.
   const scrollToSection = (list) => {
-    const suffix = { spells: "spells", actions: "actions" }[list] ?? "special";
+    const suffix =
+      { spells: "spells", actions: "actions", attacks: "attacks" }[list] ??
+      "special";
     const el =
       document.getElementById(`edit-section-${suffix}`) ??
       document.getElementById(`npc-modal-${suffix}`);
@@ -373,25 +441,29 @@ export default function EditQuickAssembly({ npc, setNpc }) {
       ),
   );
 
-  // resources.hp.bonus (post-v10) with an extra.hp fallback.
   const toggleHpBonus = (amount, done) =>
-    setNpc((prev) => {
-      const current = prev.resources?.hp?.bonus ?? prev.extra?.hp ?? 0;
-      const next = done ? Math.max(0, current - amount) : current + amount;
-      if (prev.resources?.hp) {
-        return {
-          ...prev,
-          resources: {
-            ...prev.resources,
-            hp: { ...prev.resources.hp, bonus: next },
-          },
-        };
-      }
-      return { ...prev, extra: { ...prev.extra, hp: next } };
-    });
+    setNpc((prev) =>
+      done
+        ? removeQaEffect(prev, QA_SPECIES_HP_ORIGIN)
+        : setQaEffect(prev, qaSpeciesHpEffect(amount)),
+    );
 
   const seedRole = (role, lvl = level) =>
-    setNpc((prev) => applyRole(prev, { role, level: lvl }));
+    setNpc((prev) => {
+      const next = applyRole(prev, { role, level: lvl });
+      if (
+        !next.qaSelections?.[BASIC_SPELLS_MP_SLOT] ||
+        roleHasBasicSpells(role)
+      )
+        return next;
+      return changeMpBonus(
+        {
+          ...next,
+          qaSelections: { ...next.qaSelections, [BASIC_SPELLS_MP_SLOT]: false },
+        },
+        -BASIC_SPELLS_MP_BONUS,
+      );
+    });
 
   const handleToggle = (checked) =>
     checked ? seedRole("brute") : seedRole("custom");
@@ -629,11 +701,133 @@ export default function EditQuickAssembly({ npc, setNpc }) {
 
           <Step
             expanded={showAll || undefined}
-            completed={grantsDone}
+            completed={basicsDone}
             active={activeStep === 1}
           >
             <StepLabel
               onClick={() => setActiveStep(1)}
+              sx={{ cursor: "pointer" }}
+              optional={
+                <Typography variant="caption" color="text.secondary">
+                  {t("role_basics_free")}
+                </Typography>
+              }
+            >
+              {t("role_step_basics")}
+            </StepLabel>
+            <StepContent>
+              <Typography
+                variant="caption"
+                color="text.secondary"
+                sx={{ display: "block", mb: 1.5 }}
+              >
+                {t("role_basics_hint")}
+              </Typography>
+              <TableContainer sx={{ overflowX: "auto" }}>
+                <Table size="small">
+                  <TableBody>
+                    {basicAttackRefs.map(({ template, ref }) => (
+                      <TableRow key={template.key}>
+                        <TableCell>
+                          <Typography variant="body2">
+                            {t(template.name)}
+                          </Typography>
+                          <Typography variant="caption" color="text.secondary">
+                            {basicAttackSummary(template)}
+                          </Typography>
+                        </TableCell>
+                        <TableCell align="right">
+                          {ref ? (
+                            <QaReferenceChip
+                              reference={ref}
+                              t={t}
+                              onClick={() => scrollToSection("attacks")}
+                              onDelete={() => requestRemoveReference(ref)}
+                            />
+                          ) : (
+                            <Button
+                              size="small"
+                              variant="outlined"
+                              onClick={() => addBasicAttack(template)}
+                            >
+                              {t("role_basics_add_attack")}
+                            </Button>
+                          )}
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                    {hasBasicSpells && (
+                      <TableRow>
+                        <TableCell>
+                          <Typography variant="body2">
+                            {t("role_basics_spells")}
+                          </Typography>
+                          <Typography variant="caption" color="text.secondary">
+                            {t("role_basics_spells_hint")}
+                          </Typography>
+                        </TableCell>
+                        <TableCell align="right">
+                          <Stack
+                            direction="row"
+                            spacing={0.5}
+                            sx={{
+                              flexWrap: "wrap",
+                              alignItems: "center",
+                              gap: 0.5,
+                              justifyContent: "flex-end",
+                            }}
+                          >
+                            {basicSpellRefs.map((ref) => (
+                              <QaReferenceChip
+                                key={ref.id ?? ref.index}
+                                reference={ref}
+                                t={t}
+                                onClick={() => scrollToSection("spells")}
+                                onDelete={() => requestRemoveReference(ref)}
+                              />
+                            ))}
+                            {basicSpellRefs.length < basicSpellLimit && (
+                              <Button
+                                size="small"
+                                variant="outlined"
+                                onClick={() =>
+                                  openCompendium(
+                                    "spells",
+                                    BASIC_SPELLS_SLOT,
+                                    null,
+                                    basicSpellLimit - basicSpellRefs.length,
+                                  )
+                                }
+                              >
+                                {t("role_basics_add_spell")}
+                              </Button>
+                            )}
+                            <Chip
+                              size="small"
+                              label={t("role_basics_mp_option", [
+                                BASIC_SPELLS_MP_BONUS,
+                              ])}
+                              color={basicSpellsMp ? "primary" : "default"}
+                              variant={basicSpellsMp ? "filled" : "outlined"}
+                              onClick={toggleBasicSpellsMp}
+                            />
+                          </Stack>
+                        </TableCell>
+                      </TableRow>
+                    )}
+                  </TableBody>
+                </Table>
+              </TableContainer>
+            </StepContent>
+          </Step>
+
+          <Step
+            expanded={showAll || undefined}
+            completed={grantsDone}
+            active={activeStep === 2}
+          >
+            <StepLabel
+              onClick={() => setActiveStep(2)}
               sx={{ cursor: "pointer" }}
             >
               {t("role_step_grants")}
@@ -654,7 +848,7 @@ export default function EditQuickAssembly({ npc, setNpc }) {
                         {allGrants
                           .filter(
                             (grant) =>
-                              !grant.locked || activeStep === 1 || showAll,
+                              !grant.locked || activeStep === 2 || showAll,
                           )
                           .map((grant, i) => {
                             const slotId = grantSlotId(grant, grant.source, i);
@@ -728,9 +922,9 @@ export default function EditQuickAssembly({ npc, setNpc }) {
             </StepContent>
           </Step>
 
-          <Step expanded={showAll || undefined} active={activeStep === 2}>
+          <Step expanded={showAll || undefined} active={activeStep === 3}>
             <StepLabel
-              onClick={() => setActiveStep(2)}
+              onClick={() => setActiveStep(3)}
               sx={{ cursor: "pointer" }}
               optional={
                 <Typography variant="caption" color="text.secondary">
@@ -884,7 +1078,7 @@ export default function EditQuickAssembly({ npc, setNpc }) {
               completed={speciesChosen >= speciesChooseTarget}
             >
               <StepLabel
-                onClick={() => setActiveStep(3)}
+                onClick={() => setActiveStep(4)}
                 sx={{ cursor: "pointer" }}
                 optional={
                   <Typography variant="caption" color="text.secondary">
@@ -1079,10 +1273,14 @@ export default function EditQuickAssembly({ npc, setNpc }) {
         allowMultiSelect
         onAddItem={(item) => {
           if (compendiumType === "spells") {
-            setNpc((prev) => ({
-              ...prev,
-              spells: [...(prev.spells || []), { ...item, _qaAdded: true }],
-            }));
+            setNpc((prev) => {
+              if (addedForSlotRef.current >= activeSlotMaxAdd) return prev;
+              addedForSlotRef.current += 1;
+              const spell = activeSlot
+                ? { ...item, _qaAdded: true, _qaSlot: activeSlot }
+                : { ...item, _qaAdded: true };
+              return { ...prev, spells: [...(prev.spells || []), spell] };
+            });
             return;
           }
           const list = compendiumType === "actions" ? "actions" : "special";
@@ -1485,6 +1683,17 @@ function SelectButton({ selected, t, onClick }) {
 }
 
 // Dropdown calls `onPick` with the viewer type to open: "special" or "actions".
+const ATTR_SHORT = {
+  dexterity: "DEX",
+  insight: "INS",
+  might: "MIG",
+  willpower: "WLP",
+};
+
+function basicAttackSummary(template) {
+  return `${ATTR_SHORT[template.attr1]} + ${ATTR_SHORT[template.attr2]} · HR + ${template.damage}`;
+}
+
 function AddSkillButton({ t, onPick, label }) {
   const [anchor, setAnchor] = React.useState(null);
   const pick = (type) => {
@@ -1740,8 +1949,7 @@ function SpeciesGrantFiller({
 
     case "hp": {
       const amount = grant.amount ?? 10;
-      const current = npc.resources?.hp?.bonus ?? npc.extra?.hp ?? 0;
-      const done = current >= amount;
+      const done = !!findQaEffect(npc, QA_SPECIES_HP_ORIGIN);
       return (
         <ApplyButton
           done={done}

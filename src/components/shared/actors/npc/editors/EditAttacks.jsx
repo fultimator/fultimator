@@ -49,6 +49,7 @@ import { TypeName } from "/src/components/types";
 import { MeleeIcon, DistanceIcon } from "/src/components/icons";
 import { OpenBracket, CloseBracket } from "/src/components/Bracket";
 import ItemRowCard from "/src/components/shared/common/ItemRowCard";
+import QaLinkIcon from "./QaLinkIcon";
 import { ThemedDiamond } from "/src/components/Diamond";
 
 const ATTR_SHORT = {
@@ -466,6 +467,7 @@ export default function EditAttacks({ npc, setNpc }) {
                       >
                         {attack.name || t("(unnamed)")}
                       </Typography>
+                      <QaLinkIcon npc={npc} item={attack} />
                     </Box>
                   }
                   subtitle={

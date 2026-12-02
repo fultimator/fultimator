@@ -1,6 +1,7 @@
 import { npcSpells } from "../npcSpells";
 import { backfillIds } from "../actor/itemIds";
 import { STATUS_EFFECTS } from "./constants";
+import { QA_SPECIES_HP_ORIGIN, findQaEffect, removeQaEffect } from "./effects";
 
 export function findOfficialSpell(fuid) {
   return npcSpells.find((s) => s.fuid === fuid) ?? null;
@@ -62,7 +63,7 @@ export function clearSpeciesOptionPicks(npc, speciesStep) {
     if (isSpeciesSlot(key)) delete qaSelections[key];
   }
   return {
-    ...npc,
+    ...removeQaEffect(npc, QA_SPECIES_HP_ORIGIN),
     special: stripSpecies(npc.special),
     actions: stripSpecies(npc.actions),
     immunities,
@@ -92,10 +93,7 @@ export function isSpeciesGrantApplied(grant, npc, opts = {}) {
       return options.filter((s) => npc?.immunities?.[s]).length >= need;
     }
     case "hp":
-      return (
-        (npc?.resources?.hp?.bonus ?? npc?.extra?.hp ?? 0) >=
-        (grant.amount ?? 10)
-      );
+      return !!findQaEffect(npc, QA_SPECIES_HP_ORIGIN);
     case "spell":
       return (grant.fuids ?? []).some((fuid) => npcHasSpell(npc, fuid));
     case "replaceAffinity": {

@@ -35,6 +35,7 @@ import {
   UnfoldMore,
 } from "@mui/icons-material";
 import ItemRowCard from "/src/components/shared/common/ItemRowCard";
+import { QaNamedLabel } from "./QaLinkIcon";
 import CompendiumViewerModal from "/src/components/compendium/CompendiumViewerModal";
 import DeleteConfirmationDialog from "/src/components/common/DeleteConfirmationDialog";
 import { useCompendiumPacks } from "/src/hooks/useCompendiumPacks";
@@ -326,7 +327,11 @@ export default function EditSpecial({ npc, setNpc }) {
             return (
               <Grid key={i} size={12}>
                 <ItemRowCard
-                  label={special.name || t("(unnamed)")}
+                  label={
+                    <QaNamedLabel npc={npc} item={special}>
+                      {special.name || t("(unnamed)")}
+                    </QaNamedLabel>
+                  }
                   subtitle={
                     <Typography
                       variant="body2"
