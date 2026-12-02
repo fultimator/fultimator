@@ -3,7 +3,7 @@ import { getNpcDefense } from "../npcs";
 // slots per role.
 export const QA_LEVEL_GRANTS = {
   brute: [
-    { level: 10, kind: "resistance", count: 2, note: "other than physical" },
+    { level: 10, kind: "resistance", count: 2 },
     { level: 20, kind: "roleSkill", count: 1 },
     { level: 30, kind: "immunity", count: 1 },
     { level: 40, kind: "roleSkill", count: 1 },

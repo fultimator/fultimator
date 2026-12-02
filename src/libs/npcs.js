@@ -354,7 +354,22 @@ export function calcAvailableSkillsFromQuickAssembly(npc) {
   return rankPick + (npc.qaNegativeSkills?.length ?? 0);
 }
 
+const QA_SPECIES_SKILLS = {
+  Beast: 2,
+  Construct: 0,
+  Demon: 1,
+  Elemental: 0,
+  Humanoid: 3,
+  Monster: 2,
+  Plant: 1,
+  Undead: 0,
+};
+
 export function calcAvailableSkillsFromSpecies(npc) {
+  if (npc.role && npc.role !== "custom" && npc.species in QA_SPECIES_SKILLS) {
+    return QA_SPECIES_SKILLS[npc.species];
+  }
+
   let number = 4;
 
   if (
@@ -414,6 +429,13 @@ export function calcAvailableSkillsFromVulnerabilities(npc) {
     (el) => npc.affinities?.[el] === "vu",
   );
   if (npc.species === "Plant" && isPlantVulnerable) {
+    sum = sum - 1;
+  }
+
+  const isHumanoidVulnerable = ["dark", "light", "physical", "poison"].some(
+    (el) => npc.affinities?.[el] === "vu",
+  );
+  if (isQuickAssembly && npc.species === "Humanoid" && isHumanoidVulnerable) {
     sum = sum - 1;
   }
   if (sum < 0) {
