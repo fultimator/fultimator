@@ -1,6 +1,7 @@
 import { resolveActorEffects } from "./actorEffectsResolver";
 import { qaPaidEffectAmount } from "./quickAssembly/effects";
 import { getFreeImmunities } from "../forms/rendering/config/actorConfigs/npcSpeciesEffects";
+import { appliedRuleGrantCount } from "./quickAssembly/ruleGrants";
 import { freeBasicSpellCount, isFreeBasicAttack } from "./quickAssembly/basics";
 const SPECIES_BENEFITS = {
   Construct: {
@@ -292,6 +293,15 @@ export function calcDamage(attack, npc) {
   return number;
 }
 
+export function calcSpellDamage(spell, npc) {
+  const base =
+    (typeof spell?.damage === "object" ? spell.damage?.value : spell?.damage) ||
+    0;
+  if (!npc?.role || npc.role === "custom") return base;
+  if (spell?.isOffensive === false || base <= 0) return base;
+  return base + Math.floor((Number(npc.lvl) || 0) / 20) * 5;
+}
+
 export function calcPrecision(attack, npc) {
   // console.debug(attack, npc);
   let number = 0;
@@ -506,7 +516,8 @@ export function calcUsedSkills(npc) {
     calcUsedSkillsFromSpells(npc) +
     calcUsedSkillsFromEquip(npc) +
     calcUsedSkillsFromOtherActions(npc) +
-    calcUsedSkillsFromStatusImmunity(npc)
+    calcUsedSkillsFromStatusImmunity(npc) +
+    appliedRuleGrantCount(npc)
   );
 }
 

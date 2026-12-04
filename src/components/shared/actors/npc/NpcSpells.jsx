@@ -9,7 +9,7 @@ import { OpenBracket, CloseBracket } from "/src/components/Bracket";
 import Diamond from "/src/components/Diamond";
 import { SpellIcon, OffensiveSpellIcon } from "/src/components/icons";
 import attributes from "/src/libs/attributes";
-import { calcMagic } from "/src/libs/npcs";
+import { calcMagic, calcSpellDamage } from "/src/libs/npcs";
 import { useAddChatMessage } from "/src/hooks/useAddChatMessage";
 import {
   prepareMagicCheck,
@@ -76,7 +76,7 @@ function SpellRow({ spell, npc, showRoll }) {
         attr2: attr2Short,
         accuracyBonus: spellAccuracyBonus + calcMagic(npc),
         name: spell.name,
-        baseDamage: spell.damage?.value ?? 0,
+        baseDamage: calcSpellDamage(spell, npc),
         damageType: spell.damage?.type ?? "physical",
         accuracyDefense: "mdef",
         damageHrZero: spell.damage?.hrZero === true,
@@ -143,10 +143,7 @@ function SpellRow({ spell, npc, showRoll }) {
                 {spellAccuracyBonus < 0 && `${spellAccuracyBonus}`}
                 {calcMagic(npc) > 0 && `+${calcMagic(npc)}`} <Diamond />{" "}
                 <OpenBracket />
-                HR +{" "}
-                {(typeof spell.damage === "object"
-                  ? spell.damage?.value
-                  : spell.damage) || 0}
+                HR + {calcSpellDamage(spell, npc)}
                 <CloseBracket />{" "}
                 {spell.damage?.type ? t(spell.damage.type) : "physical"}{" "}
                 <Diamond />

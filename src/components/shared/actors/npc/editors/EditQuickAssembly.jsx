@@ -64,6 +64,10 @@ import {
 } from "/src/libs/quickAssembly/constants";
 import { getSpeciesStep } from "/src/libs/quickAssembly/species";
 import {
+  findBasicNormalAttack,
+  setRuleGrantApplied,
+} from "/src/libs/quickAssembly/ruleGrants";
+import {
   requiredRoleVulnerabilities,
   roleVulnerabilitiesApplied,
   roleVulnerabilitiesDone,
@@ -548,6 +552,9 @@ export default function EditQuickAssembly({ npc, setNpc }) {
       return next;
     });
 
+  const toggleRuleGrant = (grant, done) =>
+    setNpc((prev) => setRuleGrantApplied(prev, grant, !done));
+
   const toggleDefBonus = (def, mdef, done) =>
     setNpc((prev) => {
       const currentDef = getNpcDefense(prev, "def").bonus;
@@ -902,6 +909,7 @@ export default function EditQuickAssembly({ npc, setNpc }) {
                                 onToggleStatusImmunity={toggleStatusImmunity}
                                 onToggleFeature={toggleFeature}
                                 onToggleDefBonus={toggleDefBonus}
+                                onToggleRuleGrant={toggleRuleGrant}
                                 onOpenCompendium={openCompendium}
                                 slotId={slotId}
                                 qaSpecials={qaSpecialsForSlot(slotId)}
@@ -945,6 +953,7 @@ export default function EditQuickAssembly({ npc, setNpc }) {
                               onToggleStatusImmunity={toggleStatusImmunity}
                               onToggleFeature={toggleFeature}
                               onToggleDefBonus={toggleDefBonus}
+                              onToggleRuleGrant={toggleRuleGrant}
                               onOpenCompendium={openCompendium}
                               slotId={slotId}
                               qaSpecials={qaSpecialsForSlot(slotId)}
@@ -1429,6 +1438,7 @@ function GrantRow({
   onToggleStatusImmunity,
   onToggleFeature,
   onToggleDefBonus,
+  onToggleRuleGrant,
   onOpenCompendium,
   slotId,
   qaSpecials,
@@ -1439,7 +1449,12 @@ function GrantRow({
   const label = `${prefix}${t(`role_grant_${grant.kind}`)}${
     grant.count > 1 ? ` (${grant.count})` : ""
   }`;
-  const noteKey = grant.note ? NOTE_KEYS[grant.note] : null;
+  const noteKey =
+    grant.kind === "attackMod"
+      ? grant.text
+      : grant.note
+        ? NOTE_KEYS[grant.note]
+        : null;
 
   return (
     <TableRow
@@ -1480,6 +1495,7 @@ function GrantRow({
             onToggleStatusImmunity={onToggleStatusImmunity}
             onToggleFeature={onToggleFeature}
             onToggleDefBonus={onToggleDefBonus}
+            onToggleRuleGrant={onToggleRuleGrant}
             onOpenCompendium={onOpenCompendium}
             slotId={slotId}
             qaSpecials={qaSpecials}
@@ -1500,6 +1516,7 @@ function GrantFiller({
   onToggleStatusImmunity,
   onToggleFeature,
   onToggleDefBonus,
+  onToggleRuleGrant,
   onOpenCompendium,
   slotId,
   qaSpecials,
@@ -1672,12 +1689,20 @@ function GrantFiller({
       );
     }
 
-    case "attackMod":
+    case "attackMod": {
+      const done = isGrantApplied(grant, npc);
+      const needsAttack =
+        grant.effect === "normalMdef" && !findBasicNormalAttack(npc);
       return (
-        <Typography variant="caption" color="text.secondary">
-          {grant.text ? t(grant.text) : ""}
-        </Typography>
+        <ApplyButton
+          done={done}
+          t={t}
+          disabled={needsAttack}
+          disabledHint={t("role_grant_attackmod_needs_normal")}
+          onClick={() => onToggleRuleGrant(grant, done)}
+        />
       );
+    }
 
     case "hp":
       return (
@@ -1691,18 +1716,23 @@ function GrantFiller({
   }
 }
 
-function ApplyButton({ done, t, onClick, label }) {
+function ApplyButton({ done, t, onClick, label, disabled, disabledHint }) {
   return (
-    <Tooltip title={done ? t("role_grant_undo_hint") : ""}>
-      <Button
-        size="small"
-        variant={done ? "contained" : "outlined"}
-        color={done ? "success" : "primary"}
-        startIcon={done ? <Check /> : undefined}
-        onClick={onClick}
-      >
-        {done ? t("role_grant_applied") : (label ?? t("role_grant_apply"))}
-      </Button>
+    <Tooltip
+      title={disabled ? disabledHint : done ? t("role_grant_undo_hint") : ""}
+    >
+      <span>
+        <Button
+          size="small"
+          variant={done ? "contained" : "outlined"}
+          color={done ? "success" : "primary"}
+          startIcon={done ? <Check /> : undefined}
+          disabled={disabled}
+          onClick={onClick}
+        >
+          {done ? t("role_grant_applied") : (label ?? t("role_grant_apply"))}
+        </Button>
+      </span>
     </Tooltip>
   );
 }
