@@ -1,5 +1,6 @@
 import { resolveActorEffects } from "./actorEffectsResolver";
 import { qaPaidEffectAmount } from "./quickAssembly/effects";
+import { getFreeImmunities } from "../forms/rendering/config/actorConfigs/npcSpeciesEffects";
 import { freeBasicSpellCount, isFreeBasicAttack } from "./quickAssembly/basics";
 const SPECIES_BENEFITS = {
   Construct: {
@@ -365,6 +366,7 @@ const QA_SPECIES_SKILLS = {
   Demon: 1,
   Elemental: 0,
   Humanoid: 3,
+  "Variant Humanoid": 3,
   Monster: 2,
   Plant: 1,
   Undead: 0,
@@ -440,7 +442,9 @@ export function calcAvailableSkillsFromVulnerabilities(npc) {
   const isHumanoidVulnerable = ["dark", "light", "physical", "poison"].some(
     (el) => npc.affinities?.[el] === "vu",
   );
-  if (isQuickAssembly && npc.species === "Humanoid" && isHumanoidVulnerable) {
+  const isHumanoid =
+    npc.species === "Humanoid" || npc.species === "Variant Humanoid";
+  if (isQuickAssembly && isHumanoid && isHumanoidVulnerable) {
     sum = sum - 1;
   }
   if (sum < 0) {
@@ -507,7 +511,13 @@ export function calcUsedSkills(npc) {
 }
 
 export function calcUsedSkillsFromStatusImmunity(npc) {
-  return parseFloat(npc.extra?.statusImmunity) || 0;
+  const slots = parseFloat(npc.extra?.statusImmunity) || 0;
+  if (!npc?.role || npc.role === "custom") return slots;
+  const free = getFreeImmunities(npc.species || "");
+  const picked = Object.entries(npc.immunities ?? {}).filter(
+    ([status, on]) => on && !free[status],
+  ).length;
+  return Math.max(slots, picked / 2);
 }
 
 export function calcUsedSkillsFromOtherActions(npc) {

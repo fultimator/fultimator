@@ -15744,6 +15744,30 @@
     "zh-CN": "攻击无视抵抗相性"
   },
   {
+    "key": "role_grant_attackmod_normal_mdef",
+    "en": "Normal attack targets Magic Defense instead of Defense",
+    "it": "Normal attack targets Magic Defense instead of Defense",
+    "de": "Normal attack targets Magic Defense instead of Defense",
+    "fr": "Normal attack targets Magic Defense instead of Defense",
+    "es": "Normal attack targets Magic Defense instead of Defense",
+    "pt-BR": "Normal attack targets Magic Defense instead of Defense",
+    "ru": "Normal attack targets Magic Defense instead of Defense",
+    "pl": "Normal attack targets Magic Defense instead of Defense",
+    "zh-CN": "Normal attack targets Magic Defense instead of Defense"
+  },
+  {
+    "key": "role_grant_attackmod_ignore_res_crisis",
+    "en": "While in Crisis, damage dealt by normal attack ignores Resistances.",
+    "it": "While in Crisis, damage dealt by normal attack ignores Resistances.",
+    "de": "While in Crisis, damage dealt by normal attack ignores Resistances.",
+    "fr": "While in Crisis, damage dealt by normal attack ignores Resistances.",
+    "es": "While in Crisis, damage dealt by normal attack ignores Resistances.",
+    "pt-BR": "While in Crisis, damage dealt by normal attack ignores Resistances.",
+    "ru": "While in Crisis, damage dealt by normal attack ignores Resistances.",
+    "pl": "While in Crisis, damage dealt by normal attack ignores Resistances.",
+    "zh-CN": "While in Crisis, damage dealt by normal attack ignores Resistances."
+  },
+  {
     "key": "role_grant_attackmod_target_mdef",
     "en": "Attacks may target M.DEF instead of DEF",
     "it": "Attacks may target M.DEF instead of DEF",
@@ -15754,6 +15778,18 @@
     "ru": "Attacks may target M.DEF instead of DEF",
     "pl": "Attacks may target M.DEF instead of DEF",
     "zh-CN": "攻击可针对魔防，而非物防"
+  },
+  {
+    "key": "role_grant_attackmod_ignore_res_not_crisis",
+    "en": "While not in Crisis, damage dealt by normal attack ignores Resistances.",
+    "it": "While not in Crisis, damage dealt by normal attack ignores Resistances.",
+    "de": "While not in Crisis, damage dealt by normal attack ignores Resistances.",
+    "fr": "While not in Crisis, damage dealt by normal attack ignores Resistances.",
+    "es": "While not in Crisis, damage dealt by normal attack ignores Resistances.",
+    "pt-BR": "While not in Crisis, damage dealt by normal attack ignores Resistances.",
+    "ru": "While not in Crisis, damage dealt by normal attack ignores Resistances.",
+    "pl": "While not in Crisis, damage dealt by normal attack ignores Resistances.",
+    "zh-CN": "While not in Crisis, damage dealt by normal attack ignores Resistances."
   },
   {
     "key": "role_step_negative_skills",

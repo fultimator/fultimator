@@ -16,14 +16,14 @@ export const QA_LEVEL_GRANTS = {
     {
       level: 30,
       kind: "attackMod",
-      text: "role_grant_attackmod_ignore_resistances",
+      text: "role_grant_attackmod_ignore_res_crisis",
     },
     { level: 40, kind: "roleSkill", count: 1 },
     { level: 50, kind: "resistance", count: 2 },
     { level: 60, kind: "roleSkill", count: 1 },
   ],
   mage: [
-    { level: 10, kind: "attackMod", text: "role_grant_attackmod_target_mdef" },
+    { level: 10, kind: "attackMod", text: "role_grant_attackmod_normal_mdef" },
     { level: 20, kind: "roleSkill", count: 1 },
     { level: 30, kind: "immunity", count: 1 },
     { level: 40, kind: "roleSkill", count: 1 },
@@ -36,7 +36,7 @@ export const QA_LEVEL_GRANTS = {
     {
       level: 30,
       kind: "attackMod",
-      text: "role_grant_attackmod_ignore_resistances",
+      text: "role_grant_attackmod_ignore_res_not_crisis",
     },
     { level: 40, kind: "roleSkill", count: 1 },
     { level: 50, kind: "immunity", count: 1 },

@@ -2666,7 +2666,7 @@ export const spellList = [
     ],
   },
   {
-    fuid: "elemental-shroud",
+    fuid: "aura",
     class: "Spiritist",
     name: "Aura",
     description: "Aura_desc",
