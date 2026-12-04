@@ -64,6 +64,12 @@ import {
 } from "/src/libs/quickAssembly/constants";
 import { getSpeciesStep } from "/src/libs/quickAssembly/species";
 import {
+  requiredRoleVulnerabilities,
+  roleVulnerabilitiesApplied,
+  roleVulnerabilitiesDone,
+  speciesFixedVulnerabilityTypes,
+} from "/src/libs/quickAssembly/vulnerabilities";
+import {
   BASIC_SPELLS_MP_BONUS,
   BASIC_SPELLS_MP_SLOT,
   BASIC_SPELLS_SLOT,
@@ -261,7 +267,15 @@ export default function EditQuickAssembly({ npc, setNpc }) {
   const basicSpellRefs = (npc.spells ?? [])
     .map((s, index) => ({ ...s, index, list: "spells" }))
     .filter((s) => s._qaSlot === BASIC_SPELLS_SLOT);
+  const vulnerabilitiesRequired = isQuickAssembly
+    ? requiredRoleVulnerabilities(npc.role)
+    : 0;
+  const vulnerabilitiesApplied = isQuickAssembly
+    ? roleVulnerabilitiesApplied(npc)
+    : 0;
+  const fixedVulnerabilityTypes = speciesFixedVulnerabilityTypes(npc.species);
   const basicsDone =
+    (!isQuickAssembly || roleVulnerabilitiesDone(npc)) &&
     basicAttackRefs.every((row) => row.ref) &&
     (!hasBasicSpells || basicSpellRefs.length >= basicSpellLimit);
 
@@ -739,6 +753,48 @@ export default function EditQuickAssembly({ npc, setNpc }) {
                         </TableCell>
                       </TableRow>
                     ))}
+                    {vulnerabilitiesRequired > 0 && (
+                      <TableRow>
+                        <TableCell>
+                          <Typography variant="body2">
+                            {t("role_basics_vulnerabilities")} (
+                            {vulnerabilitiesApplied}/{vulnerabilitiesRequired})
+                          </Typography>
+                          <Typography variant="caption" color="text.secondary">
+                            {t("role_basics_vulnerabilities_hint", [
+                              vulnerabilitiesRequired,
+                            ])}
+                          </Typography>
+                        </TableCell>
+                        <TableCell align="right">
+                          <Stack
+                            direction="row"
+                            sx={{
+                              flexWrap: "wrap",
+                              gap: 0.5,
+                              justifyContent: "flex-end",
+                            }}
+                          >
+                            {DAMAGE_TYPES.map((type) => {
+                              const on = npc.affinities?.[type] === "vu";
+                              return (
+                                <Chip
+                                  key={type}
+                                  size="small"
+                                  label={t(type)}
+                                  color={on ? "primary" : "default"}
+                                  variant={on ? "filled" : "outlined"}
+                                  disabled={fixedVulnerabilityTypes.includes(
+                                    type,
+                                  )}
+                                  onClick={() => toggleAffinity(type, "vu")}
+                                />
+                              );
+                            })}
+                          </Stack>
+                        </TableCell>
+                      </TableRow>
+                    )}
                     {hasBasicSpells && (
                       <TableRow>
                         <TableCell>
