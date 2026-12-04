@@ -110,7 +110,3 @@ export function countBasicSpells(npc) {
 export function freeBasicSpellCount(npc) {
   return Math.min(countBasicSpells(npc), basicSpellCap(npc));
 }
-
-export function freeBasicMp(npc) {
-  return hasBasicSpellsMp(npc) ? BASIC_SPELLS_MP_BONUS : 0;
-}

@@ -1,8 +1,6 @@
-import {
-  freeBasicMp,
-  freeBasicSpellCount,
-  isFreeBasicAttack,
-} from "./quickAssembly/basics";
+import { resolveActorEffects } from "./actorEffectsResolver";
+import { qaPaidEffectAmount } from "./quickAssembly/effects";
+import { freeBasicSpellCount, isFreeBasicAttack } from "./quickAssembly/basics";
 const SPECIES_BENEFITS = {
   Construct: {
     affinities: [
@@ -75,6 +73,7 @@ export function calcHP(npc) {
   if (hpBonus) {
     hp += parseInt(hpBonus);
   }
+  hp += resolveActorEffects(npc).maxResource.hp;
 
   // Rank
   if (npc.rank === "champion1") {
@@ -135,6 +134,7 @@ export function calcMP(npc) {
   if (mpBonus) {
     mp += parseInt(mpBonus);
   }
+  mp += resolveActorEffects(npc).maxResource.mp;
   // Rank
   if (
     npc.rank === "champion1" ||
@@ -562,7 +562,7 @@ export function calcUsedSkillsFromExtraHP(npc) {
 
 export function calcUsedSkillsFromExtraMP(npc) {
   const bonus = Number(npc.resources?.mp?.bonus ?? npc.extra?.mp) || 0;
-  return Math.max(0, bonus - freeBasicMp(npc)) / 10 / 2;
+  return bonus / 10 / 2;
 }
 
 export function calcUsedSkillsFromExtraInit(npc) {

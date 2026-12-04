@@ -1,4 +1,8 @@
-import { freeBasicMp } from "/src/libs/quickAssembly/basics";
+import {
+  QA_BASIC_SPELLS_MP_ORIGIN,
+  QA_ROLE_HP_ORIGIN,
+  qaEffectAmount,
+} from "/src/libs/quickAssembly/effects";
 import {
   Grid,
   TextField,
@@ -423,8 +427,14 @@ export default function EditExtra({ npc, setNpc }) {
               surface="edit"
             />
             {[
-              withFree(spCost(hpCost), roleGrants.hp),
-              withFree(spCost(mpCost), freeBasicMp(npc)),
+              withFree(
+                spCost(hpCost),
+                qaEffectAmount(npc, QA_ROLE_HP_ORIGIN, "hp"),
+              ),
+              withFree(
+                spCost(mpCost),
+                qaEffectAmount(npc, QA_BASIC_SPELLS_MP_ORIGIN, "mp"),
+              ),
               t("Free"),
             ].map((hint, i) => (
               <Grid key={i} size={4} sx={{ mt: -0.5 }}>

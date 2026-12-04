@@ -15,7 +15,6 @@ import {
   isQuickAssemblyRole,
 } from "../quickAssembly/roles";
 import { renameWillAttrValueDeep } from "./renameWillAttrValue";
-
 type NpcTransform = (npc: TypeNpc) => TypeNpc;
 
 interface VersionedTransform {

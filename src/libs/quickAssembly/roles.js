@@ -1,4 +1,13 @@
 import { getNpcDefense } from "../npcs";
+import { BASIC_SPELLS_MP_SLOT, roleHasBasicSpells } from "./basics";
+import {
+  QA_BASIC_SPELLS_MP_ORIGIN,
+  QA_ROLE_HP_ORIGIN,
+  foldQaEffectsIntoBonuses,
+  qaRoleHpEffect,
+  removeQaEffect,
+  setQaEffect,
+} from "./effects";
 // Role seeds an NPC's four attribute dice from a level-based lookup; the NPC calc
 // then derives HP/MP/init/accuracy/damage from attributes + level + rank.
 
@@ -181,8 +190,16 @@ export function applyRole(npc, { role, level } = {}) {
 
   const target = getRoleAttributesForLevel(nextRole, nextLvl);
   if (!target) {
-    if (nextRole === "custom") delete next.qaGrants;
-    return next;
+    if (nextRole !== "custom") return next;
+    const folded = foldQaEffectsIntoBonuses(next);
+    delete folded.qaGrants;
+    if (folded.qaSelections?.[BASIC_SPELLS_MP_SLOT]) {
+      folded.qaSelections = {
+        ...folded.qaSelections,
+        [BASIC_SPELLS_MP_SLOT]: false,
+      };
+    }
+    return folded;
   }
 
   const attributes = { ...next.attributes };
@@ -191,12 +208,12 @@ export function applyRole(npc, { role, level } = {}) {
   }
 
   const defaults = getRoleDefaults(nextRole);
-  const hpBonus = getRoleHpBonus(nextRole, nextLvl);
-  const result = {
+  const hpBonus = getRoleHpBonus(nextRole, nextLvl) - defaults.hp;
+  let result = {
     ...next,
     attributes,
     qaGrants: {
-      hp: defaults.hp,
+      hp: 0,
       def: defaults.def,
       mdef: defaults.mDef,
       vulns: QA_ROLE_VULNERABILITIES[nextRole] ?? 0,
@@ -237,6 +254,21 @@ export function applyRole(npc, { role, level } = {}) {
         next.derived.mdef?.override !== undefined
           ? next.derived.mdef
           : { ...next.derived.mdef, bonus: defaults.mDef },
+    };
+  }
+
+  result = removeQaEffect(result, QA_ROLE_HP_ORIGIN);
+  if (defaults.hp > 0) {
+    result = setQaEffect(result, qaRoleHpEffect(defaults.hp));
+  }
+  if (
+    !roleHasBasicSpells(nextRole) &&
+    result.qaSelections?.[BASIC_SPELLS_MP_SLOT]
+  ) {
+    result = removeQaEffect(result, QA_BASIC_SPELLS_MP_ORIGIN);
+    result.qaSelections = {
+      ...result.qaSelections,
+      [BASIC_SPELLS_MP_SLOT]: false,
     };
   }
 

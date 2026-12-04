@@ -74,6 +74,15 @@ import {
   hasBasicSpellsMp,
   roleHasBasicSpells,
 } from "/src/libs/quickAssembly/basics";
+import {
+  QA_BASIC_SPELLS_MP_ORIGIN,
+  QA_SPECIES_HP_ORIGIN,
+  findQaEffect,
+  qaBasicSpellsMpEffect,
+  qaSpeciesHpEffect,
+  removeQaEffect,
+  setQaEffect,
+} from "/src/libs/quickAssembly/effects";
 import { getNpcDefense, withNpcDefense } from "/src/libs/npcs";
 import {
   resolveSpellOptions,
@@ -234,18 +243,6 @@ export default function EditQuickAssembly({ npc, setNpc }) {
     "role_species_note_thorns_desc",
   );
 
-  const changeMpBonus = (prev, delta) => {
-    const current = prev.resources?.mp?.bonus ?? prev.extra?.mp ?? 0;
-    const bonus = Math.max(0, current + delta);
-    if (prev.resources?.mp) {
-      return {
-        ...prev,
-        resources: { ...prev.resources, mp: { ...prev.resources.mp, bonus } },
-      };
-    }
-    return { ...prev, extra: { ...prev.extra, mp: bonus } };
-  };
-
   const basicAttackTemplates = isQuickAssembly
     ? getRoleBasicAttacks(npc.role)
     : [];
@@ -280,13 +277,13 @@ export default function EditQuickAssembly({ npc, setNpc }) {
   const toggleBasicSpellsMp = () =>
     setNpc((prev) => {
       const on = !prev.qaSelections?.[BASIC_SPELLS_MP_SLOT];
-      return changeMpBonus(
-        {
-          ...prev,
-          qaSelections: { ...prev.qaSelections, [BASIC_SPELLS_MP_SLOT]: on },
-        },
-        on ? BASIC_SPELLS_MP_BONUS : -BASIC_SPELLS_MP_BONUS,
-      );
+      const next = {
+        ...prev,
+        qaSelections: { ...prev.qaSelections, [BASIC_SPELLS_MP_SLOT]: on },
+      };
+      return on
+        ? setQaEffect(next, qaBasicSpellsMpEffect(BASIC_SPELLS_MP_BONUS))
+        : removeQaEffect(next, QA_BASIC_SPELLS_MP_ORIGIN);
     });
 
   const toggleSelection = (slot) =>
@@ -449,21 +446,7 @@ export default function EditQuickAssembly({ npc, setNpc }) {
     );
 
   const seedRole = (role, lvl = level) =>
-    setNpc((prev) => {
-      const next = applyRole(prev, { role, level: lvl });
-      if (
-        !next.qaSelections?.[BASIC_SPELLS_MP_SLOT] ||
-        roleHasBasicSpells(role)
-      )
-        return next;
-      return changeMpBonus(
-        {
-          ...next,
-          qaSelections: { ...next.qaSelections, [BASIC_SPELLS_MP_SLOT]: false },
-        },
-        -BASIC_SPELLS_MP_BONUS,
-      );
-    });
+    setNpc((prev) => applyRole(prev, { role, level: lvl }));
 
   const handleToggle = (checked) =>
     checked ? seedRole("brute") : seedRole("custom");

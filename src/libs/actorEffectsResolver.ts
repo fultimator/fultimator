@@ -1,8 +1,10 @@
 import {
   zeroActorBonuses,
+  zeroResourceDelta,
   oneActorMultipliers,
   type ActorBonuses,
   type ActorMultipliers,
+  type ResourceDelta,
 } from "../types/Bonuses";
 import type {
   AppliedEffect,
@@ -39,6 +41,7 @@ export interface ResolveContext {
 export interface ResolvedEffects {
   bonuses: ActorBonuses;
   multipliers: ActorMultipliers;
+  maxResource: ResourceDelta;
   grants: GrantData[];
   affinityGrants: Partial<Record<Elements, Affinities>>;
 }
@@ -65,10 +68,13 @@ export function resolveActorEffects(
   ];
   const sorted = changes.slice().sort(byPriority);
 
+  const maxResource = zeroResourceDelta();
   const overlay = { bonuses, multipliers };
   for (const change of sorted) {
     if (change.key.startsWith("affinities.")) {
       applyAffinityChange(affinityGrants, baseAffinities, change);
+    } else if (change.key.startsWith("maxResource.")) {
+      applyMaxResourceChange(maxResource, change);
     } else {
       applyChange(overlay, change);
     }
@@ -81,7 +87,7 @@ export function resolveActorEffects(
     if (ae.grants) grants.push(...ae.grants);
   }
 
-  return { bonuses, multipliers, grants, affinityGrants };
+  return { bonuses, multipliers, maxResource, grants, affinityGrants };
 }
 
 function collectPassiveBehaviors(
@@ -363,6 +369,17 @@ function applyAffinityChange(
       ? combineAffinities(existing, incoming)
       : incoming;
   }
+}
+
+function applyMaxResourceChange(
+  maxResource: ResourceDelta,
+  change: EffectChange,
+): void {
+  const num = Number(change.value);
+  if (!Number.isFinite(num)) return;
+  const resource = change.key.split(".")[1] as keyof ResourceDelta;
+  if (!(resource in maxResource)) return;
+  maxResource[resource] = applyMode(maxResource[resource], change.mode, num);
 }
 
 function applyChange(
