@@ -29,12 +29,12 @@ import {
 import { t as staticT } from "../translation/translate";
 
 export const CLASS_BOOK_OPTIONS = [
-  { label: staticT("Core", true), value: "core" },
-  { label: staticT("Rework", true), value: "rework" },
-  { label: staticT("Bonus", true), value: "bonus" },
-  { label: staticT("High Fantasy", true), value: "high" },
-  { label: staticT("Techno Fantasy", true), value: "techno" },
-  { label: staticT("Natural Fantasy", true), value: "natural" },
+  { label: "core", value: "core" },
+  { label: "rework", value: "rework" },
+  { label: "bonus", value: "bonus" },
+  { label: "high", value: "high" },
+  { label: "techno", value: "techno" },
+  { label: "natural", value: "natural" },
 ];
 
 export const QUALITY_FILTER_OPTIONS = [

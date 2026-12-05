@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   Alert,
   InputAdornment,
@@ -33,11 +33,17 @@ export default function FuidField({
   const { t } = useTranslate();
   const [copiedOpen, setCopiedOpen] = useState(false);
 
+  const prevName = useRef<string | null>(null);
+
   useEffect(() => {
     if (!autoSync) return;
+    const previous = prevName.current;
+    prevName.current = name;
     const derived = slugify(name);
-    if (!derived) return;
-    if (value !== derived) onChange(derived);
+    if (!derived || value === derived) return;
+    const tracksName =
+      !value || (previous !== null && value === slugify(previous));
+    if (tracksName) onChange(derived);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [name, autoSync]);
 

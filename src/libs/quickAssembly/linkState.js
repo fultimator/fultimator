@@ -1,5 +1,9 @@
 import { roleHasBasicSpells, BASIC_SPELLS_SLOT } from "./basics";
 import { getAllGrants, getRankGrants } from "./levelGrants";
+import {
+  isCustomizationSlot,
+  isCustomizationSlotApplicable,
+} from "./customization";
 
 export const QA_LINKED = "linked";
 export const QA_ORPHANED = "orphaned";
@@ -26,6 +30,9 @@ function isSlotApplicable(npc, slot) {
     const kind = slot.slice("rank-".length);
     return getRankGrants(npc.rank).some((g) => g.kind === kind);
   }
+
+  if (isCustomizationSlot(slot))
+    return isCustomizationSlotApplicable(npc, slot);
 
   if (slot.startsWith("neg-")) {
     return (npc.qaNegativeSkills ?? []).some((n) =>

@@ -679,7 +679,7 @@ export function buildItemText(type, item, fmt) {
     case "classes": {
       const parts = [h1(resolve(item.name))];
       const book = item.meta?.book;
-      if (book) parts.push(field("Book", book));
+      if (book) parts.push(field("Book", staticT(book, undefined, true)));
       // Free benefits
       const benefits = item.benefits;
       if (benefits) {

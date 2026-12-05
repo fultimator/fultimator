@@ -1,10 +1,14 @@
 import { QA_ROLE_VULNERABILITIES } from "./roles";
 import { getSpeciesStep } from "./species";
+import { basicAttackExtraVulns } from "./basics";
+import { t } from "../../translation/translate";
 
 const isVulnerable = (npc, type) => npc?.affinities?.[type] === "vu";
 
-export function requiredRoleVulnerabilities(role) {
-  return QA_ROLE_VULNERABILITIES[role] ?? 0;
+export function requiredRoleVulnerabilities(npc) {
+  return (
+    (QA_ROLE_VULNERABILITIES[npc?.role] ?? 0) + basicAttackExtraVulns(npc, t)
+  );
 }
 
 export function speciesFixedVulnerabilityTypes(species) {
@@ -34,11 +38,9 @@ export function roleVulnerabilitiesApplied(npc) {
     (value) => value === "vu",
   ).length;
   const free = Math.max(0, total - speciesFixedVulnerabilityCount(npc));
-  return Math.min(requiredRoleVulnerabilities(npc?.role), free);
+  return Math.min(requiredRoleVulnerabilities(npc), free);
 }
 
 export function roleVulnerabilitiesDone(npc) {
-  return (
-    roleVulnerabilitiesApplied(npc) >= requiredRoleVulnerabilities(npc?.role)
-  );
+  return roleVulnerabilitiesApplied(npc) >= requiredRoleVulnerabilities(npc);
 }

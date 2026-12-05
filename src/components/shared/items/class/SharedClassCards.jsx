@@ -581,7 +581,7 @@ export const SharedClassCard = React.memo(function SharedClassCard({
               <Typography>{t(item.name)}</Typography>
               {book && (
                 <Chip
-                  label={book}
+                  label={t(book)}
                   size="small"
                   sx={{
                     textTransform: "capitalize",
@@ -1060,7 +1060,7 @@ export const SharedHeroicCard = React.memo(function SharedHeroicCard({
               >
                 {item.book && (
                   <Chip
-                    label={item.book}
+                    label={t(item.book)}
                     size="small"
                     sx={{
                       textTransform: "capitalize",

@@ -1,6 +1,7 @@
 export const QA_ROLE_HP_ORIGIN = "qa:role-hp";
 export const QA_BASIC_SPELLS_MP_ORIGIN = "qa:basic-spells-mp";
 export const QA_SPECIES_HP_ORIGIN = "qa:species-hp";
+export const QA_CUSTOMIZATION_HP_ORIGIN = "qa:customization-hp";
 
 export function buildQaResourceEffect({ origin, name, resource, amount }) {
   return {
@@ -53,7 +54,12 @@ export function qaEffectAmount(npc, origin, resource) {
 
 export function qaPaidEffectAmount(npc, resource) {
   return (npc?.effects ?? [])
-    .filter((e) => e.origin?.startsWith("qa:species-") && !e.disabled)
+    .filter(
+      (e) =>
+        (e.origin?.startsWith("qa:species-") ||
+          e.origin?.startsWith("qa:customization-")) &&
+        !e.disabled,
+    )
     .flatMap((e) => e.behaviors ?? [])
     .flatMap((b) => b.changes ?? [])
     .filter((c) => c.key === `maxResource.${resource}` && c.mode === 2)
@@ -108,6 +114,7 @@ export function foldQaEffectsIntoBonuses(npc) {
     [QA_ROLE_HP_ORIGIN, "hp"],
     [QA_BASIC_SPELLS_MP_ORIGIN, "mp"],
     [QA_SPECIES_HP_ORIGIN, "hp"],
+    [QA_CUSTOMIZATION_HP_ORIGIN, "hp"],
   ]) {
     const amount = qaEffectAmount(next, origin, resource);
     if (amount) next = addResourceBonus(next, resource, amount);

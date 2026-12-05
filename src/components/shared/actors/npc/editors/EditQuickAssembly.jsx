@@ -37,8 +37,11 @@ import {
   Refresh,
   UnfoldLess,
   UnfoldMore,
+  WarningAmber,
 } from "@mui/icons-material";
 import { useTranslate } from "/src/translation/translate";
+import { TypeIcon } from "/src/components/types";
+import { MeleeIcon, DistanceIcon } from "/src/components/icons";
 import { useCustomTheme } from "/src/hooks/useCustomTheme";
 import { useConfirm } from "/src/components/common/useConfirm";
 import { useCompendiumPacks } from "/src/hooks/useCompendiumPacks";
@@ -64,6 +67,34 @@ import {
 } from "/src/libs/quickAssembly/constants";
 import { getSpeciesStep } from "/src/libs/quickAssembly/species";
 import {
+  QA_SPECIES_SCAFFOLDS,
+  buildScaffoldItem,
+  scaffoldName,
+  scaffoldReference,
+} from "/src/libs/quickAssembly/scaffolds";
+import {
+  CUSTOMIZATION_SLOT,
+  clearCustomization,
+  customizationHasText,
+  findCompendiumMatch,
+  getCustomization,
+  getCustomizationPick,
+  hasCustomization,
+  pickCustomizationHp,
+  pickCustomizationImmunity,
+  pickCustomizationOption,
+} from "/src/libs/quickAssembly/customization";
+import {
+  MAGIC_CHECK_FORMULAS,
+  getBasicSpellsMagicCheck,
+  getRoleSpellOptions,
+  hasBasicSpell,
+  hasOffensiveBasicSpell,
+  isRoleSpellFuid,
+  setBasicSpellsMagicCheck,
+  toggleBasicSpell,
+} from "/src/libs/quickAssembly/roleSpells";
+import {
   findBasicNormalAttack,
   setRuleGrantApplied,
 } from "/src/libs/quickAssembly/ruleGrants";
@@ -80,9 +111,14 @@ import {
   basicAttackSlot,
   basicSpellCap,
   buildBasicAttack,
+  formatBasicAttackEffect,
   getRoleBasicAttacks,
   hasBasicSpellsMp,
+  matchBasicAttackEffectOption,
+  basicAttackDefaultEffect,
+  findBasicAttackMatch,
   roleHasBasicSpells,
+  updateBasicAttack,
 } from "/src/libs/quickAssembly/basics";
 import {
   QA_BASIC_SPELLS_MP_ORIGIN,
@@ -113,28 +149,6 @@ const ROLE_OPTIONS = QA_ROLE_KEYS.map((key) => ({
 const NOTE_KEYS = {
   "other than physical": "role_grant_note_not_physical",
 };
-
-const FLYING_PATTERN = /\b(fly(ing)?|flight)\b/i;
-function findFlyingSpecial(personalPack) {
-  const item = (personalPack?.items ?? []).find(
-    (i) =>
-      i.type === "npc-special" &&
-      (FLYING_PATTERN.test(i.data?.name ?? "") ||
-        FLYING_PATTERN.test(i.data?.fuid ?? "")),
-  );
-  return item?.data ?? null;
-}
-
-const THORNS_PATTERN = /\bthorns\b/i;
-function findThornsSpecial(personalPack) {
-  const item = (personalPack?.items ?? []).find(
-    (i) =>
-      i.type === "npc-special" &&
-      (THORNS_PATTERN.test(i.data?.name ?? "") ||
-        THORNS_PATTERN.test(i.data?.fuid ?? "")),
-  );
-  return item?.data ?? null;
-}
 
 export default function EditQuickAssembly({ npc, setNpc }) {
   const { t } = useTranslate();
@@ -219,39 +233,19 @@ export default function EditQuickAssembly({ npc, setNpc }) {
       return { ...next, extra: { ...next.extra, mp: bonus } };
     });
 
-  // Adds a matching compendium special rule if the user has one, else a bare-name stub.
-  const addScaffoldSpecial = (find, name, descriptionKey) => (slot) => {
-    const match = find(personalPack);
-    const item = match
-      ? {
-          name: match.name || name,
-          effect: match.effect || "",
-          spCost: match.spCost ?? 1,
-          fuid: match.fuid,
-        }
-      : {
-          name,
-          effect: descriptionKey ? t(descriptionKey) : "",
-          spCost: 1,
-        };
+  const addScaffoldSpecial = (scaffold) => (slot) => {
+    const match = findCompendiumMatch(personalPack?.items, scaffold);
+    const item = buildScaffoldItem(scaffold, match);
     setNpc((prev) => ({
       ...prev,
-      special: [
-        ...(prev.special || []),
+      [scaffold.list]: [
+        ...(prev[scaffold.list] || []),
         { ...item, _qaAdded: true, _qaSlot: slot },
       ],
     }));
   };
-  const addFlying = addScaffoldSpecial(
-    findFlyingSpecial,
-    "Flying",
-    "role_species_note_flying_desc",
-  );
-  const addThorns = addScaffoldSpecial(
-    findThornsSpecial,
-    "Thorns",
-    "role_species_note_thorns_desc",
-  );
+  const addFlying = addScaffoldSpecial(QA_SPECIES_SCAFFOLDS.flying);
+  const addThorns = addScaffoldSpecial(QA_SPECIES_SCAFFOLDS.thorns);
 
   const basicAttackTemplates = isQuickAssembly
     ? getRoleBasicAttacks(npc.role)
@@ -272,25 +266,44 @@ export default function EditQuickAssembly({ npc, setNpc }) {
     .map((s, index) => ({ ...s, index, list: "spells" }))
     .filter((s) => s._qaSlot === BASIC_SPELLS_SLOT);
   const vulnerabilitiesRequired = isQuickAssembly
-    ? requiredRoleVulnerabilities(npc.role)
+    ? requiredRoleVulnerabilities(npc)
     : 0;
   const vulnerabilitiesApplied = isQuickAssembly
     ? roleVulnerabilitiesApplied(npc)
     : 0;
   const fixedVulnerabilityTypes = speciesFixedVulnerabilityTypes(npc.species);
+  const roleSpellOptions = hasBasicSpells ? getRoleSpellOptions(npc) : [];
+  const customBasicSpellRefs = basicSpellRefs.filter(
+    (ref) => !isRoleSpellFuid(npc.role, ref.fuid),
+  );
+  const basicSpellsFull = basicSpellRefs.length >= basicSpellLimit;
+  const basicSpellsOffensive = hasOffensiveBasicSpell(npc);
+  const basicSpellsMagicCheck = getBasicSpellsMagicCheck(npc);
   const basicsDone =
     (!isQuickAssembly || roleVulnerabilitiesDone(npc)) &&
     basicAttackRefs.every((row) => row.ref) &&
     (!hasBasicSpells || basicSpellRefs.length >= basicSpellLimit);
 
   const addBasicAttack = (template) =>
-    setNpc((prev) => ({
-      ...prev,
-      attacks: [
-        ...(prev.attacks || []),
-        buildBasicAttack(template, prev.role, t),
-      ],
-    }));
+    setNpc((prev) => {
+      const match = findBasicAttackMatch(
+        personalPack?.items,
+        prev.role,
+        template,
+      );
+      const attack = match
+        ? {
+            ...match,
+            itemType: "basic",
+            _qaAdded: true,
+            _qaSlot: basicAttackSlot(prev.role, template.key),
+          }
+        : buildBasicAttack(template, prev.role, t);
+      return { ...prev, attacks: [...(prev.attacks || []), attack] };
+    });
+
+  const patchBasicAttack = (slot, patch) =>
+    setNpc((prev) => updateBasicAttack(prev, slot, patch));
 
   const toggleBasicSpellsMp = () =>
     setNpc((prev) => {
@@ -552,6 +565,43 @@ export default function EditQuickAssembly({ npc, setNpc }) {
       return next;
     });
 
+  const customization = isQuickAssembly ? getCustomization(npc.role) : null;
+  const customizationPick = customization ? getCustomizationPick(npc) : null;
+  const customizationAllowed = hasCustomization(npc.rank);
+  const showCustomization =
+    !!customization && (customizationAllowed || !!customizationPick);
+  const customizationDone =
+    !customization || !customizationAllowed || !!customizationPick;
+
+  const changeCustomization = async (update) => {
+    if (customizationHasText(npc)) {
+      const ok = await confirm({
+        title: t("role_qa_remove_skill_title"),
+        message: t("role_qa_remove_skill_confirm"),
+      });
+      if (!ok) return;
+    }
+    setNpc((prev) => update(prev));
+  };
+
+  const customizationHandlers = {
+    clear: () => changeCustomization(clearCustomization),
+    pickHp: (amount) =>
+      changeCustomization((prev) => pickCustomizationHp(prev, amount)),
+    pickImmunity: (type) =>
+      changeCustomization((prev) => pickCustomizationImmunity(prev, type)),
+    pickOption: (option) =>
+      changeCustomization((prev) =>
+        pickCustomizationOption(
+          prev,
+          option,
+          findCompendiumMatch(personalPack?.items, option),
+        ),
+      ),
+    addRoleSkill: (type) =>
+      openCompendium(type, CUSTOMIZATION_SLOT, "roleSkill", 1),
+  };
+
   const toggleRuleGrant = (grant, done) =>
     setNpc((prev) => setRuleGrantApplied(prev, grant, !done));
 
@@ -730,36 +780,66 @@ export default function EditQuickAssembly({ npc, setNpc }) {
               <TableContainer sx={{ overflowX: "auto" }}>
                 <Table size="small">
                   <TableBody>
-                    {basicAttackRefs.map(({ template, ref }) => (
-                      <TableRow key={template.key}>
-                        <TableCell>
-                          <Typography variant="body2">
-                            {t(template.name)}
-                          </Typography>
-                          <Typography variant="caption" color="text.secondary">
-                            {basicAttackSummary(template)}
-                          </Typography>
-                        </TableCell>
-                        <TableCell align="right">
-                          {ref ? (
-                            <QaReferenceChip
-                              reference={ref}
-                              t={t}
-                              onClick={() => scrollToSection("attacks")}
-                              onDelete={() => requestRemoveReference(ref)}
-                            />
-                          ) : (
-                            <Button
-                              size="small"
-                              variant="outlined"
-                              onClick={() => addBasicAttack(template)}
+                    {basicAttackRefs.map(({ template, ref }) => {
+                      const slot = basicAttackSlot(npc.role, template.key);
+                      const matchedEffect = ref
+                        ? matchBasicAttackEffectOption(template, ref, t)
+                        : null;
+                      return (
+                        <TableRow key={template.key}>
+                          <TableCell colSpan={2}>
+                            <Stack
+                              direction="row"
+                              sx={{
+                                alignItems: "flex-start",
+                                justifyContent: "space-between",
+                                gap: 1,
+                              }}
                             >
-                              {t("role_basics_add_attack")}
-                            </Button>
-                          )}
-                        </TableCell>
-                      </TableRow>
-                    ))}
+                              <Box>
+                                <Typography variant="body2">
+                                  {t(template.name)}
+                                </Typography>
+                                <Typography
+                                  variant="caption"
+                                  color="text.secondary"
+                                >
+                                  {basicAttackSummary(template, ref, t)}
+                                </Typography>
+                              </Box>
+                              {ref ? (
+                                <QaReferenceChip
+                                  reference={ref}
+                                  t={t}
+                                  onClick={() => scrollToSection("attacks")}
+                                  onDelete={() => requestRemoveReference(ref)}
+                                />
+                              ) : (
+                                <Button
+                                  size="small"
+                                  variant="outlined"
+                                  onClick={() => addBasicAttack(template)}
+                                >
+                                  {t("role_basics_add_attack")}
+                                </Button>
+                              )}
+                            </Stack>
+                            {ref && (
+                              <Box sx={{ mt: 1 }}>
+                                <BasicAttackPickers
+                                  template={template}
+                                  attack={ref}
+                                  matchedEffect={matchedEffect}
+                                  slot={slot}
+                                  onChange={patchBasicAttack}
+                                  t={t}
+                                />
+                              </Box>
+                            )}
+                          </TableCell>
+                        </TableRow>
+                      );
+                    })}
                     {vulnerabilitiesRequired > 0 && (
                       <TableRow>
                         <TableCell>
@@ -785,10 +865,10 @@ export default function EditQuickAssembly({ npc, setNpc }) {
                             {DAMAGE_TYPES.map((type) => {
                               const on = npc.affinities?.[type] === "vu";
                               return (
-                                <Chip
+                                <DamageTypeChip
                                   key={type}
-                                  size="small"
-                                  label={t(type)}
+                                  type={type}
+                                  t={t}
                                   color={on ? "primary" : "default"}
                                   variant={on ? "filled" : "outlined"}
                                   disabled={fixedVulnerabilityTypes.includes(
@@ -813,50 +893,130 @@ export default function EditQuickAssembly({ npc, setNpc }) {
                           </Typography>
                         </TableCell>
                         <TableCell align="right">
-                          <Stack
-                            direction="row"
-                            spacing={0.5}
-                            sx={{
-                              flexWrap: "wrap",
-                              alignItems: "center",
-                              gap: 0.5,
-                              justifyContent: "flex-end",
-                            }}
-                          >
-                            {basicSpellRefs.map((ref) => (
-                              <QaReferenceChip
-                                key={ref.id ?? ref.index}
-                                reference={ref}
-                                t={t}
-                                onClick={() => scrollToSection("spells")}
-                                onDelete={() => requestRemoveReference(ref)}
-                              />
-                            ))}
-                            {basicSpellRefs.length < basicSpellLimit && (
-                              <Button
+                          <Stack spacing={1} sx={{ alignItems: "flex-end" }}>
+                            <Stack
+                              direction="row"
+                              sx={{
+                                flexWrap: "wrap",
+                                gap: 0.5,
+                                justifyContent: "flex-end",
+                              }}
+                            >
+                              {roleSpellOptions.map((option) => {
+                                const on = hasBasicSpell(npc, option.fuid);
+                                const hint = option.locked
+                                  ? t("role_basics_spell_min_level", [
+                                      option.minLevel,
+                                    ])
+                                  : option.championWarn
+                                    ? t("role_basics_spell_champion_warn")
+                                    : "";
+                                return (
+                                  <Tooltip key={option.fuid} title={hint}>
+                                    <span>
+                                      <Chip
+                                        size="small"
+                                        label={option.name}
+                                        icon={
+                                          option.championWarn ? (
+                                            <WarningAmber fontSize="small" />
+                                          ) : undefined
+                                        }
+                                        color={on ? "primary" : "default"}
+                                        variant={on ? "filled" : "outlined"}
+                                        disabled={
+                                          !on &&
+                                          (option.locked || basicSpellsFull)
+                                        }
+                                        onClick={() =>
+                                          setNpc((prev) =>
+                                            toggleBasicSpell(prev, option.fuid),
+                                          )
+                                        }
+                                      />
+                                    </span>
+                                  </Tooltip>
+                                );
+                              })}
+                            </Stack>
+                            <Stack
+                              direction="row"
+                              sx={{
+                                flexWrap: "wrap",
+                                alignItems: "center",
+                                gap: 0.5,
+                                justifyContent: "flex-end",
+                              }}
+                            >
+                              {customBasicSpellRefs.map((ref) => (
+                                <QaReferenceChip
+                                  key={ref.id ?? ref.index}
+                                  reference={ref}
+                                  t={t}
+                                  onClick={() => scrollToSection("spells")}
+                                  onDelete={() => requestRemoveReference(ref)}
+                                />
+                              ))}
+                              {!basicSpellsFull && (
+                                <Button
+                                  size="small"
+                                  variant="outlined"
+                                  onClick={() =>
+                                    openCompendium(
+                                      "spells",
+                                      BASIC_SPELLS_SLOT,
+                                      null,
+                                      basicSpellLimit - basicSpellRefs.length,
+                                    )
+                                  }
+                                >
+                                  {t("role_basics_add_spell")}
+                                </Button>
+                              )}
+                              <Chip
                                 size="small"
-                                variant="outlined"
-                                onClick={() =>
-                                  openCompendium(
-                                    "spells",
-                                    BASIC_SPELLS_SLOT,
-                                    null,
-                                    basicSpellLimit - basicSpellRefs.length,
-                                  )
-                                }
+                                label={t("role_basics_mp_option", [
+                                  BASIC_SPELLS_MP_BONUS,
+                                ])}
+                                color={basicSpellsMp ? "primary" : "default"}
+                                variant={basicSpellsMp ? "filled" : "outlined"}
+                                onClick={toggleBasicSpellsMp}
+                              />
+                            </Stack>
+                            <Stack
+                              direction="row"
+                              sx={{
+                                flexWrap: "wrap",
+                                alignItems: "center",
+                                gap: 0.5,
+                                justifyContent: "flex-end",
+                              }}
+                            >
+                              <Typography
+                                variant="caption"
+                                color="text.secondary"
                               >
-                                {t("role_basics_add_spell")}
-                              </Button>
-                            )}
-                            <Chip
-                              size="small"
-                              label={t("role_basics_mp_option", [
-                                BASIC_SPELLS_MP_BONUS,
-                              ])}
-                              color={basicSpellsMp ? "primary" : "default"}
-                              variant={basicSpellsMp ? "filled" : "outlined"}
-                              onClick={toggleBasicSpellsMp}
-                            />
+                                {t("Magic Check")}
+                              </Typography>
+                              {MAGIC_CHECK_FORMULAS.map(([attr1, attr2]) => {
+                                const on = basicSpellsMagicCheck === attr1;
+                                return (
+                                  <Chip
+                                    key={attr1}
+                                    size="small"
+                                    label={`${ATTR_SHORT[attr1]} + ${ATTR_SHORT[attr2]}`}
+                                    color={on ? "primary" : "default"}
+                                    variant={on ? "filled" : "outlined"}
+                                    disabled={!basicSpellsOffensive}
+                                    onClick={() =>
+                                      setNpc((prev) =>
+                                        setBasicSpellsMagicCheck(prev, attr1),
+                                      )
+                                    }
+                                  />
+                                );
+                              })}
+                            </Stack>
                           </Stack>
                         </TableCell>
                       </TableRow>
@@ -869,7 +1029,7 @@ export default function EditQuickAssembly({ npc, setNpc }) {
 
           <Step
             expanded={showAll || undefined}
-            completed={grantsDone}
+            completed={grantsDone && customizationDone}
             active={activeStep === 2}
           >
             <StepLabel
@@ -879,7 +1039,9 @@ export default function EditQuickAssembly({ npc, setNpc }) {
               {t("role_step_grants")}
             </StepLabel>
             <StepContent>
-              {(allGrants.length > 0 || rankGrants.length > 0) && (
+              {(allGrants.length > 0 ||
+                rankGrants.length > 0 ||
+                showCustomization) && (
                 <>
                   <Typography
                     variant="caption"
@@ -962,6 +1124,20 @@ export default function EditQuickAssembly({ npc, setNpc }) {
                             />
                           );
                         })}
+                        {showCustomization && (
+                          <CustomizationRows
+                            t={t}
+                            customization={customization}
+                            pick={customizationPick}
+                            allowed={customizationAllowed}
+                            handlers={customizationHandlers}
+                            roleSkillRefs={qaSpecials.filter(
+                              (s) => s._qaSlot === CUSTOMIZATION_SLOT,
+                            )}
+                            onRemoveReference={requestRemoveReference}
+                            onScrollTo={scrollToSection}
+                          />
+                        )}
                       </TableBody>
                     </Table>
                   </TableContainer>
@@ -1163,6 +1339,15 @@ export default function EditQuickAssembly({ npc, setNpc }) {
                     speciesChooseTarget,
                   ])}
                 </Typography>
+                {npc.species === "Undead" && (
+                  <Typography
+                    variant="caption"
+                    color="text.secondary"
+                    sx={{ display: "block", mb: 1.5 }}
+                  >
+                    {t("role_species_undead_healing")}
+                  </Typography>
+                )}
 
                 {(speciesStep.fixed ?? []).length > 0 && (
                   <Box
@@ -1249,10 +1434,10 @@ export default function EditQuickAssembly({ npc, setNpc }) {
                           {optionalVulnTypes.map((type) => {
                             const on = npc.affinities?.[type] === "vu";
                             return (
-                              <Chip
+                              <DamageTypeChip
                                 key={type}
-                                size="small"
-                                label={t(type)}
+                                type={type}
+                                t={t}
                                 color={on ? "primary" : "default"}
                                 variant={on ? "filled" : "outlined"}
                                 onClick={() => toggleOptionalVuln(type)}
@@ -1585,10 +1770,10 @@ function GrantFiller({
           {types.map((type) => {
             const on = npc.affinities?.[type] === value;
             return (
-              <Chip
+              <DamageTypeChip
                 key={type}
-                size="small"
-                label={t(type)}
+                type={type}
+                t={t}
                 color={on ? "primary" : "default"}
                 variant={on ? "filled" : "outlined"}
                 onClick={() => onToggleAffinity(type, value)}
@@ -1611,7 +1796,7 @@ function GrantFiller({
             <Chip
               key={status}
               size="small"
-              label={t(status)}
+              label={t(capitalize(status))}
               color={npc.immunities?.[status] ? "primary" : "default"}
               variant={npc.immunities?.[status] ? "filled" : "outlined"}
               onClick={() => onToggleStatusImmunity(status)}
@@ -1737,6 +1922,155 @@ function ApplyButton({ done, t, onClick, label, disabled, disabledHint }) {
   );
 }
 
+function CustomizationRows({
+  t,
+  customization,
+  pick,
+  allowed,
+  handlers,
+  roleSkillRefs,
+  onRemoveReference,
+  onScrollTo,
+}) {
+  const { alternative, options } = customization;
+  const otherPick = (kind) => !!pick && pick.kind !== kind;
+  const altLabel =
+    alternative.kind === "hp"
+      ? t("role_customization_alt_hp", [alternative.amount])
+      : alternative.kind === "immunity"
+        ? t("role_customization_alt_immunity")
+        : t("role_customization_alt_role_skill");
+
+  const renderAlternative = () => {
+    if (alternative.kind === "hp") {
+      const selected = pick?.kind === "hp";
+      return (
+        <SelectButton
+          selected={selected}
+          t={t}
+          onClick={() =>
+            selected ? handlers.clear() : handlers.pickHp(alternative.amount)
+          }
+        />
+      );
+    }
+    if (alternative.kind === "immunity") {
+      return (
+        <Stack
+          direction="row"
+          sx={{ flexWrap: "wrap", gap: 0.5, justifyContent: "flex-end" }}
+        >
+          {DAMAGE_TYPES.map((type) => {
+            const selected = pick?.kind === "immunity" && pick.type === type;
+            return (
+              <DamageTypeChip
+                key={type}
+                type={type}
+                t={t}
+                color={selected ? "primary" : "default"}
+                variant={selected ? "filled" : "outlined"}
+                onClick={() =>
+                  selected ? handlers.clear() : handlers.pickImmunity(type)
+                }
+              />
+            );
+          })}
+        </Stack>
+      );
+    }
+    return (
+      <Stack
+        direction="row"
+        sx={{
+          flexWrap: "wrap",
+          alignItems: "center",
+          gap: 0.5,
+          justifyContent: "flex-end",
+        }}
+      >
+        {roleSkillRefs.map((ref) => (
+          <QaReferenceChip
+            key={ref.id ?? ref.index}
+            reference={ref}
+            t={t}
+            onClick={() => onScrollTo(ref.list)}
+            onDelete={() => onRemoveReference(ref)}
+          />
+        ))}
+        {roleSkillRefs.length === 0 && !otherPick("roleSkill") && (
+          <AddSkillButton t={t} onPick={handlers.addRoleSkill} />
+        )}
+      </Stack>
+    );
+  };
+
+  return (
+    <>
+      <TableRow>
+        <TableCell colSpan={2} sx={{ borderBottom: "none", pt: 2 }}>
+          <Typography
+            variant="overline"
+            color="text.secondary"
+            sx={{ display: "block", lineHeight: 1.6 }}
+          >
+            {t("role_customization")}
+          </Typography>
+          <Typography
+            variant="caption"
+            color={allowed ? "text.secondary" : "warning.main"}
+            sx={{ display: "block" }}
+          >
+            {allowed
+              ? t("role_customization_hint")
+              : t("role_customization_champion")}
+          </Typography>
+        </TableCell>
+      </TableRow>
+      <TableRow>
+        <TableCell sx={{ verticalAlign: "middle" }}>
+          <Typography variant="body2">{altLabel}</Typography>
+        </TableCell>
+        <TableCell align="right" sx={{ verticalAlign: "middle" }}>
+          {renderAlternative()}
+        </TableCell>
+      </TableRow>
+      {options.map((option) => {
+        const selected = pick?.kind === "option" && pick.key === option.key;
+        return (
+          <TableRow key={option.key}>
+            <TableCell sx={{ verticalAlign: "middle" }}>
+              <Typography variant="body2">
+                {scaffoldName(option)}
+                <ScaffoldReference scaffold={option} />
+              </Typography>
+            </TableCell>
+            <TableCell align="right" sx={{ verticalAlign: "middle" }}>
+              <SelectButton
+                selected={selected}
+                t={t}
+                onClick={() =>
+                  selected ? handlers.clear() : handlers.pickOption(option)
+                }
+              />
+            </TableCell>
+          </TableRow>
+        );
+      })}
+    </>
+  );
+}
+
+function ScaffoldReference({ scaffold }) {
+  const reference = scaffold ? scaffoldReference(scaffold) : "";
+  if (!reference) return null;
+  return (
+    <Typography component="span" variant="caption" color="text.secondary">
+      {" - "}
+      {reference}
+    </Typography>
+  );
+}
+
 function SelectButton({ selected, t, onClick }) {
   return (
     <Button
@@ -1759,8 +2093,204 @@ const ATTR_SHORT = {
   willpower: "WLP",
 };
 
-function basicAttackSummary(template) {
-  return `${ATTR_SHORT[template.attr1]} + ${ATTR_SHORT[template.attr2]} · HR + ${template.damage}`;
+function basicAttackSummary(template, attack, t) {
+  if (attack) {
+    const rangeLabel = t(attack.range === "ranged" ? "Ranged" : "Melee");
+    const a1 = ATTR_SHORT[attack.accuracy?.attr1 ?? template.attr1];
+    const a2 = ATTR_SHORT[attack.accuracy?.attr2 ?? template.attr2];
+    const dmgType = t(capitalize(attack.damage?.type ?? "physical"));
+    return `${rangeLabel} · ${a1} + ${a2} · HR + ${template.damage} · ${dmgType}`;
+  }
+  const pairs = (template.accuracyOptions ?? [[template.attr1, template.attr2]])
+    .map(([a1, a2]) => `${ATTR_SHORT[a1]} + ${ATTR_SHORT[a2]}`)
+    .join(" / ");
+  return `${pairs} · HR + ${template.damage}`;
+}
+
+const PICKER_SELECT_SX = {
+  "& .MuiSelect-select": {
+    minHeight: "unset !important",
+    py: 0.75,
+    display: "flex",
+    alignItems: "center",
+    gap: 0.75,
+  },
+};
+
+const pickerItemSx = { display: "flex", alignItems: "center", gap: 1 };
+
+const capitalize = (value) =>
+  value ? value.charAt(0).toUpperCase() + value.slice(1) : value;
+
+function DamageTypeChip({ type, t, suffix, ...chipProps }) {
+  const name = t(capitalize(type));
+  return (
+    <Chip
+      size="small"
+      icon={
+        <Box component="span" sx={{ display: "flex", pl: 0.5 }}>
+          <TypeIcon type={type} disabled={false} size="1.1em" />
+        </Box>
+      }
+      label={suffix ? `${name} (${suffix})` : name}
+      {...chipProps}
+    />
+  );
+}
+
+function RangeIcon({ range }) {
+  return range === "ranged" ? <DistanceIcon /> : <MeleeIcon />;
+}
+
+function DamageTypeLabel({ type, t }) {
+  return (
+    <>
+      <TypeIcon type={type} disabled={false} />
+      <span>{t(capitalize(type))}</span>
+    </>
+  );
+}
+
+function BasicAttackPickers({
+  template,
+  attack,
+  matchedEffect,
+  slot,
+  onChange,
+  t,
+}) {
+  const ranges = template.ranges ?? ["melee"];
+  const accuracyOptions = template.accuracyOptions ?? [
+    [template.attr1, template.attr2],
+  ];
+  const effectOptions = template.effectOptions ?? [];
+  const currentRange = attack.range ?? ranges[0];
+  const currentAccuracy = `${attack.accuracy?.attr1 ?? template.attr1}+${attack.accuracy?.attr2 ?? template.attr2}`;
+  const hasCustomAccuracy = !accuracyOptions.some(
+    ([a1, a2]) => `${a1}+${a2}` === currentAccuracy,
+  );
+  const currentDamageType = attack.damage?.type ?? "physical";
+  const damageTypes = DAMAGE_TYPES.includes(currentDamageType)
+    ? DAMAGE_TYPES
+    : [currentDamageType, ...DAMAGE_TYPES];
+  const accuracyLabel = (a1, a2) =>
+    `${ATTR_SHORT[a1] ?? a1} + ${ATTR_SHORT[a2] ?? a2}`;
+  const rangeOptions = ranges.includes(currentRange)
+    ? ranges
+    : [currentRange, ...ranges];
+
+  return (
+    <Box
+      sx={{
+        display: "grid",
+        gridTemplateColumns: {
+          xs: "repeat(2, minmax(0, 1fr))",
+          md: "112px 120px 150px minmax(200px, 1fr)",
+        },
+        gap: 0.75,
+      }}
+    >
+      <FormControl size="small" fullWidth>
+        <Select
+          aria-label={t("role_basic_range")}
+          value={currentRange}
+          disabled={ranges.length < 2}
+          sx={PICKER_SELECT_SX}
+          renderValue={(value) => (
+            <>
+              <RangeIcon range={value} />
+              <span>{t(value === "ranged" ? "Ranged" : "Melee")}</span>
+            </>
+          )}
+          onChange={(e) => onChange(slot, { range: e.target.value })}
+        >
+          {rangeOptions.map((r) => (
+            <MenuItem key={r} value={r} sx={pickerItemSx}>
+              <RangeIcon range={r} />
+              {t(r === "ranged" ? "Ranged" : "Melee")}
+            </MenuItem>
+          ))}
+        </Select>
+      </FormControl>
+
+      <FormControl size="small" fullWidth>
+        <Select
+          aria-label={t("role_basic_accuracy")}
+          value={currentAccuracy}
+          disabled={accuracyOptions.length < 2 && !hasCustomAccuracy}
+          sx={PICKER_SELECT_SX}
+          onChange={(e) =>
+            onChange(slot, { accuracy: e.target.value.split("+") })
+          }
+        >
+          {hasCustomAccuracy && (
+            <MenuItem value={currentAccuracy}>
+              {accuracyLabel(attack.accuracy?.attr1, attack.accuracy?.attr2)}
+            </MenuItem>
+          )}
+          {accuracyOptions.map(([a1, a2]) => (
+            <MenuItem key={`${a1}+${a2}`} value={`${a1}+${a2}`}>
+              {accuracyLabel(a1, a2)}
+            </MenuItem>
+          ))}
+        </Select>
+      </FormControl>
+
+      <FormControl size="small" fullWidth>
+        <Select
+          aria-label={t("role_basic_damage_type")}
+          value={currentDamageType}
+          sx={PICKER_SELECT_SX}
+          renderValue={(value) => <DamageTypeLabel type={value} t={t} />}
+          onChange={(e) => onChange(slot, { damageType: e.target.value })}
+        >
+          {damageTypes.map((type) => (
+            <MenuItem key={type} value={type} sx={pickerItemSx}>
+              <DamageTypeLabel type={type} t={t} />
+            </MenuItem>
+          ))}
+        </Select>
+      </FormControl>
+
+      {effectOptions.length > 0 && (
+        <FormControl size="small" fullWidth>
+          <Select
+            aria-label={t("role_basic_effect")}
+            displayEmpty
+            value={matchedEffect?.key ?? ""}
+            sx={PICKER_SELECT_SX}
+            renderValue={(selected) => {
+              if (!selected) {
+                return attack.effect &&
+                  attack.effect !== basicAttackDefaultEffect(template, t)
+                  ? attack.effect
+                  : t("role_basic_choose_effect");
+              }
+              const opt = effectOptions.find((o) => o.key === selected);
+              return opt ? formatBasicAttackEffect(opt, t) : selected;
+            }}
+            onChange={(e) => {
+              const opt = effectOptions.find((o) => o.key === e.target.value);
+              if (opt) {
+                onChange(slot, { effect: formatBasicAttackEffect(opt, t) });
+              }
+            }}
+          >
+            {effectOptions.map((opt) => {
+              const text = formatBasicAttackEffect(opt, t);
+              return (
+                <MenuItem key={opt.key} value={opt.key}>
+                  {opt.extraVuln
+                    ? `${text} (${t("role_basic_extra_vuln_tag")})`
+                    : text}
+                </MenuItem>
+              );
+            })}
+          </Select>
+        </FormControl>
+      )}
+    </Box>
+  );
 }
 
 function AddSkillButton({ t, onPick, label }) {
@@ -1901,6 +2431,7 @@ function SpeciesGrantRow({
             {t(noteKey)}
           </Typography>
         )}
+        <ScaffoldReference scaffold={QA_SPECIES_SCAFFOLDS[grant.note]} />
       </Typography>
       <Box sx={{ flex: "0 0 auto" }}>
         <SpeciesGrantFiller
@@ -1968,10 +2499,11 @@ function SpeciesGrantFiller({
             const upgraded = upgradedAffinityTypes?.has(type);
             const on = npc.affinities?.[type] === grant.value || upgraded;
             return (
-              <Chip
+              <DamageTypeChip
                 key={type}
-                size="small"
-                label={upgraded ? `${t(type)} (${t("Absorption")})` : t(type)}
+                type={type}
+                t={t}
+                suffix={upgraded ? t("Absorption") : null}
                 color={on ? "primary" : "default"}
                 variant={on ? "filled" : "outlined"}
                 disabled={upgraded}
@@ -2004,7 +2536,7 @@ function SpeciesGrantFiller({
               <Chip
                 key={status}
                 size="small"
-                label={t(status)}
+                label={t(capitalize(status))}
                 color={on ? "primary" : "default"}
                 variant={on ? "filled" : "outlined"}
                 disabled={!on && pickedCount >= max}
@@ -2180,10 +2712,10 @@ function SpeciesGrantFiller({
           {types.map((type) => {
             const on = npc.affinities?.[type] === grant.to;
             return (
-              <Chip
+              <DamageTypeChip
                 key={type}
-                size="small"
-                label={t(type)}
+                type={type}
+                t={t}
                 color={on ? "primary" : "default"}
                 variant={on ? "filled" : "outlined"}
                 onClick={() => onToggleReplaceAffinity(type, grant)}
