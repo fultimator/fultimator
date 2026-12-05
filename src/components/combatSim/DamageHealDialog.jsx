@@ -107,8 +107,8 @@ const DamageHealDialog = ({
     const modeSettled = (isHealing ? "heal" : "damage") === pending.mode;
     const amountSettled = String(value ?? "") === String(pending.amount);
     const damageTypeSettled =
-      String(damageType || "physical") ===
-      String(pending.damageType || "physical");
+      String(damageType || "untyped") ===
+      String(pending.damageType || "untyped");
     const guardingSettled = Boolean(isGuarding) === Boolean(pending.isGuarding);
     if (
       !modeSettled ||
@@ -130,7 +130,7 @@ const DamageHealDialog = ({
     const payload = {
       amount: Math.max(0, parseInt(amount, 10) || 0),
       mode: mode === "heal" ? "heal" : "damage",
-      damageType: nextDamageType ?? "physical",
+      damageType: nextDamageType ?? "untyped",
       isGuarding: Boolean(nextGuarding),
     };
     pendingSubmitRef.current = payload;
@@ -161,7 +161,7 @@ const DamageHealDialog = ({
     const payload = {
       amount: Math.abs(delta),
       mode: nextMode,
-      damageType: damageType || "physical",
+      damageType: damageType || "untyped",
       isGuarding: Boolean(isGuarding),
     };
     pendingSubmitRef.current = payload;
@@ -183,13 +183,13 @@ const DamageHealDialog = ({
       current={current}
       max={max}
       damageTypes={
-        filteredDamageTypes.length > 0 ? filteredDamageTypes : ["physical"]
+        filteredDamageTypes.length > 0 ? filteredDamageTypes : ["untyped"]
       }
       amount={String(value ?? "")}
       onAmountChange={setValue}
       mode={isHealing ? "heal" : "damage"}
       onModeChange={(nextMode) => setIsHealing(nextMode === "heal")}
-      damageType={damageType || "physical"}
+      damageType={damageType || "untyped"}
       onDamageTypeChange={setDamageType}
       isGuarding={Boolean(isGuarding)}
       onGuardingChange={setIsGuarding}
