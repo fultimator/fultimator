@@ -302,6 +302,61 @@ export function CheckboxRenderer({
   );
 }
 
+function IconToggleButton({
+  label,
+  active,
+  disabled,
+  onToggle,
+  children,
+}: {
+  label: string;
+  active: boolean;
+  disabled?: boolean;
+  onToggle: () => void;
+  children: React.ReactNode;
+}) {
+  return (
+    <Tooltip title={label} placement="top">
+      <span>
+        <Button
+          variant="outlined"
+          onClick={onToggle}
+          disabled={disabled}
+          aria-label={label}
+          aria-pressed={active}
+          sx={(theme) => {
+            const halo = theme.palette.common.white;
+            const isDark = theme.palette.mode === "dark";
+            const outline = [
+              `drop-shadow(1px 0 0 ${halo})`,
+              `drop-shadow(-1px 0 0 ${halo})`,
+              `drop-shadow(0 1px 0 ${halo})`,
+              `drop-shadow(0 -1px 0 ${halo})`,
+            ].join(" ");
+            return {
+              minWidth: 40,
+              width: 40,
+              height: 40,
+              p: 0,
+              "& svg": {
+                width: 20,
+                height: 20,
+                opacity: active ? 1 : 0.5,
+                filter: active
+                  ? outline
+                  : `grayscale(1)${isDark ? " invert(0.85)" : ""}`,
+                transition: "opacity 120ms, filter 120ms",
+              },
+            };
+          }}
+        >
+          {children}
+        </Button>
+      </span>
+    </Tooltip>
+  );
+}
+
 export function MartialToggleRenderer({
   value,
   onCommit,
@@ -310,25 +365,14 @@ export function MartialToggleRenderer({
   const { t } = useTranslate();
   const active = (value as boolean) ?? false;
   return (
-    <Tooltip title={t("Martial")} placement="top">
-      <span>
-        <IconButton
-          onClick={() => onCommit(!active)}
-          disabled={disabled}
-          color={active ? "secondary" : "default"}
-          sx={{
-            border: "1px solid",
-            borderColor: active ? "secondary.main" : "divider",
-            borderRadius: 1,
-            width: 40,
-            height: 40,
-            "& svg": { width: 20, height: 20 },
-          }}
-        >
-          {active ? <Martial /> : <MartialOutline />}
-        </IconButton>
-      </span>
-    </Tooltip>
+    <IconToggleButton
+      label={t("Martial")}
+      active={active}
+      disabled={disabled}
+      onToggle={() => onCommit(!active)}
+    >
+      {active ? <Martial /> : <MartialOutline />}
+    </IconToggleButton>
   );
 }
 
@@ -340,25 +384,14 @@ export function OffensiveToggleRenderer({
   const { t } = useTranslate();
   const active = (value as boolean) ?? false;
   return (
-    <Tooltip title={t("Offensive")} placement="top">
-      <span>
-        <IconButton
-          onClick={() => onCommit(!active)}
-          disabled={disabled}
-          color={active ? "secondary" : "default"}
-          sx={{
-            border: "1px solid",
-            borderColor: active ? "secondary.main" : "divider",
-            borderRadius: 1,
-            width: 40,
-            height: 40,
-            "& svg": { width: 20, height: 20 },
-          }}
-        >
-          <OffensiveSpellIcon />
-        </IconButton>
-      </span>
-    </Tooltip>
+    <IconToggleButton
+      label={t("Offensive")}
+      active={active}
+      disabled={disabled}
+      onToggle={() => onCommit(!active)}
+    >
+      <OffensiveSpellIcon />
+    </IconToggleButton>
   );
 }
 
