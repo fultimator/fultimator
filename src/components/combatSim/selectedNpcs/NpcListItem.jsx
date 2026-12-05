@@ -21,7 +21,7 @@ import TurnTokens from "./TurnTokens";
 import ResourceInlineBars from "./ResourceInlineBars";
 import ResourceInlineReadout from "./ResourceInlineReadout";
 import { calcHP, calcMP } from "../../../libs/npcs";
-import { villainUltimaMax } from "../../../routes/combat/combatSimulator";
+import { villainUltimaMax } from "../../../libs/combat/npcCombatStats";
 import { GiDeathSkull } from "react-icons/gi";
 import { t } from "../../../translation/translate";
 import { useSortable } from "@dnd-kit/sortable";

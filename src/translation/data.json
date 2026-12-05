@@ -30012,6 +30012,78 @@
     "zh-CN": "Skill Point tracking for Quick Assembly is unofficial. The rules don't define SP costs for role grants, so these totals are a best guess."
   },
   {
+    "key": "NPC reference",
+    "en": "NPC reference",
+    "it": "NPC reference",
+    "de": "NPC reference",
+    "fr": "NPC reference",
+    "es": "NPC reference",
+    "pt-BR": "NPC reference",
+    "ru": "NPC reference",
+    "pl": "NPC reference",
+    "zh-CN": "NPC reference"
+  },
+  {
+    "key": "Review",
+    "en": "Review",
+    "it": "Review",
+    "de": "Review",
+    "fr": "Review",
+    "es": "Review",
+    "pt-BR": "Review",
+    "ru": "Review",
+    "pl": "Review",
+    "zh-CN": "Review"
+  },
+  {
+    "key": "Relink",
+    "en": "Relink",
+    "it": "Relink",
+    "de": "Relink",
+    "fr": "Relink",
+    "es": "Relink",
+    "pt-BR": "Relink",
+    "ru": "Relink",
+    "pl": "Relink",
+    "zh-CN": "Relink"
+  },
+  {
+    "key": "Some NPCs in this encounter could not be found.",
+    "en": "Some NPCs in this encounter could not be found.",
+    "it": "Some NPCs in this encounter could not be found.",
+    "de": "Some NPCs in this encounter could not be found.",
+    "fr": "Some NPCs in this encounter could not be found.",
+    "es": "Some NPCs in this encounter could not be found.",
+    "pt-BR": "Some NPCs in this encounter could not be found.",
+    "ru": "Some NPCs in this encounter could not be found.",
+    "pl": "Some NPCs in this encounter could not be found.",
+    "zh-CN": "Some NPCs in this encounter could not be found."
+  },
+  {
+    "key": "Restore NPC from your NPC library",
+    "en": "Restore NPC from your NPC library",
+    "it": "Restore NPC from your NPC library",
+    "de": "Restore NPC from your NPC library",
+    "fr": "Restore NPC from your NPC library",
+    "es": "Restore NPC from your NPC library",
+    "pt-BR": "Restore NPC from your NPC library",
+    "ru": "Restore NPC from your NPC library",
+    "pl": "Restore NPC from your NPC library",
+    "zh-CN": "Restore NPC from your NPC library"
+  },
+  {
+    "key": "NPCs restored from your NPC library",
+    "en": "NPCs restored from your NPC library",
+    "it": "NPCs restored from your NPC library",
+    "de": "NPCs restored from your NPC library",
+    "fr": "NPCs restored from your NPC library",
+    "es": "NPCs restored from your NPC library",
+    "pt-BR": "NPCs restored from your NPC library",
+    "ru": "NPCs restored from your NPC library",
+    "pl": "NPCs restored from your NPC library",
+    "zh-CN": "NPCs restored from your NPC library"
+  },
+  {
     "key": "shared.fuid",
     "en": "FUID",
     "it": "FUID",
@@ -55906,6 +55978,30 @@
     "ru": "Завершить ход",
     "pl": "Zakończ turę",
     "zh-CN": "结束回合"
+  },
+  {
+    "key": "combat_sim_pending_migration",
+    "en": "This encounter has actors pending migration ({{npc}} NPC, {{pc}} PC{{restore}}).",
+    "it": "This encounter has actors pending migration ({{npc}} NPC, {{pc}} PC{{restore}}).",
+    "de": "This encounter has actors pending migration ({{npc}} NPC, {{pc}} PC{{restore}}).",
+    "fr": "This encounter has actors pending migration ({{npc}} NPC, {{pc}} PC{{restore}}).",
+    "es": "This encounter has actors pending migration ({{npc}} NPC, {{pc}} PC{{restore}}).",
+    "pt-BR": "This encounter has actors pending migration ({{npc}} NPC, {{pc}} PC{{restore}}).",
+    "ru": "This encounter has actors pending migration ({{npc}} NPC, {{pc}} PC{{restore}}).",
+    "pl": "This encounter has actors pending migration ({{npc}} NPC, {{pc}} PC{{restore}}).",
+    "zh-CN": "This encounter has actors pending migration ({{npc}} NPC, {{pc}} PC{{restore}})."
+  },
+  {
+    "key": "combat_sim_npc_to_restore",
+    "en": ", {{count}} NPC to restore",
+    "it": ", {{count}} NPC to restore",
+    "de": ", {{count}} NPC to restore",
+    "fr": ", {{count}} NPC to restore",
+    "es": ", {{count}} NPC to restore",
+    "pt-BR": ", {{count}} NPC to restore",
+    "ru": ", {{count}} NPC to restore",
+    "pl": ", {{count}} NPC to restore",
+    "zh-CN": ", {{count}} NPC to restore"
   },
   {
     "key": "mkeditor_tooltip_bold",

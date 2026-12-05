@@ -6,7 +6,7 @@ import {
 } from "../../pipelines/damagePipeline";
 import { useTheme } from "@mui/material/styles";
 import { newShade } from "../../libs/playerCalculations";
-import { villainUltimaMax } from "../../routes/combat/combatSimulator";
+import { villainUltimaMax } from "../../libs/combat/npcCombatStats";
 import { calcHP, calcMP } from "../../libs/npcs";
 
 const DamageHealDialog = ({
