@@ -545,7 +545,9 @@ function Personal() {
     try {
       const docRef = await db.addDoc(
         db.collection("npc-personal"),
-        stampCreate(data),
+        stampCreate(
+          applyNpcPreSaveTransforms(applyNpcPostLoadTransforms(data)),
+        ),
       );
       navigate(`/npc-gallery/${docRef.id}`);
     } catch (e) {
