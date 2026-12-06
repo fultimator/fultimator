@@ -73,6 +73,9 @@ export function normalizeDefensiveItem<T extends object>(
   return next as T;
 }
 
-export function normalizeDefensiveList<T extends object>(items: T[] = []): T[] {
-  return items.map((item) => normalizeDefensiveItem(item) as T);
+export function normalizeDefensiveList<T extends object>(
+  items: T[] = [],
+  kind: DefensiveItemKind = "armor",
+): T[] {
+  return items.map((item) => normalizeDefensiveItem(item, kind) as T);
 }

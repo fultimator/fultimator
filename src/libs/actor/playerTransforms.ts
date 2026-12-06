@@ -9,7 +9,10 @@ import {
   normalizeWeaponLike,
   normalizeCustomWeaponLike,
 } from "../../libs/weaponNormalization";
-import { normalizeDefensiveList } from "../../libs/equipmentDefensiveNormalization";
+import {
+  normalizeDefensiveItem,
+  normalizeDefensiveList,
+} from "../../libs/equipmentDefensiveNormalization";
 import { availableModules } from "../../libs/pilotVehicleData";
 import { backfillIds } from "./itemIds";
 import { calcMaxHp, calcMaxIp, calcMaxMp } from "../playerCalculations";
@@ -1078,14 +1081,102 @@ function unifyPlayerDefensiveEquipmentSchema(player: TypePlayer): TypePlayer {
         armor: normalizeDefensiveList(inv.armor ?? []) as typeof inv.armor,
         shields: normalizeDefensiveList(
           inv.shields ?? [],
+          "shield",
         ) as typeof inv.shields,
         accessories: normalizeDefensiveList(
           inv.accessories ?? [],
+          "accessory",
         ) as typeof inv.accessories,
       },
       ...(player.equipment?.slice(1) ?? []),
     ],
   };
+}
+
+function stripLegacyPlayerFields(player: TypePlayer): TypePlayer {
+  const { dataType: _dataType, ...rest } = player as TypePlayer & {
+    dataType?: string;
+  };
+  const inv = rest.equipment?.[0];
+  if (!inv) return rest as TypePlayer;
+
+  const fixDefensive = (
+    items: unknown[] | undefined,
+    kind: "armor" | "shield" | "accessory",
+  ) =>
+    (items ?? []).map((raw) => {
+      const item = normalizeDefensiveItem(
+        raw as Record<string, unknown>,
+        kind,
+      ) as Record<string, unknown>;
+      const { damagedRangedModifier, ...clean } = item;
+      return {
+        ...clean,
+        ...(clean.damageRangedModifier === undefined &&
+        damagedRangedModifier !== undefined
+          ? { damageRangedModifier: damagedRangedModifier }
+          : {}),
+        itemType: clean.itemType ?? kind,
+      };
+    });
+
+  const dropDataType = (items: unknown[] | undefined) =>
+    (items ?? []).map((raw) => {
+      const { dataType: _d, ...rest } = raw as Record<string, unknown>;
+      return rest;
+    });
+
+  const renameCustomWeapon = (raw: unknown) => {
+    const {
+      dataType: _d,
+      secondSelectedCategory,
+      secondSelectedRange,
+      secondWeaponName,
+      ...rest
+    } = raw as Record<string, unknown>;
+    return {
+      ...rest,
+      ...(rest.secondCategory === undefined && secondSelectedCategory
+        ? {
+            secondCategory: normalizeWeaponCategory(
+              secondSelectedCategory as string,
+            ),
+          }
+        : {}),
+      ...(rest.secondRange === undefined && secondSelectedRange
+        ? {
+            secondRange:
+              secondSelectedRange === "ranged" ||
+              secondSelectedRange === "distance"
+                ? "ranged"
+                : "melee",
+          }
+        : {}),
+      ...(rest.secondName === undefined && secondWeaponName !== undefined
+        ? { secondName: secondWeaponName }
+        : {}),
+    };
+  };
+
+  return {
+    ...(rest as TypePlayer),
+    equipment: [
+      {
+        ...inv,
+        armor: fixDefensive(inv.armor, "armor") as typeof inv.armor,
+        shields: fixDefensive(inv.shields, "shield") as typeof inv.shields,
+        accessories: fixDefensive(
+          inv.accessories,
+          "accessory",
+        ) as typeof inv.accessories,
+        weapons: dropDataType(inv.weapons) as unknown as typeof inv.weapons,
+        customWeapons: (inv.customWeapons ?? []).map(
+          renameCustomWeapon,
+        ) as typeof inv.customWeapons,
+      },
+      ...(rest.equipment?.slice(1) ?? []),
+    ],
+  } as TypePlayer;
 }
 
 function actorAlignmentV10Player(player: TypePlayer): TypePlayer {
@@ -1393,6 +1484,12 @@ const POST_LOAD_TRANSFORMS: VersionedTransform[] = [
     version: 12,
     label: "Rename attr1/attr2/att1/att2 value 'will' to 'willpower'",
     fn: renameWillAttrValueDeep,
+  },
+  {
+    version: 13,
+    label:
+      "Strip legacy fields: dataType, isMartial/value/defbonus/mdefbonus, accessory martial, damagedRangedModifier typo, secondSelected* custom weapon names; set missing itemType",
+    fn: stripLegacyPlayerFields,
   },
 ];
 

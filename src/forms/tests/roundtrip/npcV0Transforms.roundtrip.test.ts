@@ -233,6 +233,8 @@ describe("NPC v0 transform compatibility", () => {
   });
 });
 
+const loose = (value: unknown): ReturnType<typeof JSON.parse> => value;
+
 describe("NPC v17 legacy field cleanup", () => {
   const baseV16 = {
     id: "npc-v16",
@@ -259,23 +261,25 @@ describe("NPC v17 legacy field cleanup", () => {
   };
 
   it("strips legacy fields and still validates", () => {
-    const out = applyNpcPostLoadTransforms({
-      ...baseV16,
-      rareGear: [{ name: "Old Idol" }, { name: "Cracked Mirror" }],
-      isElite: true,
-      rank: undefined,
-      equipment: [{ name: "x" }],
-      dataType: "npc",
-      immunities: { confused: true, poisoned: true },
-      extra: { hp: 5, mp: 5, def: 1, mDef: 1, statusImmunity: 1 },
-      armor: {
-        name: "Mail",
-        def: 0,
-        defbonus: 2,
-        isMartial: true,
-        value: 150,
-      },
-    } as never) as unknown as Record<string, any>;
+    const out = loose(
+      applyNpcPostLoadTransforms({
+        ...baseV16,
+        rareGear: [{ name: "Old Idol" }, { name: "Cracked Mirror" }],
+        isElite: true,
+        rank: undefined,
+        equipment: [{ name: "x" }],
+        dataType: "npc",
+        immunities: { confused: true, poisoned: true },
+        extra: { hp: 5, mp: 5, def: 1, mDef: 1, statusImmunity: 1 },
+        armor: {
+          name: "Mail",
+          def: 0,
+          defbonus: 2,
+          isMartial: true,
+          value: 150,
+        },
+      } as never),
+    );
 
     expect(out.schemaVersion).toBeGreaterThanOrEqual(17);
     expect(out.raregear.map((g: { name: string }) => g.name)).toEqual([
@@ -303,20 +307,24 @@ describe("NPC v17 legacy field cleanup", () => {
 
   it("keeps extra when the NPC has no resources yet", () => {
     const { resources: _resources, ...noResources } = baseV16;
-    const out = applyNpcPostLoadTransforms({
-      ...noResources,
-      schemaVersion: 16,
-      extra: { hp: 5 },
-    } as never) as unknown as Record<string, any>;
+    const out = loose(
+      applyNpcPostLoadTransforms({
+        ...noResources,
+        schemaVersion: 16,
+        extra: { hp: 5 },
+      } as never),
+    );
     expect(out.extra ?? out.resources?.hp).toBeDefined();
   });
 
   it("does not overwrite an explicit rank with isElite", () => {
-    const out = applyNpcPostLoadTransforms({
-      ...baseV16,
-      rank: "champion",
-      isElite: true,
-    } as never) as unknown as Record<string, any>;
+    const out = loose(
+      applyNpcPostLoadTransforms({
+        ...baseV16,
+        rank: "champion",
+        isElite: true,
+      } as never),
+    );
     expect(out.rank).toBe("champion");
   });
 });
