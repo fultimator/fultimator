@@ -3,8 +3,11 @@ function toNumber(value: unknown): number | undefined {
   return undefined;
 }
 
+type DefensiveItemKind = "armor" | "shield" | "accessory";
+
 export function normalizeDefensiveItem<T extends object>(
   item: T | undefined,
+  kind: DefensiveItemKind = "armor",
 ): T | undefined {
   if (!item) return item;
 
@@ -12,22 +15,17 @@ export function normalizeDefensiveItem<T extends object>(
     ...(item as Record<string, unknown>),
   };
 
-  // Canonical: martial (legacy alias: isMartial).
-  if (next.martial === undefined && typeof next.isMartial === "boolean") {
-    next.martial = next.isMartial;
+  if (kind === "accessory") {
+    delete next.martial;
+  } else if (next.martial === undefined) {
+    next.martial = typeof next.isMartial === "boolean" ? next.isMartial : false;
   }
-  if (next.martial === undefined) {
-    next.martial = false;
-  }
-  // Mirror legacy alias for compatibility.
-  next.isMartial = next.martial;
+  delete next.isMartial;
 
   if (next.cost === undefined && next.value !== undefined) {
     next.cost = next.value;
   }
-  if (next.value === undefined && next.cost !== undefined) {
-    next.value = next.cost;
-  }
+  delete next.value;
 
   if (next.quality === undefined) {
     next.quality = "";
@@ -69,19 +67,8 @@ export function normalizeDefensiveItem<T extends object>(
   if ((mdef ?? 0) === 0 && mdefBonus !== 0) {
     next.mdef = (mdef ?? 0) + mdefBonus;
   }
-  // Keep legacy bonus keys coherent with canonical totals.
-  if (
-    toNumber(next.def) !== undefined &&
-    toNumber(next.defbonus) === undefined
-  ) {
-    next.defbonus = 0;
-  }
-  if (
-    toNumber(next.mdef) !== undefined &&
-    toNumber(next.mdefbonus) === undefined
-  ) {
-    next.mdefbonus = 0;
-  }
+  delete next.defbonus;
+  delete next.mdefbonus;
 
   return next as T;
 }

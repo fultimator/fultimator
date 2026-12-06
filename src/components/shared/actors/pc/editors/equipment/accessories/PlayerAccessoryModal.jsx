@@ -63,7 +63,7 @@ export default function PlayerAccessoryModal({
   });
 
   const handleFileUpload = (rawData) => {
-    const data = normalizeDefensiveItem(rawData);
+    const data = normalizeDefensiveItem(rawData, "accessory");
     if (data) {
       const normalized = { ...buildAccessoryFormState(data), ...data };
       const validation = validateAccessoryPersisted(normalized);
