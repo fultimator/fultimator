@@ -72,6 +72,7 @@ Persisted-only fields (form state, stored alongside canonical):
 - `isEquipped` {bool?}: Legacy equipped flag - authoritative state is `equippedSlots`
 - `base` {object}: Unmodified base weapon from compendium
 - `behaviors` {Behavior[]?}: See [native_effects.md](native_effects.md)
+- `magicannon` {bool?}: Weapon is a magicannon. Locks some fields in the weapon editor
 
 ### Custom Weapon (`"customWeapon"`)
 
@@ -102,6 +103,8 @@ Persisted-only fields (form state):
 - `dataType` {string}: `"weapon"`
 - `selectedQuality` {string?}
 - `behaviors` {Behavior[]?}: See [native_effects.md](native_effects.md)
+- `fuid` {string?}: Compendium item ID
+- `activeForm` {string?}: `"primary"` (default) or `"secondary"`. Which form of a Transforming weapon is in use
 
 ### Armor (`"armor"`)
 
@@ -129,6 +132,7 @@ Persisted-only fields:
 - `defModifier` / `mDefModifier` / `initModifier` / `magicModifier` / `precModifier` {int}
 - `damageMeleeModifier` / `damageRangedModifier` {int}
 - `behaviors` {Behavior[]?}: See [native_effects.md](native_effects.md)
+- `category` {string?}: Display category, e.g. `"Armor"` / `"Shield"`
 
 ### Shield (`"shield"`)
 
@@ -220,13 +224,20 @@ Every subtype **except `default`** extends this base:
 - `description` {string?}
 - `showInPlayerSheet` {bool}: Default `true`
 - `behaviors` {Behavior[]?}: See [native_effects.md](native_effects.md)
+- `itemType` {string?}: `"spell"`. Written by PC migration v7
+- `range` {string?}: Written by PC migration v7, default `"ranged"`
+- `special` {string[]?}: Written by PC migration v7, default `[]`
+- `isMagisphere` {bool?}: Spell comes from a magisphere
 - `spellType` {string}: One of `"default"` `"gift"` `"dance"` `"therioform"` `"magichant"` `"symbol"` `"invocation"` `"wellspring"` `"arcanist"` `"arcanist-rework"` `"tinkerer-alchemy"` `"tinkerer-infusion"` `"tinkerer-magitech"` `"cooking"` `"magiseed"` `"pilot-vehicle"` `"gamble"` `"deck"`
 
 ### `default` (`PlayerSpellDefaultSchema`)
 
 The classic spell shape - a standalone object that does **not** extend the base:
 
-- `id` {string?} - `class` {string} - `name` {string} - `fuid` {string?} - `meta` {object?}
+- `id` {string?} - `class` {string?} - `name` {string} - `fuid` {string?} - `meta` {object?}
+- `class` is set on compendium spells only. Spells saved on a PC don't have it
+- `showInPlayerSheet` {bool?}
+- `itemType` / `range` / `special` / `isMagisphere`: Same as the shared base
 - `description` {string} - `isOffensive` {bool}
 - `cost` {object}: `{ resource: "mp", amount, perTarget }`
 - `maxTargets` {int} - `targetDescription` {string} - `duration` {string}
@@ -276,7 +287,7 @@ Two distinct shapes depending on context:
 - `meta` {object?}: `{ book, page?, bookName?, isOfficial }` - source book reference
 - `behaviors` {Behavior[]?}: See [native_effects.md](native_effects.md)
 
-**Embedded in `pc.classes[n].heroic[]`** (`HeroicSkillSchema` - `class.ts`):
+**Embedded in `pc.classes[n].heroic`** (`HeroicSkillSchema` - `class.ts`). A single object per class, not an array:
 
 - `name` {string}
 - `fuid` {string?}
@@ -414,6 +425,7 @@ Named text block usable by both PCs and NPCs.
 - `name` {string}
 - `description` {string}: Flavor text
 - `effect` {string?}: Mechanical rules text
+- `clocks` {object[]?}: `{ name, sections, state }` progress clocks. `sections` is 2-12
 
 ---
 

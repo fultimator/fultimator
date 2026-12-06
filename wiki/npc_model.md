@@ -1,7 +1,7 @@
 # NPC Model
 
 Schema: `src/forms/schema/actorSchemas/npc.ts`
-JSON Schema: [schemas/npc.schema.json](../docs/schemas/npc.schema.json).
+JSON Schema: [schemas/npc.schema.json](schemas/npc.schema.json).
 Full example: [examples/npc-full.json](../docs/examples/npc-full.json).
 
 ---
@@ -192,6 +192,7 @@ Passive traits and innate rules on the NPC. Same shape as `actions` (`NpcSpecial
 - `notes[n].name` {string}
 - `notes[n].description` {string?}: Flavor text
 - `notes[n].effect` {string?}: Mechanical rules text
+- `notes[n].clocks` {object[]?}: `{ name, sections, state }` progress clocks. `sections` is 2-12
 
 ---
 

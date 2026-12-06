@@ -41,17 +41,14 @@
   },
   "stats": {
     "hp": {
-      "base": 65,
       "max": 65,
       "current": 65
     },
     "mp": {
-      "base": 40,
       "max": 40,
       "current": 40
     },
     "ip": {
-      "base": 6,
       "max": 6,
       "current": 6
     }
@@ -145,13 +142,11 @@
           "specialSkill": ""
         }
       ],
-      "heroic": [
-        {
-          "name": "Example Heroic Skill",
-          "quote": "Lorem ipsum dolor sit amet.",
-          "description": "Lorem ipsum dolor sit amet."
-        }
-      ],
+      "heroic": {
+        "name": "Example Heroic Skill",
+        "quote": "Lorem ipsum dolor sit amet.",
+        "description": "Lorem ipsum dolor sit amet."
+      },
       "spells": [
         {
           "spellType": "default",
@@ -247,13 +242,11 @@
           "specialSkill": ""
         }
       ],
-      "heroic": [
-        {
-          "name": "Second Heroic Skill",
-          "quote": "Lorem ipsum dolor sit amet.",
-          "description": "Lorem ipsum dolor sit amet."
-        }
-      ],
+      "heroic": {
+        "name": "Second Heroic Skill",
+        "quote": "Lorem ipsum dolor sit amet.",
+        "description": "Lorem ipsum dolor sit amet."
+      },
       "spells": []
     }
   ],
