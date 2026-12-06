@@ -100,7 +100,6 @@ Canonical fields (`CustomWeaponSchema`):
 
 Persisted-only fields (form state):
 
-- `dataType` {string}: `"weapon"`
 - `selectedQuality` {string?}
 - `behaviors` {Behavior[]?}: See [native_effects.md](native_effects.md)
 - `fuid` {string?}: Compendium item ID

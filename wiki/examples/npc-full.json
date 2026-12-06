@@ -66,12 +66,13 @@
     "mdef": 0,
     "init": 0,
     "martial": false,
-    "isMartial": false,
     "cost": 100,
-    "value": 100,
     "quality": "",
     "category": "armor",
-    "precModifier": 0
+    "precModifier": 0,
+    "modifiers": {
+      "accuracy": 0
+    }
   },
   "shield": {
     "id": "11111111-0000-4000-8000-000000000002",
@@ -80,11 +81,12 @@
     "mdef": 2,
     "init": 0,
     "martial": false,
-    "isMartial": false,
     "cost": 100,
-    "value": 100,
     "quality": "",
-    "precModifier": 0
+    "precModifier": 0,
+    "modifiers": {
+      "accuracy": 0
+    }
   },
   "attacks": [
     {
@@ -198,7 +200,7 @@
       "name": "Boss"
     }
   ],
-  "schemaVersion": 15,
+  "schemaVersion": 17,
   "createdBy": "Example Author",
   "language": "en",
   "published": false,
@@ -362,5 +364,11 @@
     }
   },
   "effects": [],
+  "qaGrants": {
+    "hp": 0,
+    "def": 0,
+    "mdef": 0,
+    "vulns": 2
+  },
   "dataType": "npc"
 }

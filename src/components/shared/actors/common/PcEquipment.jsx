@@ -1879,8 +1879,11 @@ export default function PcEquipment({
       "weapon_customization_magicdefenseboost",
       "weapon_customization_powerful",
     ];
+    const range = isSecondary
+      ? (cw.secondRange ?? cw.secondSelectedRange)
+      : cw.range;
     const customizations = isSecondary
-      ? asArray(cw.secondCurrentCustomizations)
+      ? asArray(cw.secondCustomizations ?? cw.secondCurrentCustomizations)
       : asArray(cw.customizations);
     const isMartial = customizations.some((c) =>
       martialCustomizations.includes(c.name),
@@ -1896,14 +1899,8 @@ export default function PcEquipment({
       prec: accuracy?.value ?? 0,
       type: damage?.type || "physical",
       hands: 2,
-      melee:
-        (isSecondary
-          ? (cw.secondRange ?? cw.secondSelectedRange)
-          : cw.range) === "weapon_range_melee",
-      ranged:
-        (isSecondary
-          ? (cw.secondRange ?? cw.secondSelectedRange)
-          : cw.range) === "weapon_range_ranged",
+      melee: range === "melee" || range === "weapon_range_melee",
+      ranged: range === "ranged" || range === "weapon_range_ranged",
       martial: isMartial,
       cost: cw.cost || 300,
       isEquipped: cw.isEquipped,

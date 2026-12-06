@@ -349,9 +349,6 @@
           "cost": 300,
           "hands": 2,
           "martial": false,
-          "secondName": "",
-          "secondCategory": "weapon_category_arcane",
-          "secondRange": "melee",
           "secondCustomizations": [],
           "secondModifiers": {
             "damage": 0,
@@ -359,7 +356,6 @@
             "def": 0,
             "mdef": 0
           },
-          "dataType": "weapon",
           "accuracy": {
             "attr1": "dexterity",
             "attr2": "insight",
@@ -370,7 +366,21 @@
             "value": 5,
             "type": "physical",
             "hrZero": false
-          }
+          },
+          "secondAccuracy": {
+            "attr1": "dexterity",
+            "attr2": "insight",
+            "value": 0,
+            "defense": "def"
+          },
+          "secondDamage": {
+            "value": 0,
+            "type": "physical",
+            "hrZero": false
+          },
+          "secondName": "",
+          "secondCategory": "weapon_category_arcane",
+          "secondRange": "melee"
         }
       ],
       "shields": [
@@ -422,11 +432,7 @@
             "accuracy": 0,
             "damageMelee": 0,
             "damageRanged": 0
-          },
-          "isMartial": false,
-          "value": 100,
-          "defbonus": 0,
-          "mdefbonus": 0
+          }
         }
       ],
       "accessories": [
@@ -458,10 +464,7 @@
             "accuracy": 0,
             "damageMelee": 0,
             "damageRanged": 0
-          },
-          "martial": false,
-          "isMartial": false,
-          "value": 0
+          }
         }
       ],
       "armor": [
@@ -517,11 +520,7 @@
             "accuracy": 0,
             "damageMelee": 0,
             "damageRanged": 0
-          },
-          "isMartial": false,
-          "value": 100,
-          "defbonus": 0,
-          "mdefbonus": 0
+          }
         }
       ],
       "mnemospheres": [],
@@ -614,7 +613,7 @@
       "innateClasses": []
     }
   },
-  "schemaVersion": 12,
+  "schemaVersion": 13,
   "resources": {
     "hp": {
       "current": 65,

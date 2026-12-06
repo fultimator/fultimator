@@ -18,4 +18,24 @@ describe("wiki examples", () => {
     const result = validateNpcPersisted(load("wiki/examples/npc-full.json"));
     expect(result.success ? [] : result.error.issues).toEqual([]);
   });
+
+  it("examples carry no legacy fields", () => {
+    const legacy = [
+      "isMartial",
+      "defbonus",
+      "mdefbonus",
+      "damagedRangedModifier",
+      "secondSelectedCategory",
+      "secondWeaponName",
+    ];
+    for (const file of [
+      "wiki/examples/pc-full.json",
+      "wiki/examples/npc-full.json",
+    ]) {
+      const text = readFileSync(resolve(root, file), "utf8");
+      for (const key of legacy) {
+        expect(text, `${file} still has ${key}`).not.toContain(`"${key}"`);
+      }
+    }
+  });
 });
