@@ -97,3 +97,10 @@ export function normalizeOwnershipForTarget(
   }
   return { ...next, uid: cloudUid, published: false };
 }
+
+export function stampDataType(
+  dataType: string,
+  data: unknown,
+): Record<string, unknown> {
+  return { ...asObject(data), dataType };
+}

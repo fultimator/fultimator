@@ -467,7 +467,6 @@ export function buildCustomWeaponSavePayload(
       mdef: parseInt(formState.secondMDefModifier) || 0,
     },
     ...(formState.hasTransforming ? { secondAccuracy, secondDamage } : {}),
-    dataType: "weapon",
     ...(formState.isSlotsVariant || originalItem?.slots || originalItem?.slotted
       ? { slots: formState.slots, slotted: formState.slotted }
       : {}),

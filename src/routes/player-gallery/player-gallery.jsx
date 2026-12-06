@@ -127,6 +127,7 @@ import MnemosphereCreateDialog from "/src/libs/player/MnemosphereCreateDialog";
 import {
   canonicalizeForTransfer,
   normalizeOwnershipForTarget,
+  stampDataType,
 } from "../../libs/exportTransforms";
 
 const toolButtonSx = {
@@ -657,7 +658,7 @@ function Personal() {
       const canonical = canonicalizeForTransfer("pc", p);
       zip.file(
         `${uniqueFilename(p.name)}.json`,
-        JSON.stringify(canonical, null, 2),
+        JSON.stringify(stampDataType("pc", canonical), null, 2),
       );
     });
     const content = await zip.generateAsync({ type: "blob" });

@@ -483,7 +483,6 @@ export default function PlayerCustomWeaponModal({
         mdef: parseInt(formState.secondMDefModifier) || 0,
       },
       ...(hasTransforming ? { secondAccuracy, secondDamage } : {}),
-      dataType: "weapon",
       ...(isSlotsVariant || customWeapon?.slots || customWeapon?.slotted
         ? { slots, slotted }
         : {}),
