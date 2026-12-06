@@ -671,6 +671,52 @@ function backfillQuickAssemblyGrants(npc: TypeNpc): TypeNpc {
   } as TypeNpc;
 }
 
+function stripLegacyNpcFields(npc: TypeNpc): TypeNpc {
+  const raw = { ...(npc as unknown as Record<string, unknown>) };
+
+  const legacyRareGear = raw.rareGear;
+  delete raw.rareGear;
+  if (Array.isArray(legacyRareGear) && legacyRareGear.length > 0) {
+    const current = Array.isArray(raw.raregear)
+      ? (raw.raregear as { name?: unknown }[])
+      : [];
+    const names = new Set(current.map((g) => g?.name));
+    raw.raregear = [
+      ...current,
+      ...(legacyRareGear as { name?: unknown }[]).filter(
+        (g) => !names.has(g?.name),
+      ),
+    ];
+  }
+
+  if (raw.isElite === true && raw.rank === undefined) raw.rank = "elite";
+  delete raw.isElite;
+
+  delete raw.equipment;
+  delete raw.dataType;
+
+  if (raw.immunities && typeof raw.immunities === "object") {
+    const { confused: _confused, ...immunities } = raw.immunities as Record<
+      string,
+      unknown
+    >;
+    raw.immunities = immunities;
+  }
+
+  if (raw.extra && typeof raw.extra === "object" && raw.resources) {
+    const { statusImmunity } = raw.extra as Record<string, unknown>;
+    if (statusImmunity !== undefined) raw.extra = { statusImmunity };
+    else delete raw.extra;
+  }
+
+  const next = raw as unknown as TypeNpc;
+  return {
+    ...next,
+    ...(next.armor ? { armor: normalizeDefensiveItem(next.armor) } : {}),
+    ...(next.shield ? { shield: normalizeDefensiveItem(next.shield) } : {}),
+  };
+}
+
 const POST_LOAD_TRANSFORMS: VersionedTransform[] = [
   {
     version: 1,
@@ -761,6 +807,12 @@ const POST_LOAD_TRANSFORMS: VersionedTransform[] = [
     label:
       "Quick Assembly: record role baseline (HP, DEF, M.DEF, vulnerabilities) as free SP grants",
     fn: backfillQuickAssemblyGrants,
+  },
+  {
+    version: 17,
+    label:
+      "Strip legacy fields: rareGear, isElite, equipment, dataType, immunities.confused, migrated extra keys, armor/shield aliases",
+    fn: stripLegacyNpcFields,
   },
 ];
 

@@ -232,3 +232,91 @@ describe("NPC v0 transform compatibility", () => {
     expect(migrated.spells?.[0]?.damage?.type).toBe("bolt");
   });
 });
+
+describe("NPC v17 legacy field cleanup", () => {
+  const baseV16 = {
+    id: "npc-v16",
+    uid: "user-1",
+    name: "Leftovers",
+    lvl: 10,
+    species: "Beast",
+    role: "custom",
+    rank: "soldier",
+    schemaVersion: 16,
+    attributes: {
+      dexterity: { base: 8 },
+      insight: { base: 8 },
+      might: { base: 8 },
+      willpower: { base: 8 },
+    },
+    resources: { hp: { current: 0, bonus: 0 }, mp: { current: 0, bonus: 0 } },
+    derived: {
+      def: { bonus: 0 },
+      mdef: { bonus: 0 },
+      init: { bonus: 0 },
+    },
+    raregear: [{ name: "Old Idol" }],
+  };
+
+  it("strips legacy fields and still validates", () => {
+    const out = applyNpcPostLoadTransforms({
+      ...baseV16,
+      rareGear: [{ name: "Old Idol" }, { name: "Cracked Mirror" }],
+      isElite: true,
+      rank: undefined,
+      equipment: [{ name: "x" }],
+      dataType: "npc",
+      immunities: { confused: true, poisoned: true },
+      extra: { hp: 5, mp: 5, def: 1, mDef: 1, statusImmunity: 1 },
+      armor: {
+        name: "Mail",
+        def: 0,
+        defbonus: 2,
+        isMartial: true,
+        value: 150,
+      },
+    } as never) as unknown as Record<string, any>;
+
+    expect(out.schemaVersion).toBeGreaterThanOrEqual(17);
+    expect(out.raregear.map((g: { name: string }) => g.name)).toEqual([
+      "Old Idol",
+      "Cracked Mirror",
+    ]);
+    expect(out.rank).toBe("elite");
+    for (const key of ["rareGear", "isElite", "equipment", "dataType"]) {
+      expect(out).not.toHaveProperty(key);
+    }
+    expect(out.immunities).not.toHaveProperty("confused");
+    expect(out.immunities.poisoned).toBe(true);
+    expect(out.extra).toEqual({ statusImmunity: 1 });
+    expect(out.armor).toMatchObject({
+      def: 2,
+      cost: 150,
+      martial: true,
+    });
+    for (const key of ["isMartial", "value", "defbonus", "mdefbonus"]) {
+      expect(out.armor).not.toHaveProperty(key);
+    }
+    const v = validateNpcPersisted(out);
+    expect(v.success ? [] : v.error.issues).toEqual([]);
+  });
+
+  it("keeps extra when the NPC has no resources yet", () => {
+    const { resources: _resources, ...noResources } = baseV16;
+    const out = applyNpcPostLoadTransforms({
+      ...noResources,
+      schemaVersion: 16,
+      extra: { hp: 5 },
+    } as never) as unknown as Record<string, any>;
+    expect(out.extra ?? out.resources?.hp).toBeDefined();
+  });
+
+  it("does not overwrite an explicit rank with isElite", () => {
+    const out = applyNpcPostLoadTransforms({
+      ...baseV16,
+      rank: "champion",
+      isElite: true,
+    } as never) as unknown as Record<string, any>;
+    expect(out.rank).toBe("champion");
+  });
+});
