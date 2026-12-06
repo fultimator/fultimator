@@ -1,3 +1,4 @@
+import { getClassHeroic } from "/src/libs/player/classHeroics";
 import React, { useState, useMemo, useEffect } from "react";
 import {
   Paper,
@@ -1285,7 +1286,14 @@ function HeroicCard({
               width: "100%",
             }}
           >
-            <Star sx={{ color: "gold", fontSize: "1.2rem", flexShrink: 0 }} />
+            <Star
+              sx={{
+                fontSize: "1rem",
+                color: theme.secondary,
+                mr: -0.5,
+                flexShrink: 0,
+              }}
+            />
             <Typography
               sx={{
                 fontFamily: "Antonio",
@@ -1426,6 +1434,16 @@ function HeroicCard({
               color: hasHeroic ? "inherit" : "text.disabled",
             }}
           >
+            <Star
+              sx={{
+                fontSize: "1rem",
+                color: theme.secondary,
+                mr: 0.5,
+                verticalAlign: "middle",
+                mb: "2px",
+                flexShrink: 0,
+              }}
+            />
             {hasHeroic ? (
               highlightMatch(t(cls.heroic.name), searchQuery)
             ) : (
@@ -2505,7 +2523,7 @@ export default function PcClasses({
             },
           },
           skills: sortedSkills,
-          heroic: sourceItem?.heroic || { name: "", description: "" },
+          heroic: getClassHeroic(sourceItem ?? {}),
           spells: sourceItem?.spells || [],
           isHomebrew: isHomebrew || false,
         },

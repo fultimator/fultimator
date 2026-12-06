@@ -1,3 +1,4 @@
+import { getClassHeroic } from "/src/libs/player/classHeroics";
 import { selectedToggleSx } from "../../components/common/selectedToggleSx";
 import { useState, useRef, useEffect, useMemo, useDeferredValue } from "react";
 import HelpFeedbackDialog from "../../components/appbar/HelpFeedbackDialog";
@@ -418,7 +419,7 @@ function Personal() {
           if (a.skillName > b.skillName) return 1;
           return 0;
         }),
-        heroic: classDef.heroic || { name: "", description: "" },
+        heroic: getClassHeroic(classDef),
         spells: classDef.spells || [],
         isHomebrew: false,
       }));

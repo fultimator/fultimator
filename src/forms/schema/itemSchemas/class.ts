@@ -66,8 +66,10 @@ export type HeroicSkill = z.infer<typeof HeroicSkillSchema>;
 export type ClassBenefits = z.infer<typeof ClassBenefitsSchema>;
 export type ClassItem = z.infer<typeof ClassSchema>;
 
-// Legacy aliases used by pc.ts
 export const PlayerSkillSchema = SkillSchema;
-export const PlayerClassSchema = ClassSchema;
+export const PlayerClassSchema = ClassSchema.extend({
+  heroic: HeroicSkillSchema.optional(),
+  isHomebrew: z.boolean().optional(),
+});
 export type PlayerSkill = Skill;
-export type PlayerClass = ClassItem;
+export type PlayerClass = z.infer<typeof PlayerClassSchema>;

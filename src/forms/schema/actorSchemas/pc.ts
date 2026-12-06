@@ -36,7 +36,9 @@ import {
 } from "../itemSchemas/class";
 import { ItemSchema } from "../itemSchemas/item";
 import { ConsumableSchema } from "../itemSchemas/consumable";
-import { NoteSchema } from "../itemSchemas/note";
+import { NoteSchema, NoteClockSchema } from "../itemSchemas/note";
+import { ClockDefinitionSchema } from "../itemSchemas/clock";
+import { CampActivitySchema } from "../itemSchemas/campActivity";
 
 const PlayerStatusesSchema = z.object({
   slow: z.boolean().default(false),
@@ -45,6 +47,13 @@ const PlayerStatusesSchema = z.object({
   shaken: z.boolean().default(false),
   enraged: z.boolean().default(false),
   poisoned: z.boolean().default(false),
+});
+
+const PlayerAttributeUpStatusesSchema = PlayerStatusesSchema.extend({
+  dexUp: z.boolean().default(false),
+  insUp: z.boolean().default(false),
+  migUp: z.boolean().default(false),
+  wlpUp: z.boolean().default(false),
 });
 
 const PlayerImmunitiesSchema = PlayerStatusesSchema;
@@ -74,7 +83,7 @@ const PlayerAttributesSchema = z.object({
 });
 
 const StatValuesSchema = z.object({
-  base: z.number().int(),
+  max: z.number().int(),
   current: z.number().int(),
 });
 
@@ -105,6 +114,8 @@ const PlayerInfoSchema = z.object({
   exp: z.number().int().default(0),
   zenit: z.number().int().default(0),
   imgurl: z.string().default(""),
+  portraitFitMode: z.enum(["cover", "contain"]).optional(),
+  mnemoLevelsSpent: z.number().int().optional(),
 });
 
 const PlayerModifiersSchema = z.object({
@@ -184,6 +195,45 @@ const PlayerSettingsSchema = z.object({
     })
     .optional(),
   specialSkillOverrides: z.record(z.string(), z.literal(true)).optional(),
+  expandAllSections: z.boolean().optional(),
+});
+
+const PlayerNoteSchema = NoteSchema.extend({
+  clocks: z.array(NoteClockSchema).optional(),
+});
+
+const OptionalClockSchema = ClockDefinitionSchema;
+const OptionalClockStateSchema = z.array(z.boolean());
+
+const PlayerQuirkSchema = z.object({
+  name: z.string().default(""),
+  description: z.string().default(""),
+  effect: z.string().default(""),
+  clock: OptionalClockSchema.optional(),
+  clockState: OptionalClockStateSchema.optional(),
+});
+
+const ZeroPowerPartSchema = z.object({
+  name: z.string().default(""),
+  description: z.string().default(""),
+});
+
+const PlayerZeroPowerSchema = z.object({
+  name: z.string().default(""),
+  zeroTrigger: ZeroPowerPartSchema.optional(),
+  zeroEffect: ZeroPowerPartSchema.optional(),
+  clock: OptionalClockSchema.optional(),
+  clockState: OptionalClockStateSchema.optional(),
+});
+
+const PlayerCampActivitySchema = CampActivitySchema.omit({ itemType: true });
+
+const PlayerOtherSchema = z.object({
+  name: z.string().default(""),
+  description: z.string().default(""),
+  effect: z.string().default(""),
+  clock: OptionalClockSchema.optional(),
+  clockState: OptionalClockStateSchema.optional(),
 });
 
 const ActorResourcePoolSchema = z.object({
@@ -319,7 +369,7 @@ export const PlayerPersistedSchema = z.object({
   info: PlayerInfoSchema,
   attributes: PlayerAttributesSchema,
   stats: PlayerStatsSchema,
-  statuses: PlayerStatusesSchema,
+  statuses: PlayerAttributeUpStatusesSchema,
   immunities: PlayerImmunitiesSchema,
   affinities: PlayerAffinitiesSchema,
   classes: z.array(PlayerClassSchema).default([]),
@@ -328,7 +378,11 @@ export const PlayerPersistedSchema = z.object({
   rituals: RitualsSchema,
   items: z.array(ItemSchema).default([]),
   consumables: z.array(ConsumableSchema).default([]),
-  notes: z.array(NoteSchema).default([]),
+  notes: z.array(PlayerNoteSchema).default([]),
+  quirk: PlayerQuirkSchema.optional(),
+  zeroPower: PlayerZeroPowerSchema.optional(),
+  campActivities: z.array(PlayerCampActivitySchema).optional(),
+  others: z.array(PlayerOtherSchema).optional(),
   modifiers: PlayerModifiersSchema,
   equippedSlots: EquippedSlotsSchema.optional(),
   vehicleSlots: VehicleSlotsSchema.optional(),
@@ -340,6 +394,9 @@ export const PlayerPersistedSchema = z.object({
   multipliers: ActorMultipliersSchema.optional(),
   effects: z.array(ActorEffectSchema).optional(),
   tags: z.array(PlayerTagSchema).optional(),
+  createdAt: z.number().optional(),
+  updatedAt: z.number().optional(),
+  publishedAt: z.number().optional(),
 });
 
 export type Weapon = WeaponPersisted;
@@ -363,7 +420,11 @@ export type Martials = z.infer<typeof MartialsSchema>;
 export type Rituals = z.infer<typeof RitualsSchema>;
 export type PlayerItems = z.infer<typeof ItemSchema>;
 export type PlayerConsumables = z.infer<typeof ConsumableSchema>;
-export type PlayerNotes = z.infer<typeof NoteSchema>;
+export type PlayerNotes = z.infer<typeof PlayerNoteSchema>;
+export type PlayerQuirk = z.infer<typeof PlayerQuirkSchema>;
+export type PlayerZeroPower = z.infer<typeof PlayerZeroPowerSchema>;
+export type PlayerCampActivity = z.infer<typeof PlayerCampActivitySchema>;
+export type PlayerOther = z.infer<typeof PlayerOtherSchema>;
 export type PlayerEquipment = z.infer<typeof PlayerEquipmentSchema>;
 export type SlotRef = z.infer<typeof SlotRefSchema>;
 export type EquippedSlots = z.infer<typeof EquippedSlotsSchema>;

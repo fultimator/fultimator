@@ -586,3 +586,26 @@ describe("resolveActorEffects - affinityGrants", () => {
     expect(affinityGrants.fire).toBe(Affinities.None);
   });
 });
+
+describe("resolveActorEffects class heroic skills", () => {
+  it("transfers effects from a class heroic skill stored as an object", () => {
+    const player = {
+      classes: [
+        {
+          name: "Weaponmaster",
+          lvl: 10,
+          skills: [],
+          heroic: {
+            name: "Heroic",
+            description: "",
+            behaviors: [transferBehavior(2, "bonuses.accuracy.melee")],
+          },
+          spells: [],
+        },
+      ],
+      equipment: [],
+    } as unknown as TypePlayer;
+
+    expect(resolveActorEffects(player).bonuses.accuracy.melee).toBe(2);
+  });
+});

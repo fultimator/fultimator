@@ -26,6 +26,7 @@ import type {
   Weapons,
 } from "../types/Players";
 import type { TypeNpc } from "../types/Npcs";
+import { getClassHeroics } from "./player/classHeroics";
 
 type Actor = TypePlayer | TypeNpc;
 type PlayerEquipmentItem =
@@ -242,7 +243,7 @@ function* walkItems(actor: Actor): Generator<ItemWithEffects> {
   if (isPlayer(actor)) {
     for (const klass of actor.classes ?? []) {
       if (Array.isArray(klass.skills)) for (const s of klass.skills) yield s;
-      if (Array.isArray(klass.heroic)) for (const h of klass.heroic) yield h;
+      for (const h of getClassHeroics<ItemWithEffects>(klass)) yield h;
       for (const sp of klass.spells ?? []) {
         const spell = sp as unknown as SubItemContainer;
         if (!isSpellEnabledForTransfer(spell)) continue;

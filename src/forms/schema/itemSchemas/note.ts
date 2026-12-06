@@ -1,4 +1,9 @@
 import { z } from "zod";
+import { ClockStateSchema } from "./clock";
+
+export const NoteClockSchema = ClockStateSchema.extend({
+  name: z.string().default(""),
+});
 
 export const NoteSchema = z.object({
   id: z.string().optional(),

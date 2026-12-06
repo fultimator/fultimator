@@ -327,7 +327,14 @@ function MnemoHeroicRow({
             width: "100%",
           }}
         >
-          <Star sx={{ color: "gold", fontSize: "1.2rem", flexShrink: 0 }} />
+          <Star
+            sx={{
+              fontSize: "1rem",
+              color: theme.secondary,
+              mr: -0.5,
+              flexShrink: 0,
+            }}
+          />
           <Typography
             sx={{
               fontFamily: "Antonio",
@@ -971,11 +978,12 @@ function MnemoCardCompact({ mnemo, searchQuery, forceExpanded, theme, t, pc }) {
                 >
                   <Star
                     sx={{
-                      fontSize: "0.85rem",
+                      fontSize: "1rem",
                       color: theme.secondary,
+                      mr: 0.5,
                       verticalAlign: "middle",
-                      mr: "4px",
                       mb: "2px",
+                      flexShrink: 0,
                     }}
                   />
                   {highlightMatch(t(h.name ?? ""), searchQuery)}

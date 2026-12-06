@@ -5,6 +5,7 @@ import {
   resolveRefMeta,
 } from "../utils/compendiumRefs";
 import skills from "./skills";
+import { getClassHeroic, getClassHeroics } from "./player/classHeroics";
 import { t } from "../translation/translate";
 
 const tr = (key, params) => t(key, params, true);
@@ -77,7 +78,7 @@ export function diffItem(instance, source, type) {
 
       if (
         source.heroic !== undefined &&
-        changed(instance.heroic, source.heroic)
+        changed(getClassHeroic(instance), getClassHeroic(source))
       )
         diffs.push(tr("Heroic skill(s) changed"));
       if (
@@ -257,7 +258,7 @@ export function applyMigration(instance, source, type) {
         fuid: source.fuid ?? instance.fuid,
         skills: mergedSkills,
         benefits: mergedBenefits,
-        ...(source.heroic !== undefined && { heroic: source.heroic }),
+        ...(source.heroic !== undefined && { heroic: getClassHeroic(source) }),
         ...(source.spells !== undefined && { spells: source.spells }),
       };
     }
@@ -433,15 +434,17 @@ export function findPendingMigrations(player, packMap, builtinSources = {}) {
   });
 
   (player.classes ?? []).forEach((cls, ci) => {
-    const heroic = Array.isArray(cls.heroic) ? cls.heroic : [];
-    heroic.forEach((h, hi) => {
+    const heroicIsArray = Array.isArray(cls.heroic);
+    getClassHeroics(cls).forEach((h, hi) => {
       if (!h._packItemId) return;
       const source = resolveSource(h._packItemId, "heroics");
       if (!source) return;
       const diffs = diffItem(h, source, "heroic");
       if (diffs.length > 0)
         results.push({
-          instancePath: `classes[${ci}].heroic[${hi}]`,
+          instancePath: heroicIsArray
+            ? `classes[${ci}].heroic[${hi}]`
+            : `classes[${ci}].heroic`,
           instance: h,
           source,
           type: "heroic",

@@ -1,3 +1,5 @@
+import { getClassHeroics } from "../../../../../libs/player/classHeroics";
+
 const SPELL_SUBITEMS = [
   ["gifts", "Gifts"],
   ["dances", "Dances"],
@@ -137,7 +139,7 @@ export function collectPlayerEffects(player) {
         { kind: "unsupported", reason: "class-skill" },
       );
     }
-    for (const heroic of asArray(klass?.heroic)) {
+    for (const heroic of getClassHeroics(klass)) {
       addEffectsFromItem(
         heroic,
         joinSource(className, "Heroic", itemName(heroic, "Heroic Skill")),

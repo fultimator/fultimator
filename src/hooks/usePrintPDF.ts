@@ -11,6 +11,7 @@ import {
 import { calculateAttribute } from "../libs/playerCalculations";
 import { isItemEquipped } from "../libs/player/slots/equipmentSlots";
 import { t } from "../translation/translate";
+import { getClassHeroics } from "../libs/player/classHeroics";
 
 function stripMarkdown(text: string | undefined | null): string {
   if (!text) return "";
@@ -726,7 +727,7 @@ function buildFieldMap(player: TypePlayer): Record<string, string | boolean> {
 
   // Heroic skills
   const heroics = (player.classes ?? []).flatMap((cls) =>
-    (Array.isArray(cls.heroic) ? (cls.heroic as LegacyNamed[]) : [])
+    getClassHeroics<LegacyNamed>(cls)
       .filter((h) => h.skillName ?? h.name)
       .map((h) =>
         h.description

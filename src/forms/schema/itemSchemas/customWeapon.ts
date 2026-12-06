@@ -80,6 +80,8 @@ export const CustomWeaponFormStateSchema = z.object({
   isEquipped: z.boolean().optional(),
   dataType: z.string().optional(),
   behaviors: z.array(BehaviorSchema).optional(),
+  fuid: z.string().optional(),
+  activeForm: z.enum(["primary", "secondary"]).optional(),
 });
 
 export const CustomWeaponPersistedSchema = CustomWeaponSchema.extend(

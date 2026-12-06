@@ -6,6 +6,7 @@ import {
   EffectDurationSchema,
   EffectPredicateSchema,
 } from "../shared/behaviorSchemas";
+import { NoteClockSchema } from "../itemSchemas/note";
 
 const AffinityValueSchema = z.enum(["vu", "rs", "im", "ab", "no"]);
 
@@ -272,6 +273,7 @@ export const NpcNotesSchema = z.object({
   name: z.string(),
   description: z.string().optional(),
   effect: z.string().optional(),
+  clocks: z.array(NoteClockSchema).optional(),
 });
 
 export const NpcTagsSchema = z.object({

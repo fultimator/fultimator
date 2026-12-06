@@ -27,9 +27,9 @@ describe("PlayerPersistedSchema", () => {
         dexterity: { base: 8 },
       },
       stats: {
-        hp: { base: 40, current: 40 },
-        mp: { base: 30, current: 30 },
-        ip: { base: 6, current: 6 },
+        hp: { max: 40, current: 40 },
+        mp: { max: 30, current: 30 },
+        ip: { max: 6, current: 6 },
       },
       statuses: {
         slow: false,

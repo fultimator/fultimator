@@ -19,6 +19,10 @@ import type {
   EquippedSlots as CanonicalEquippedSlots,
   VehicleModuleRef as CanonicalVehicleModuleRef,
   VehicleSlots as CanonicalVehicleSlots,
+  PlayerQuirk,
+  PlayerZeroPower,
+  PlayerCampActivity,
+  PlayerOther,
 } from "../forms/schema/actorSchemas/pc";
 import type {
   Weapon as EquipmentWeapon,
@@ -61,6 +65,7 @@ export interface PlayerInfo {
   exp: number;
   zenit: number;
   imgurl: string;
+  portraitFitMode?: "cover" | "contain";
   mnemoLevelsSpent?: number;
 }
 
@@ -72,7 +77,7 @@ export interface PlayerAttributes {
 }
 
 export interface StatValues {
-  base: number;
+  max: number;
   current: number;
 }
 
@@ -82,7 +87,12 @@ export interface PlayerStats {
   ip: StatValues;
 }
 
-export type PlayerStatuses = ActorStatuses;
+export type PlayerStatuses = ActorStatuses & {
+  dexUp?: boolean;
+  insUp?: boolean;
+  migUp?: boolean;
+  wlpUp?: boolean;
+};
 
 export type PlayerImmunities = ActorImmunities;
 
@@ -145,6 +155,7 @@ export interface PlayerSettings {
     innateClasses?: string[];
   };
   specialSkillOverrides?: Record<string, true>;
+  expandAllSections?: boolean;
 }
 
 export interface VehicleModule {
@@ -216,8 +227,9 @@ export interface PlayerClass {
   lvl: number;
   benefits: Benefits;
   skills: Skills[];
-  heroic: HeroicSkills[];
+  heroic?: HeroicSkills;
   spells: Spells[];
+  isHomebrew?: boolean;
 }
 
 export type Weapons = EquipmentWeapon & {
@@ -226,6 +238,7 @@ export type Weapons = EquipmentWeapon & {
   isTwoHand?: boolean;
   isCustom?: boolean;
   isEquipped?: boolean;
+  magicannon?: boolean;
 };
 
 export type CustomWeapons = EquipmentCustomWeapon & {
@@ -233,6 +246,8 @@ export type CustomWeapons = EquipmentCustomWeapon & {
   isEquipped?: boolean;
   // Data type identifier
   dataType?: string;
+  fuid?: string;
+  activeForm?: "primary" | "secondary";
 };
 
 export type Shields = EquipmentShield;
@@ -288,11 +303,18 @@ export interface PlayerConsumables {
   ipCost: number;
 }
 
+export interface PlayerNoteClock {
+  name: string;
+  sections: number;
+  state: boolean[];
+}
+
 export interface PlayerNotes {
   id?: string;
   fuid?: string;
   name: string;
   description: string;
+  clocks?: PlayerNoteClock[];
 }
 
 export interface TypePlayer {
@@ -324,6 +346,13 @@ export interface TypePlayer {
   multipliers?: ActorMultipliers;
   effects?: ActorEffect[];
   tags?: { name: string }[];
+  quirk?: PlayerQuirk;
+  zeroPower?: PlayerZeroPower;
+  campActivities?: PlayerCampActivity[];
+  others?: PlayerOther[];
+  createdAt?: number;
+  updatedAt?: number;
+  publishedAt?: number;
 }
 
 // Canonical schema-derived player type

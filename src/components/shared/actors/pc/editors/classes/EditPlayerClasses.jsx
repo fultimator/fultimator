@@ -1,3 +1,4 @@
+import { getClassHeroic } from "/src/libs/player/classHeroics";
 import React, { useState, useEffect, useRef } from "react";
 import {
   Box,
@@ -230,7 +231,7 @@ export default function EditPlayerClasses({
             : [],
         },
         skills: Array.isArray(skills) ? skills : [],
-        heroic: heroic ?? { name: "", description: "" },
+        heroic: getClassHeroic({ heroic }),
         spells: Array.isArray(spells) ? spells : [],
         isHomebrew: isHomebrew || false,
       });
@@ -536,7 +537,7 @@ export default function EditPlayerClasses({
       _packItemId: item._packItemId,
       benefits: item.benefits,
       skills: sortedSkills,
-      heroic: item.heroic || { name: "", description: "" },
+      heroic: getClassHeroic(item),
       spells: item.spells || [],
       isHomebrew: item.isHomebrew || false,
     });

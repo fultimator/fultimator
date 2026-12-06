@@ -344,7 +344,7 @@ function buildPcText(player, md) {
   const mp = stats.mp ?? {};
   const ip = stats.ip ?? {};
   parts.push(
-    `${b("HP:")} ${hp.current ?? 0}/${hp.base ?? 0}  ${b("MP:")} ${mp.current ?? 0}/${mp.base ?? 0}  ${b("IP:")} ${ip.current ?? 0}/${ip.base ?? 0}`,
+    `${b("HP:")} ${hp.current ?? 0}/${hp.max ?? 0}  ${b("MP:")} ${mp.current ?? 0}/${mp.max ?? 0}  ${b("IP:")} ${ip.current ?? 0}/${ip.max ?? 0}`,
   );
 
   const extraFields = [
