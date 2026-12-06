@@ -77,7 +77,7 @@ function resolvedName(resolved, locked, t) {
   }
   const item = resolved.item;
   if ("secondAccuracy" in item && item.activeForm === "secondary") {
-    return item.secondWeaponName || `${item.name} (Alt)`;
+    return item.secondName || item.secondWeaponName || `${item.name} (Alt)`;
   }
   return item?.name ?? " - ";
 }

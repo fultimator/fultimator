@@ -2719,9 +2719,9 @@ function CustomWeaponPanel() {
     rareAccuracyBonus,
     rareDamageBonus: formState.rareDamageBonus,
     overrideAccuracyAttributes,
-    secondWeaponName: formState.secondWeaponName,
-    secondSelectedCategory: formState.secondSelectedCategory,
-    secondSelectedRange: formState.secondSelectedRange,
+    secondName: formState.secondWeaponName,
+    secondCategory: formState.secondSelectedCategory,
+    secondRange: formState.secondSelectedRange,
     secondAccuracy: {
       attr1: overrideAccuracyAttributes
         ? selectedAccuracyCheck.attr1

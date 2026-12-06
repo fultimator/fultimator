@@ -246,7 +246,9 @@ export default function SlotPickerDialog({
         MARTIAL_CUSTOMIZATIONS.includes(c.name),
       );
       const activeRange =
-        item.activeForm === "secondary" ? item.secondSelectedRange : item.range;
+        item.activeForm === "secondary"
+          ? (item.secondRange ?? item.secondSelectedRange)
+          : item.range;
       itemType =
         activeRange === "weapon_range_ranged" || activeRange === "ranged"
           ? "rangedWeapon"
@@ -324,7 +326,9 @@ export default function SlotPickerDialog({
         ? (w.secondAccuracy ?? w.accuracy)
         : w.accuracy;
       const damage = isSecondary ? (w.secondDamage ?? w.damage) : w.damage;
-      const range = isSecondary ? w.secondSelectedRange : w.range;
+      const range = isSecondary
+        ? (w.secondRange ?? w.secondSelectedRange)
+        : w.range;
       const att1 =
         attributes[accuracy?.attr1]?.shortcaps ?? accuracy?.attr1 ?? "?";
       const att2 =
@@ -347,7 +351,7 @@ export default function SlotPickerDialog({
         const customs = (inv.customWeapons ?? []).map((w, i) => {
           const isSecondary = w.activeForm === "secondary";
           const label = isSecondary
-            ? w.secondWeaponName || w.name || t("Unnamed")
+            ? w.secondName || w.secondWeaponName || w.name || t("Unnamed")
             : w.name || t("Unnamed");
           return {
             label,

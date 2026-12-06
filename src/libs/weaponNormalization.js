@@ -197,6 +197,9 @@ export function normalizeCustomWeaponLike(item = {}) {
     secondWeaponName,
     secondSelectedCategory,
     secondSelectedRange,
+    secondName,
+    secondCategory,
+    secondRange,
     secondDefModifier,
     secondMDefModifier,
     secondOverrideDamageType,
@@ -281,15 +284,19 @@ export function normalizeCustomWeaponLike(item = {}) {
     },
   };
 
+  const resolvedSecondName = secondName ?? secondWeaponName;
+  const resolvedSecondCategory = secondCategory ?? secondSelectedCategory;
+  const resolvedSecondRange = secondRange ?? secondSelectedRange;
+
   if (
     item.secondAccuracy ||
     item.secondDamage ||
-    secondWeaponName ||
-    secondSelectedCategory ||
-    secondSelectedRange
+    resolvedSecondName ||
+    resolvedSecondCategory ||
+    resolvedSecondRange
   ) {
     const secondaryCategory = normalizeWeaponCategory(
-      secondSelectedCategory ?? primaryCategory,
+      resolvedSecondCategory ?? primaryCategory,
     );
     next.secondAccuracy = item.secondAccuracy ?? {
       attr1: normalizeAttr(
@@ -334,10 +341,11 @@ export function normalizeCustomWeaponLike(item = {}) {
           ? parseInt(secondMDefModifier, 10) || 0
           : 0),
     };
-    next.secondSelectedCategory = secondaryCategory;
-    next.secondSelectedRange = normalizeRange({
-      range: secondSelectedRange,
-      isRanged: secondSelectedRange === "ranged",
+    if (resolvedSecondName !== undefined) next.secondName = resolvedSecondName;
+    next.secondCategory = secondaryCategory;
+    next.secondRange = normalizeRange({
+      range: resolvedSecondRange,
+      isRanged: resolvedSecondRange === "ranged",
     });
     next.secondCustomizations =
       item.secondCustomizations ?? secondCurrentCustomizations ?? [];

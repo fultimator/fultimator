@@ -890,9 +890,10 @@ function buildSecondWeaponItem(item) {
   const secondaryCustomizations =
     item.secondCurrentCustomizations ?? item.secondCustomizations ?? [];
   return {
-    name: item.secondWeaponName || item.name,
-    category: item.secondSelectedCategory || item.category,
-    range: item.secondSelectedRange || item.range,
+    name: item.secondName || item.secondWeaponName || item.name,
+    category:
+      item.secondCategory || item.secondSelectedCategory || item.category,
+    range: item.secondRange || item.secondSelectedRange || item.range,
     accuracy: item.overrideAccuracyAttributes
       ? item.accuracy
       : item.secondAccuracy || item.accuracy,
@@ -953,7 +954,8 @@ export const SharedCustomWeaponCard = React.memo(
       : { name: 4, cost: 2, accuracy: 3, damage: 3, hands: 3, range: 3 };
 
     const hasStoredSecondForm =
-      (item.secondWeaponName != null ||
+      (item.secondName != null ||
+        item.secondWeaponName != null ||
         item.secondCurrentCustomizations != null ||
         item.secondCustomizations != null) &&
       Array.isArray(item.customizations) &&

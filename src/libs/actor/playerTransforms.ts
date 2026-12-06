@@ -788,7 +788,7 @@ function unifyPlayerWeaponSchema(player: TypePlayer): TypePlayer {
         (w.modifiers as Record<string, unknown> | undefined) ?? {};
       const secondModifiers =
         (w.secondModifiers as Record<string, unknown> | undefined) ?? {};
-      return {
+      const migrated: RawWeapon = {
         ...w,
         damage: {
           ...damageObj,
@@ -872,18 +872,19 @@ function unifyPlayerWeaponSchema(player: TypePlayer): TypePlayer {
             ((w.accuracy as Record<string, unknown> | undefined)?.attr2 as
               string | undefined),
         },
-        ...(w.secondSelectedCategory
+        ...((w.secondCategory ?? w.secondSelectedCategory)
           ? {
-              secondSelectedCategory: normalizeWeaponCategory(
-                w.secondSelectedCategory as string | undefined,
+              secondCategory: normalizeWeaponCategory(
+                (w.secondCategory ?? w.secondSelectedCategory) as
+                  string | undefined,
               ),
             }
           : {}),
-        ...(w.secondSelectedRange
+        ...((w.secondRange ?? w.secondSelectedRange)
           ? {
-              secondSelectedRange:
-                w.secondSelectedRange === "ranged" ||
-                w.secondSelectedRange === "distance"
+              secondRange:
+                (w.secondRange ?? w.secondSelectedRange) === "ranged" ||
+                (w.secondRange ?? w.secondSelectedRange) === "distance"
                   ? "ranged"
                   : "melee",
             }
@@ -893,6 +894,13 @@ function unifyPlayerWeaponSchema(player: TypePlayer): TypePlayer {
           ? { secondCustomizations: w.secondCurrentCustomizations }
           : {}),
       };
+      const legacySecondName = w.secondName ?? w.secondWeaponName;
+      if (legacySecondName !== undefined)
+        migrated.secondName = legacySecondName;
+      delete migrated.secondWeaponName;
+      delete migrated.secondSelectedCategory;
+      delete migrated.secondSelectedRange;
+      return migrated;
     }
 
     const ac = w.accuracyCheck as RawWeapon | undefined;
@@ -958,7 +966,7 @@ function unifyPlayerWeaponSchema(player: TypePlayer): TypePlayer {
 
     // Secondary form
     const secondAc = w.secondSelectedAccuracyCheck as RawWeapon | undefined;
-    const hasSecond = !!w.secondWeaponName || !!secondAc;
+    const hasSecond = !!(w.secondName ?? w.secondWeaponName) || !!secondAc;
     if (hasSecond) {
       const s2attr1 = (secondAc?.att1 as string) ?? attr1;
       const s2attr2 = (secondAc?.att2 as string) ?? attr2;
@@ -969,7 +977,8 @@ function unifyPlayerWeaponSchema(player: TypePlayer): TypePlayer {
       const s2customizations =
         (w.secondCurrentCustomizations as { name: string }[]) ?? [];
       const s2category = normalizeWeaponCategory(
-        (w.secondSelectedCategory as string | undefined) ?? category,
+        ((w.secondCategory ?? w.secondSelectedCategory) as
+          string | undefined) ?? category,
       );
       const { damage: s2damage, precision: s2precision } =
         calcCustomWeaponDamage(
@@ -1006,8 +1015,13 @@ function unifyPlayerWeaponSchema(player: TypePlayer): TypePlayer {
         mdef:
           typeof w.secondMDefModifier === "number" ? w.secondMDefModifier : 0,
       };
-      next.secondSelectedCategory = s2category;
+      next.secondCategory = s2category;
+      const s2name = w.secondName ?? w.secondWeaponName;
+      if (s2name !== undefined) next.secondName = s2name;
     }
+    delete next.secondWeaponName;
+    delete next.secondSelectedCategory;
+    delete next.secondSelectedRange;
     delete next.secondPrecModifier;
     delete next.secondDamageModifier;
     delete next.secondDefModifier;
