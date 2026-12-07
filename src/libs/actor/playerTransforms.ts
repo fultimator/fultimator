@@ -1100,15 +1100,15 @@ function stripLegacyPlayerFields(player: TypePlayer): TypePlayer {
   const inv = rest.equipment?.[0];
   if (!inv) return rest as TypePlayer;
 
+  const isRecord = (value: unknown): value is Record<string, unknown> =>
+    typeof value === "object" && value !== null && !Array.isArray(value);
+
   const fixDefensive = (
     items: unknown[] | undefined,
     kind: "armor" | "shield" | "accessory",
   ) =>
-    (items ?? []).map((raw) => {
-      const item = normalizeDefensiveItem(
-        raw as Record<string, unknown>,
-        kind,
-      ) as Record<string, unknown>;
+    (items ?? []).filter(isRecord).map((raw) => {
+      const item = normalizeDefensiveItem(raw, kind) as Record<string, unknown>;
       const { damagedRangedModifier, ...clean } = item;
       return {
         ...clean,
@@ -1121,19 +1121,19 @@ function stripLegacyPlayerFields(player: TypePlayer): TypePlayer {
     });
 
   const dropDataType = (items: unknown[] | undefined) =>
-    (items ?? []).map((raw) => {
-      const { dataType: _d, ...rest } = raw as Record<string, unknown>;
+    (items ?? []).filter(isRecord).map((raw) => {
+      const { dataType: _d, ...rest } = raw;
       return rest;
     });
 
-  const renameCustomWeapon = (raw: unknown) => {
+  const renameCustomWeapon = (raw: Record<string, unknown>) => {
     const {
       dataType: _d,
       secondSelectedCategory,
       secondSelectedRange,
       secondWeaponName,
       ...rest
-    } = raw as Record<string, unknown>;
+    } = raw;
     return {
       ...rest,
       ...(rest.secondCategory === undefined && secondSelectedCategory
@@ -1170,9 +1170,9 @@ function stripLegacyPlayerFields(player: TypePlayer): TypePlayer {
           "accessory",
         ) as typeof inv.accessories,
         weapons: dropDataType(inv.weapons) as unknown as typeof inv.weapons,
-        customWeapons: (inv.customWeapons ?? []).map(
-          renameCustomWeapon,
-        ) as typeof inv.customWeapons,
+        customWeapons: ((inv.customWeapons ?? []) as unknown[])
+          .filter(isRecord)
+          .map(renameCustomWeapon) as typeof inv.customWeapons,
       },
       ...(rest.equipment?.slice(1) ?? []),
     ],

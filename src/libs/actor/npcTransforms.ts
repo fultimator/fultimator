@@ -704,9 +704,25 @@ function stripLegacyNpcFields(npc: TypeNpc): TypeNpc {
   }
 
   if (raw.extra && typeof raw.extra === "object" && raw.resources) {
-    const { statusImmunity } = raw.extra as Record<string, unknown>;
-    if (statusImmunity !== undefined) raw.extra = { statusImmunity };
-    else delete raw.extra;
+    const extra = raw.extra as Record<string, unknown>;
+    const existingFeatures =
+      raw.features && typeof raw.features === "object"
+        ? { ...(raw.features as Record<string, unknown>) }
+        : {};
+    let featuresChanged = false;
+    for (const flag of ["init", "precision", "magic"] as const) {
+      if (extra[flag] === true && existingFeatures[flag] === undefined) {
+        existingFeatures[flag] = { enabled: true };
+        featuresChanged = true;
+      }
+    }
+    if (featuresChanged) raw.features = existingFeatures;
+
+    if (raw.derived) {
+      const { statusImmunity } = extra;
+      if (statusImmunity !== undefined) raw.extra = { statusImmunity };
+      else delete raw.extra;
+    }
   }
 
   const next = raw as unknown as TypeNpc;
