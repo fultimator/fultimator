@@ -132,6 +132,14 @@ export function normalizeWeaponLike(item = {}) {
     itemType: "weapon",
     category: normalizeWeaponCategory(item.category),
     range: normalizeRange(item),
+    hands:
+      Number(item.hands) === 2
+        ? 2
+        : Number(item.hands) === 1
+          ? 1
+          : item.isTwoHand
+            ? 2
+            : 1,
     martial: item.martial ?? isMartial ?? false,
     accuracy: {
       attr1: normalizeAttr(accuracy.attr1 ?? attr1 ?? att1, "dexterity"),

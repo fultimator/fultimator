@@ -16,6 +16,7 @@ import {
 import { availableModules } from "../../libs/pilotVehicleData";
 import { backfillIds } from "./itemIds";
 import { calcMaxHp, calcMaxIp, calcMaxMp } from "../playerCalculations";
+import { getClassHeroic } from "../player/classHeroics";
 import { renameWillAttrValueDeep } from "./renameWillAttrValue";
 
 type PlayerTransform = (player: TypePlayer) => TypePlayer;
@@ -654,6 +655,18 @@ function unifyPlayerSpellSchema(player: TypePlayer): TypePlayer {
     ) {
       s.damage = { value: 0, type: "physical", hrZero: false };
     }
+    if (
+      typeof s.damage === "number" &&
+      DAMAGE_SPELL_TYPES.has(s.spellType as string)
+    ) {
+      s.damage = {
+        value: s.damage,
+        type: normalizeElementType(s.damagetype ?? s.damageType),
+        hrZero: false,
+      };
+      delete s.damagetype;
+      delete s.damageType;
+    }
     if (typeof s.damage === "object" && s.damage !== null) {
       const damageObj = s.damage as Record<string, unknown>;
       s.damage = {
@@ -1120,10 +1133,20 @@ function stripLegacyPlayerFields(player: TypePlayer): TypePlayer {
       };
     });
 
-  const dropDataType = (items: unknown[] | undefined) =>
+  const cleanWeapons = (items: unknown[] | undefined) =>
     (items ?? []).filter(isRecord).map((raw) => {
       const { dataType: _d, ...rest } = raw;
-      return rest;
+      return {
+        ...rest,
+        hands:
+          Number(rest.hands) === 2
+            ? 2
+            : Number(rest.hands) === 1
+              ? 1
+              : rest.isTwoHand
+                ? 2
+                : 1,
+      };
     });
 
   const renameCustomWeapon = (raw: Record<string, unknown>) => {
@@ -1158,8 +1181,17 @@ function stripLegacyPlayerFields(player: TypePlayer): TypePlayer {
     };
   };
 
+  const normalizedClasses = Array.isArray(rest.classes)
+    ? rest.classes.map((cls) =>
+        isRecord(cls) && Array.isArray(cls.heroic)
+          ? { ...cls, heroic: getClassHeroic(cls) }
+          : cls,
+      )
+    : rest.classes;
+
   return {
     ...(rest as TypePlayer),
+    classes: normalizedClasses as TypePlayer["classes"],
     equipment: [
       {
         ...inv,
@@ -1169,7 +1201,7 @@ function stripLegacyPlayerFields(player: TypePlayer): TypePlayer {
           inv.accessories,
           "accessory",
         ) as typeof inv.accessories,
-        weapons: dropDataType(inv.weapons) as unknown as typeof inv.weapons,
+        weapons: cleanWeapons(inv.weapons) as unknown as typeof inv.weapons,
         customWeapons: ((inv.customWeapons ?? []) as unknown[])
           .filter(isRecord)
           .map(renameCustomWeapon) as typeof inv.customWeapons,

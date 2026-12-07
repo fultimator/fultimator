@@ -6,6 +6,7 @@ import {
   applyPreSaveTransforms,
   PLAYER_CURRENT_SCHEMA_VERSION,
 } from "../../../libs/actor";
+import { validatePlayerPersisted } from "../../schema/actorSchemas/pc";
 
 describe("Player v0 transform compatibility", () => {
   it("migrates a legacy v0-style player with broad class/item coverage", () => {
@@ -39,7 +40,26 @@ describe("Player v0 transform compatibility", () => {
     const makeClass = (name: string) => ({
       name,
       lvl: 1,
-      benefits: { hpplus: 0, mpplus: 0, ipplus: 0, other: [] },
+      benefits: {
+        hpplus: 0,
+        mpplus: 0,
+        ipplus: 0,
+        martials: {
+          armor: false,
+          shields: false,
+          melee: false,
+          ranged: false,
+        },
+        rituals: {
+          arcanism: false,
+          chimerism: false,
+          elementalism: false,
+          entropism: false,
+          ritualism: false,
+          spiritism: false,
+        },
+        other: [],
+      },
       skills: [
         {
           name: `${name} Skill`,
@@ -92,6 +112,8 @@ describe("Player v0 transform compatibility", () => {
               spellType: "default",
               isOffensive: true,
               mp: "5 MP",
+              maxTargets: 1,
+              duration: "Instantaneous",
               attr1: "insight",
               attr2: "will",
               targetDesc: "One creature",
@@ -238,11 +260,14 @@ describe("Player v0 transform compatibility", () => {
                 {
                   name: "legacy_vehicle",
                   customName: "Bike",
+                  frame: "pilot_frame_steed",
                   enabled: true,
                   modules: [
                     {
                       name: "pilot_custom_weapon",
                       type: "pilot_module_weapon",
+                      category: "weapon_category_heavy",
+                      range: "melee",
                       equipped: true,
                       equippedSlot: "main",
                       att1: "might",
@@ -254,6 +279,10 @@ describe("Player v0 transform compatibility", () => {
                     {
                       name: "pilot_custom_armor",
                       type: "pilot_module_armor",
+                      category: "Armor",
+                      def: 11,
+                      mdef: 10,
+                      martial: true,
                       equipped: true,
                     },
                     {
@@ -303,6 +332,7 @@ describe("Player v0 transform compatibility", () => {
           mnemospheres: [
             {
               id: "mn-1",
+              name: "Arcanist",
               class: "Arcanist",
               lvl: 10,
               skills: [],
@@ -429,6 +459,9 @@ describe("Player v0 transform compatibility", () => {
     const reloaded = applyPostLoadTransforms(saved);
     expect(reloaded.schemaVersion).toBe(PLAYER_CURRENT_SCHEMA_VERSION);
     expect(reloaded.equipment[0].weapons?.[0]?.isEquipped).toBeDefined();
+
+    const validation = validatePlayerPersisted(saved);
+    expect(validation.success ? [] : validation.error.issues).toEqual([]);
   });
 });
 
