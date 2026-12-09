@@ -28,6 +28,7 @@
     "local-deploy": "node DownloadTranslations.js && npm run build:vite && npx serve dist",
     "deploy": "node DownloadTranslations.js && npm run build:vite && firebase deploy",
     "translate": "node DownloadTranslations.js",
+    "schema:generate": "UPDATE_SCHEMAS=1 vitest run src/forms/tests/schemaJson.test.ts",
     "lint": "eslint . --report-unused-disable-directives-severity warn",
     "format": "prettier --write .",
     "test": "vitest run",

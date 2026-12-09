@@ -56,14 +56,18 @@ import { useEncounterChatStore } from "../../stores/encounterChatStore";
 import { useChatChannelStore } from "../../stores/chatChannelStore";
 import { isValidChatMessage } from "../../components/app-drawer/panels/chat/domain/validation";
 import { emitCombatLog } from "../../libs/combatLogEmitter";
-
-// eslint-disable-next-line react-refresh/only-export-components
-export function villainUltimaMax(villain) {
-  if (villain === "minor") return 5;
-  if (villain === "major") return 10;
-  if (villain === "supreme") return 15;
-  return 5;
-}
+import {
+  mergeLegacyBackup,
+  resolveNpcEntries,
+  restoreNpcEntry,
+  withLegacyNpcFields,
+} from "../../libs/combat/encounterNpcRefs";
+import UnresolvedNpcRefs from "../../components/combatSim/UnresolvedNpcRefs";
+import {
+  buildCombatStats,
+  getTurnCount,
+  villainUltimaMax,
+} from "../../libs/combat/npcCombatStats";
 
 export default function CombatSimulator() {
   const { authLoading, dbMode, cloudUser, activeUid } = useDatabaseContext();
@@ -192,6 +196,8 @@ const CombatSim = ({ user, setIsDirty, isDirty }) => {
   const [npcList, setNpcList] = useState([]); // Available NPCs
   const [playerList, setPlayerList] = useState([]); // Available players
   const [selectedNPCs, setSelectedNPCs] = useState([]); // Selected NPCs
+  const [unresolvedNpcRefs, setUnresolvedNpcRefs] = useState([]);
+  const [legacyBackup, setLegacyBackup] = useState(undefined);
   const [selectedNPC, setSelectedNPC] = useState(null); // Selected NPC (for NPC Sheet)
   const [selectedPCs, setSelectedPCs] = useState([]); // Selected PCs
   const [selectedPC, setSelectedPC] = useState(null); // Selected PC (for PC Sheet)
@@ -208,6 +214,7 @@ const CombatSim = ({ user, setIsDirty, isDirty }) => {
   const startWidth = useRef(npcDetailWidth);
   const prevSelectedNpcsRef = useRef(null);
   const prevSelectedPCsRef = useRef(null);
+  const prevUnresolvedRef = useRef(null);
   const prevRoundRef = useRef(null);
   const prevEncounterNameRef = useRef(null);
   const prevClocksRef = useRef(null);
@@ -401,13 +408,32 @@ const CombatSim = ({ user, setIsDirty, isDirty }) => {
 
   // Initialize encounter state once data is loaded
   useEffect(() => {
-    if (encounterData && !initialized) {
+    if (!encounterData || initialized) {
+      if (!encounterData && !loadingEncounter && !initialized) {
+        setLoading(false);
+      }
+      return undefined;
+    }
+    let cancelled = false;
+    (async () => {
+      const { entries, unresolved, restoredBackups } = await resolveNpcEntries(
+        [
+          ...(encounterData.selectedNPCs || []),
+          ...(encounterData.unresolvedNpcRefs || []),
+        ],
+        getNpc,
+        {
+          getLibrary: () => db.getDocs(db.query(db.collection("npc-personal"))),
+        },
+      );
+      if (cancelled) return;
+
       setEncounter(encounterData);
       setEncounterName(encounterData.name || "Unnamed Encounter");
-      setSelectedNPCs(
-        (encounterData.selectedNPCs || []).map((npc) =>
-          applyNpcPostLoadTransforms(npc),
-        ),
+      setSelectedNPCs(entries);
+      setUnresolvedNpcRefs(unresolved);
+      setLegacyBackup(
+        mergeLegacyBackup(encounterData.legacyBackup, restoredBackups),
       );
       setSelectedPCs(
         (encounterData.selectedPCs || []).map((pc) =>
@@ -436,6 +462,9 @@ const CombatSim = ({ user, setIsDirty, isDirty }) => {
       prevSelectedNpcsRef.current = JSON.parse(
         JSON.stringify(encounterData.selectedNPCs || []),
       );
+      prevUnresolvedRef.current = JSON.parse(
+        JSON.stringify(encounterData.unresolvedNpcRefs || []),
+      );
       prevSelectedPCsRef.current = JSON.parse(
         JSON.stringify(encounterData.selectedPCs || []),
       );
@@ -453,9 +482,13 @@ const CombatSim = ({ user, setIsDirty, isDirty }) => {
 
       setInitialized(true);
       setLoading(false);
-    } else if (!encounterData && !loadingEncounter && !initialized) {
-      setLoading(false);
-    }
+    })().catch((error) => {
+      console.error("Error loading encounter actors:", error);
+      if (!cancelled) setLoading(false);
+    });
+    return () => {
+      cancelled = true;
+    };
   }, [encounterData, initialized, loadingEncounter, user.uid]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Autosave setup (Debounced)
@@ -488,6 +521,7 @@ const CombatSim = ({ user, setIsDirty, isDirty }) => {
       const hasChanged =
         encounterName !== prevEncounterNameRef.current ||
         !deepEqual(selectedNPCs, prevSelectedNpcsRef.current) ||
+        !deepEqual(unresolvedNpcRefs, prevUnresolvedRef.current) ||
         !deepEqual(selectedPCs, prevSelectedPCsRef.current) ||
         encounter?.round !== prevRoundRef.current ||
         !deepEqual(encounterClocks, prevClocksRef.current) ||
@@ -507,6 +541,7 @@ const CombatSim = ({ user, setIsDirty, isDirty }) => {
     initialized,
     encounterName,
     selectedNPCs,
+    unresolvedNpcRefs,
     selectedPCs,
     encounter?.round,
     encounterClocks,
@@ -524,6 +559,7 @@ const CombatSim = ({ user, setIsDirty, isDirty }) => {
   useEffect(() => {
     prevEncounterNameRef.current = encounterName;
     prevSelectedNpcsRef.current = JSON.parse(JSON.stringify(selectedNPCs));
+    prevUnresolvedRef.current = JSON.parse(JSON.stringify(unresolvedNpcRefs));
     prevSelectedPCsRef.current = JSON.parse(JSON.stringify(selectedPCs));
     prevRoundRef.current = encounter?.round;
     prevClocksRef.current = JSON.parse(JSON.stringify(encounterClocks));
@@ -535,6 +571,7 @@ const CombatSim = ({ user, setIsDirty, isDirty }) => {
   }, [
     encounterName,
     selectedNPCs,
+    unresolvedNpcRefs,
     selectedPCs,
     encounter?.round,
     encounterClocks,
@@ -571,11 +608,18 @@ const CombatSim = ({ user, setIsDirty, isDirty }) => {
     const dataToSave = { ...baseData, chatMessages: chatMsgs };
 
     try {
-      await db.setDoc(db.doc("encounters", id), {
-        ...(encounter ?? {}),
-        ...dataToSave,
-        [isAuto ? "lastAutoSaved" : "lastSaved"]: saveTime,
-      });
+      await db.setDoc(
+        db.doc("encounters", id),
+        withLegacyNpcFields(
+          {
+            ...(encounter ?? {}),
+            ...dataToSave,
+            [isAuto ? "lastAutoSaved" : "lastSaved"]: saveTime,
+          },
+          unresolvedNpcRefs,
+          legacyBackup,
+        ),
+      );
 
       if (isAuto) {
         setLastAutoSaved(saveTime);
@@ -840,14 +884,6 @@ const CombatSim = ({ user, setIsDirty, isDirty }) => {
     setPopoverNpcId(null);
   };
 
-  // Determine number of turns based on rank
-  const getTurnCount = useCallback((rank) => {
-    if (rank === "soldier" || rank === "champion1" || !rank) return 1;
-    if (rank === "elite") return 2;
-    const match = rank.match(/champion(\d)/);
-    return match ? parseInt(match[1], 10) : 1;
-  }, []);
-
   // Handle Select NPC from the list of available NPCs
   const handleSelectNPC = useCallback(
     async (npcId) => {
@@ -856,24 +892,7 @@ const CombatSim = ({ user, setIsDirty, isDirty }) => {
         if (!npc) return;
         const normalizedNpc = applyNpcPostLoadTransforms(npc);
 
-        // Calculate Ultima value only if the NPC is a villain
-        let ultimaValue = null;
-        if (normalizedNpc.villain) {
-          ultimaValue = villainUltimaMax(normalizedNpc.villain);
-        }
-
-        // Create combatStats object and conditionally add ultima
-        const combatStats = {
-          notes: "",
-          currentHp: calcHP(normalizedNpc),
-          maxHp: calcHP(normalizedNpc),
-          currentMp: calcMP(normalizedNpc),
-          maxMp: calcMP(normalizedNpc),
-          turns: new Array(getTurnCount(normalizedNpc.rank)).fill(false),
-          statusEffects: [],
-          combatNotes: "",
-          ...(ultimaValue !== null && { ultima: ultimaValue }),
-        };
+        const combatStats = buildCombatStats(normalizedNpc);
 
         setSelectedNPCs((prev) => [
           ...prev,
@@ -894,8 +913,27 @@ const CombatSim = ({ user, setIsDirty, isDirty }) => {
         alert(t("combat_sim_too_many_npcs"));
       }
     },
-    [selectedNPCs.length, getNpc, getTurnCount, emitLog],
+    [selectedNPCs.length, getNpc, emitLog],
   );
+
+  const handleRelinkNpcRef = useCallback(
+    (entry, libraryNpc) => {
+      const restored = restoreNpcEntry(libraryNpc, entry);
+      setSelectedNPCs((prev) => [...prev, restored]);
+      setUnresolvedNpcRefs((prev) => prev.filter((item) => item !== entry));
+      setLegacyBackup((prev) => mergeLegacyBackup(prev, [entry]));
+      emitLog({ type: "actor-added", name: restored.name });
+    },
+    [emitLog],
+  );
+
+  const handleRemoveNpcRef = useCallback(async (entry) => {
+    const confirmRemove = await globalConfirm(
+      t("combat_sim_remove_npc_confirm"),
+    );
+    if (!confirmRemove) return;
+    setUnresolvedNpcRefs((prev) => prev.filter((item) => item !== entry));
+  }, []);
 
   // Handle Select PC from the player list
   const handleSelectPC = useCallback(
@@ -2019,6 +2057,13 @@ const CombatSim = ({ user, setIsDirty, isDirty }) => {
             height: "100%",
           }}
         >
+          <UnresolvedNpcRefs
+            entries={unresolvedNpcRefs}
+            npcLibrary={npcList}
+            onRelink={handleRelinkNpcRef}
+            onRemove={handleRemoveNpcRef}
+            disabled={isDifferentUser}
+          />
           {/* Selected NPCs */}
           <SelectedActors
             selectedNPCs={selectedNPCs}

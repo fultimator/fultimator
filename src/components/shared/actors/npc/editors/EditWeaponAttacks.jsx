@@ -54,6 +54,7 @@ import {
   outgoingDamageModifiersFromEffects,
 } from "/src/components/app-drawer/panels/chat/domain/effect-modifiers";
 import { TypeName } from "/src/components/types";
+import { ThemedDiamond } from "/src/components/Diamond";
 
 const ATTR_SHORT = {
   dexterity: "DEX",
@@ -397,6 +398,9 @@ export default function EditWeaponAttacks({ npc, setNpc }) {
     setIsDeleteDialogOpen(true);
   };
 
+  const isQuickAssembly = !!npc.role && npc.role !== "custom";
+  if (isQuickAssembly && !(npc.weaponattacks?.length > 0)) return null;
+
   return (
     <SectionCard
       title={t("Attacks with Weapons")}
@@ -420,6 +424,15 @@ export default function EditWeaponAttacks({ npc, setNpc }) {
       }
     >
       <Box sx={{ p: 1 }}>
+        {isQuickAssembly && (
+          <Typography
+            variant="caption"
+            color="warning.main"
+            sx={{ display: "block", mb: 1 }}
+          >
+            {t("role_qa_no_equipment")}
+          </Typography>
+        )}
         <Grid container spacing={1}>
           {npc.weaponattacks?.map((attack, i) => {
             const attr1 = ATTR_SHORT[attack.accuracy?.attr1] ?? "DEX";
@@ -530,9 +543,8 @@ export default function EditWeaponAttacks({ npc, setNpc }) {
                       {attr1}+{attr2}
                       <CloseBracket />
                       {accBonus !== 0 &&
-                        `${accBonus > 0 ? "+" : ""}${accBonus}`}
-                      {" ⬥ "}
-                      <OpenBracket />
+                        `${accBonus > 0 ? "+" : ""}${accBonus}`}{" "}
+                      <ThemedDiamond /> <OpenBracket />
                       {hrZero ? "HR0" : "HR+"}
                       {dmgValue}
                       <CloseBracket />

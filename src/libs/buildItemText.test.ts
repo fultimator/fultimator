@@ -54,9 +54,9 @@ describe("buildItemText attribute formatting", () => {
       },
       info: {},
       stats: {
-        hp: { base: 40, current: 40 },
-        mp: { base: 30, current: 30 },
-        ip: { base: 6, current: 6 },
+        hp: { max: 40, current: 35 },
+        mp: { max: 30, current: 30 },
+        ip: { max: 6, current: 6 },
       },
     };
     const text = buildItemText("pc", pc, "markdown");
@@ -64,6 +64,9 @@ describe("buildItemText attribute formatting", () => {
     expect(text).toContain("**INS** d10");
     expect(text).toContain("**MIG** d6");
     expect(text).toContain("**WLP** d8");
+    expect(text).toContain("**HP:** 35/40");
+    expect(text).toContain("**MP:** 30/30");
+    expect(text).toContain("**IP:** 6/6");
     expect(text).not.toContain("[object Object]");
   });
 });

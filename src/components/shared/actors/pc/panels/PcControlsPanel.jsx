@@ -894,7 +894,7 @@ export default function PcControlsPanel({
           : (prev.affinities ?? {});
         const dmgCtx = buildDamageContext({
           baseDamage: amount,
-          damageType: payload.damageType ?? "physical",
+          damageType: payload.damageType ?? "untyped",
           npcAffinities: effectiveAffinities,
           isGuarding: payload.isGuarding,
           incomingDamageBonuses: bonuses.incomingDamage,
@@ -1134,7 +1134,7 @@ export default function PcControlsPanel({
             const bonuses = getActorBonuses(pc);
             const dmgCtx = buildDamageContext({
               baseDamage: amount,
-              damageType: damageType ?? "physical",
+              damageType: damageType ?? "untyped",
               npcAffinities: effectiveAffinities,
               isGuarding,
               incomingDamageBonuses: bonuses.incomingDamage,

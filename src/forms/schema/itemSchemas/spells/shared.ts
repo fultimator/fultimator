@@ -34,7 +34,15 @@ export const CostSchema = z.object({
   perTarget: z.boolean(),
 });
 
+export const PlayerSpellSheetFieldsSchema = z.object({
+  itemType: z.literal("spell").optional(),
+  range: z.string().optional(),
+  special: z.array(z.string()).optional(),
+  isMagisphere: z.boolean().optional(),
+});
+
 export const PlayerSpellNonStaticBaseSchema = z.object({
+  ...PlayerSpellSheetFieldsSchema.shape,
   id: z.string().optional(),
   name: z.string().min(1),
   fuid: z.string().optional(),

@@ -4,6 +4,7 @@ import type {
   CooldownDuration,
 } from "../types/Effects";
 import type { RuntimeActor } from "../types/RuntimeActor";
+import { getClassHeroics } from "../libs/player/classHeroics";
 
 export interface TriggerMatch {
   combatId: string;
@@ -284,10 +285,9 @@ function itemsFromActor(
   } else {
     const classes = doc.classes as ActorDoc[] | undefined;
     for (const klass of classes ?? []) {
-      for (const key of ["skills", "heroic"] as const) {
-        const arr = klass[key];
-        if (Array.isArray(arr)) items.push(...(arr as ItemWithBehaviors[]));
-      }
+      if (Array.isArray(klass.skills))
+        items.push(...(klass.skills as ItemWithBehaviors[]));
+      items.push(...getClassHeroics<ItemWithBehaviors>(klass));
       const spells = klass.spells;
       if (Array.isArray(spells)) {
         for (const spell of spells) {

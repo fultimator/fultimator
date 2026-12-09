@@ -9,10 +9,14 @@ import {
   normalizeWeaponLike,
   normalizeCustomWeaponLike,
 } from "../../libs/weaponNormalization";
-import { normalizeDefensiveList } from "../../libs/equipmentDefensiveNormalization";
+import {
+  normalizeDefensiveItem,
+  normalizeDefensiveList,
+} from "../../libs/equipmentDefensiveNormalization";
 import { availableModules } from "../../libs/pilotVehicleData";
 import { backfillIds } from "./itemIds";
 import { calcMaxHp, calcMaxIp, calcMaxMp } from "../playerCalculations";
+import { getClassHeroic } from "../player/classHeroics";
 import { renameWillAttrValueDeep } from "./renameWillAttrValue";
 
 type PlayerTransform = (player: TypePlayer) => TypePlayer;
@@ -651,6 +655,18 @@ function unifyPlayerSpellSchema(player: TypePlayer): TypePlayer {
     ) {
       s.damage = { value: 0, type: "physical", hrZero: false };
     }
+    if (
+      typeof s.damage === "number" &&
+      DAMAGE_SPELL_TYPES.has(s.spellType as string)
+    ) {
+      s.damage = {
+        value: s.damage,
+        type: normalizeElementType(s.damagetype ?? s.damageType),
+        hrZero: false,
+      };
+      delete s.damagetype;
+      delete s.damageType;
+    }
     if (typeof s.damage === "object" && s.damage !== null) {
       const damageObj = s.damage as Record<string, unknown>;
       s.damage = {
@@ -788,7 +804,7 @@ function unifyPlayerWeaponSchema(player: TypePlayer): TypePlayer {
         (w.modifiers as Record<string, unknown> | undefined) ?? {};
       const secondModifiers =
         (w.secondModifiers as Record<string, unknown> | undefined) ?? {};
-      return {
+      const migrated: RawWeapon = {
         ...w,
         damage: {
           ...damageObj,
@@ -872,18 +888,19 @@ function unifyPlayerWeaponSchema(player: TypePlayer): TypePlayer {
             ((w.accuracy as Record<string, unknown> | undefined)?.attr2 as
               string | undefined),
         },
-        ...(w.secondSelectedCategory
+        ...((w.secondCategory ?? w.secondSelectedCategory)
           ? {
-              secondSelectedCategory: normalizeWeaponCategory(
-                w.secondSelectedCategory as string | undefined,
+              secondCategory: normalizeWeaponCategory(
+                (w.secondCategory ?? w.secondSelectedCategory) as
+                  string | undefined,
               ),
             }
           : {}),
-        ...(w.secondSelectedRange
+        ...((w.secondRange ?? w.secondSelectedRange)
           ? {
-              secondSelectedRange:
-                w.secondSelectedRange === "ranged" ||
-                w.secondSelectedRange === "distance"
+              secondRange:
+                (w.secondRange ?? w.secondSelectedRange) === "ranged" ||
+                (w.secondRange ?? w.secondSelectedRange) === "distance"
                   ? "ranged"
                   : "melee",
             }
@@ -893,6 +910,13 @@ function unifyPlayerWeaponSchema(player: TypePlayer): TypePlayer {
           ? { secondCustomizations: w.secondCurrentCustomizations }
           : {}),
       };
+      const legacySecondName = w.secondName ?? w.secondWeaponName;
+      if (legacySecondName !== undefined)
+        migrated.secondName = legacySecondName;
+      delete migrated.secondWeaponName;
+      delete migrated.secondSelectedCategory;
+      delete migrated.secondSelectedRange;
+      return migrated;
     }
 
     const ac = w.accuracyCheck as RawWeapon | undefined;
@@ -958,7 +982,7 @@ function unifyPlayerWeaponSchema(player: TypePlayer): TypePlayer {
 
     // Secondary form
     const secondAc = w.secondSelectedAccuracyCheck as RawWeapon | undefined;
-    const hasSecond = !!w.secondWeaponName || !!secondAc;
+    const hasSecond = !!(w.secondName ?? w.secondWeaponName) || !!secondAc;
     if (hasSecond) {
       const s2attr1 = (secondAc?.att1 as string) ?? attr1;
       const s2attr2 = (secondAc?.att2 as string) ?? attr2;
@@ -969,7 +993,8 @@ function unifyPlayerWeaponSchema(player: TypePlayer): TypePlayer {
       const s2customizations =
         (w.secondCurrentCustomizations as { name: string }[]) ?? [];
       const s2category = normalizeWeaponCategory(
-        (w.secondSelectedCategory as string | undefined) ?? category,
+        ((w.secondCategory ?? w.secondSelectedCategory) as
+          string | undefined) ?? category,
       );
       const { damage: s2damage, precision: s2precision } =
         calcCustomWeaponDamage(
@@ -1006,8 +1031,13 @@ function unifyPlayerWeaponSchema(player: TypePlayer): TypePlayer {
         mdef:
           typeof w.secondMDefModifier === "number" ? w.secondMDefModifier : 0,
       };
-      next.secondSelectedCategory = s2category;
+      next.secondCategory = s2category;
+      const s2name = w.secondName ?? w.secondWeaponName;
+      if (s2name !== undefined) next.secondName = s2name;
     }
+    delete next.secondWeaponName;
+    delete next.secondSelectedCategory;
+    delete next.secondSelectedRange;
     delete next.secondPrecModifier;
     delete next.secondDamageModifier;
     delete next.secondDefModifier;
@@ -1064,14 +1094,121 @@ function unifyPlayerDefensiveEquipmentSchema(player: TypePlayer): TypePlayer {
         armor: normalizeDefensiveList(inv.armor ?? []) as typeof inv.armor,
         shields: normalizeDefensiveList(
           inv.shields ?? [],
+          "shield",
         ) as typeof inv.shields,
         accessories: normalizeDefensiveList(
           inv.accessories ?? [],
+          "accessory",
         ) as typeof inv.accessories,
       },
       ...(player.equipment?.slice(1) ?? []),
     ],
   };
+}
+
+function stripLegacyPlayerFields(player: TypePlayer): TypePlayer {
+  const { dataType: _dataType, ...rest } = player as TypePlayer & {
+    dataType?: string;
+  };
+  const inv = rest.equipment?.[0];
+  if (!inv) return rest as TypePlayer;
+
+  const isRecord = (value: unknown): value is Record<string, unknown> =>
+    typeof value === "object" && value !== null && !Array.isArray(value);
+
+  const fixDefensive = (
+    items: unknown[] | undefined,
+    kind: "armor" | "shield" | "accessory",
+  ) =>
+    (items ?? []).filter(isRecord).map((raw) => {
+      const item = normalizeDefensiveItem(raw, kind) as Record<string, unknown>;
+      const { damagedRangedModifier, ...clean } = item;
+      return {
+        ...clean,
+        ...(clean.damageRangedModifier === undefined &&
+        damagedRangedModifier !== undefined
+          ? { damageRangedModifier: damagedRangedModifier }
+          : {}),
+        itemType: clean.itemType ?? kind,
+      };
+    });
+
+  const cleanWeapons = (items: unknown[] | undefined) =>
+    (items ?? []).filter(isRecord).map((raw) => {
+      const { dataType: _d, ...rest } = raw;
+      return {
+        ...rest,
+        hands:
+          Number(rest.hands) === 2
+            ? 2
+            : Number(rest.hands) === 1
+              ? 1
+              : rest.isTwoHand
+                ? 2
+                : 1,
+      };
+    });
+
+  const renameCustomWeapon = (raw: Record<string, unknown>) => {
+    const {
+      dataType: _d,
+      secondSelectedCategory,
+      secondSelectedRange,
+      secondWeaponName,
+      ...rest
+    } = raw;
+    return {
+      ...rest,
+      ...(rest.secondCategory === undefined && secondSelectedCategory
+        ? {
+            secondCategory: normalizeWeaponCategory(
+              secondSelectedCategory as string,
+            ),
+          }
+        : {}),
+      ...(rest.secondRange === undefined && secondSelectedRange
+        ? {
+            secondRange:
+              secondSelectedRange === "ranged" ||
+              secondSelectedRange === "distance"
+                ? "ranged"
+                : "melee",
+          }
+        : {}),
+      ...(rest.secondName === undefined && secondWeaponName !== undefined
+        ? { secondName: secondWeaponName }
+        : {}),
+    };
+  };
+
+  const normalizedClasses = Array.isArray(rest.classes)
+    ? rest.classes.map((cls) =>
+        isRecord(cls) && Array.isArray(cls.heroic)
+          ? { ...cls, heroic: getClassHeroic(cls) }
+          : cls,
+      )
+    : rest.classes;
+
+  return {
+    ...(rest as TypePlayer),
+    classes: normalizedClasses as TypePlayer["classes"],
+    equipment: [
+      {
+        ...inv,
+        armor: fixDefensive(inv.armor, "armor") as typeof inv.armor,
+        shields: fixDefensive(inv.shields, "shield") as typeof inv.shields,
+        accessories: fixDefensive(
+          inv.accessories,
+          "accessory",
+        ) as typeof inv.accessories,
+        weapons: cleanWeapons(inv.weapons) as unknown as typeof inv.weapons,
+        customWeapons: ((inv.customWeapons ?? []) as unknown[])
+          .filter(isRecord)
+          .map(renameCustomWeapon) as typeof inv.customWeapons,
+      },
+      ...(rest.equipment?.slice(1) ?? []),
+    ],
+  } as TypePlayer;
 }
 
 function actorAlignmentV10Player(player: TypePlayer): TypePlayer {
@@ -1379,6 +1516,12 @@ const POST_LOAD_TRANSFORMS: VersionedTransform[] = [
     version: 12,
     label: "Rename attr1/attr2/att1/att2 value 'will' to 'willpower'",
     fn: renameWillAttrValueDeep,
+  },
+  {
+    version: 13,
+    label:
+      "Strip legacy fields: dataType, isMartial/value/defbonus/mdefbonus, accessory martial, damagedRangedModifier typo, secondSelected* custom weapon names; set missing itemType",
+    fn: stripLegacyPlayerFields,
   },
 ];
 

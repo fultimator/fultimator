@@ -80,6 +80,8 @@ export const CustomWeaponFormStateSchema = z.object({
   isEquipped: z.boolean().optional(),
   dataType: z.string().optional(),
   behaviors: z.array(BehaviorSchema).optional(),
+  fuid: z.string().optional(),
+  activeForm: z.enum(["primary", "secondary"]).optional(),
 });
 
 export const CustomWeaponPersistedSchema = CustomWeaponSchema.extend(
@@ -465,7 +467,6 @@ export function buildCustomWeaponSavePayload(
       mdef: parseInt(formState.secondMDefModifier) || 0,
     },
     ...(formState.hasTransforming ? { secondAccuracy, secondDamage } : {}),
-    dataType: "weapon",
     ...(formState.isSlotsVariant || originalItem?.slots || originalItem?.slotted
       ? { slots: formState.slots, slotted: formState.slotted }
       : {}),

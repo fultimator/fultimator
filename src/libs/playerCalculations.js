@@ -160,7 +160,7 @@ export function calculateCustomWeaponStats(customWeapon, isSecondaryForm) {
     : customWeapon.customizations || [];
 
   const category = isSecondaryForm
-    ? customWeapon.secondSelectedCategory
+    ? (customWeapon.secondCategory ?? customWeapon.secondSelectedCategory)
     : customWeapon.category;
 
   let damage = 5;

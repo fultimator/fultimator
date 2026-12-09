@@ -11,6 +11,7 @@ const BOOK_OPTIONS: SelectOption[] = [
   { value: "high", label: "high" },
   { value: "techno", label: "techno" },
   { value: "natural", label: "natural" },
+  { value: "bestiary", label: "bestiary" },
   { value: "homebrew", label: "homebrew" },
 ];
 

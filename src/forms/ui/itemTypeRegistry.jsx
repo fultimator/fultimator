@@ -129,7 +129,7 @@ export const ITEM_TYPE_REGISTRY = {
   accessory: {
     buildState: (item) => buildAccessoryFormState(item),
     buildSavePayload: (formState) => buildAccessorySavePayload(formState),
-    normalizeUpload: (raw) => normalizeDefensiveItem(raw),
+    normalizeUpload: (raw) => normalizeDefensiveItem(raw, "accessory"),
     validate: validateAccessoryPersisted,
     fieldConfig: accessoryFieldConfig,
     groups: [

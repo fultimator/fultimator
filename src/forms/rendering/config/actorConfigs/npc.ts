@@ -74,10 +74,6 @@ const SIZE_OPTIONS = [
 const notCompanion = (s: NpcFormState) => s.rank !== "companion";
 const isCompanion = (s: NpcFormState) => s.rank === "companion";
 const isGroupVehicle = (s: NpcFormState) => s.rank === "groupvehicle";
-const noDefOverride = (s: NpcFormState) =>
-  s.derived?.def?.override === undefined &&
-  s.derived?.mdef?.override === undefined;
-
 const ATTR_SLIDER = { min: 6, max: 12, step: 2 };
 
 export const npcFieldConfig: ItemFieldConfig<NpcFormState> = [
@@ -340,9 +336,9 @@ export const npcFieldConfig: ItemFieldConfig<NpcFormState> = [
     componentProps: { showLabels: true },
   },
 
-  // defenses - hidden when defOverride or mDefOverride is active
+  // defenses
   {
-    key: "extra",
+    key: "derived",
     kind: "editable",
     label: "",
     component: "npc-defense-radio",
@@ -350,7 +346,6 @@ export const npcFieldConfig: ItemFieldConfig<NpcFormState> = [
     order: 0,
     gridSize: 12,
     parse: (v) => v,
-    dependencies: noDefOverride,
   },
   {
     key: "armor",
@@ -361,7 +356,6 @@ export const npcFieldConfig: ItemFieldConfig<NpcFormState> = [
     order: 1,
     gridSize: 12,
     componentProps: { items: armorList },
-    dependencies: noDefOverride,
   },
   {
     key: "shield",
@@ -372,7 +366,6 @@ export const npcFieldConfig: ItemFieldConfig<NpcFormState> = [
     order: 2,
     gridSize: 12,
     componentProps: { items: shieldList },
-    dependencies: noDefOverride,
   },
 
   // stats
@@ -381,6 +374,7 @@ export const npcFieldConfig: ItemFieldConfig<NpcFormState> = [
     kind: "editable",
     label: "Extra HP:",
     component: "number",
+    componentProps: { step: 10 },
     group: "stats",
     order: 0,
     fullWidth: true,
@@ -392,6 +386,7 @@ export const npcFieldConfig: ItemFieldConfig<NpcFormState> = [
     kind: "editable",
     label: "Extra MP:",
     component: "number",
+    componentProps: { step: 10 },
     group: "stats",
     order: 1,
     fullWidth: true,

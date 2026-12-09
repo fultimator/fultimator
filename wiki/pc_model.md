@@ -4,7 +4,7 @@ Schema: `src/forms/schema/actorSchemas/pc.ts`
 
 For item schemas (weapons, armor, shields, accessories, custom weapons, spells) see [item_model.md](item_model.md).
 
-JSON Schema: [schemas/pc.schema.json](../docs/schemas/pc.schema.json).
+JSON Schema: [schemas/pc.schema.json](schemas/pc.schema.json).
 Full example: [examples/pc-full.json](../docs/examples/pc-full.json).
 
 ---
@@ -17,6 +17,9 @@ Full example: [examples/pc-full.json](../docs/examples/pc-full.json).
 - `lvl` {int 1-60}: Level. The sum of the class levels
 - `published` {bool?}: Firestore-only. Stripped on export. Not part of the Zod schema
 - `schemaVersion` {int?}: Bumped during post-load migration transforms
+- `createdAt` {number?}: Epoch milliseconds. Set on first save
+- `updatedAt` {number?}: Epoch milliseconds. Bumped on every save
+- `publishedAt` {number?}: Epoch milliseconds. Used to seed `createdAt` on documents that predate timestamps
 
 ---
 
@@ -31,6 +34,8 @@ Full example: [examples/pc-full.json](../docs/examples/pc-full.json).
 - `info.fabulapoints` {int}: Fabula Points
 - `info.exp` {int}: Experience Points
 - `info.imgurl` {string}: Portrait URL
+- `info.portraitFitMode` {string?}: `"cover"` (default) or `"contain"`
+- `info.mnemoLevelsSpent` {int?}: Levels spent on mnemosphere classes
 
 ### Bonds
 
@@ -60,9 +65,9 @@ The app reads `max` and recalculates it from level, attributes and classes. A mi
 
 ## Statuses
 
-Replace `<key>` with: `slow` `dazed` `weak` `shaken` `enraged` `poisoned`
+Replace `<key>` with: `slow` `dazed` `weak` `shaken` `enraged` `poisoned` `dexUp` `insUp` `migUp` `wlpUp`
 
-- `statuses.<key>` {bool}: Default `false`
+- `statuses.<key>` {bool}: Default `false`. The `*Up` keys raise the matching attribute by one die size
 
 ---
 
@@ -112,6 +117,8 @@ Aggregate ritual discipline access derived from equipped classes.
 
 - `classes[n].name` {string}
 - `classes[n].lvl` {int}: Sum of the class skills' `currentLvl`, capped at 10. Recalculated on load unless `settings.automaticClassLevel` is `false`
+- `classes[n].fuid` {string?}: Compendium class ID
+- `classes[n].isHomebrew` {bool?}: Class was created by the user, not picked from the compendium
 - `classes[n].benefits.hpplus` / `.mpplus` / `.ipplus` {int}: Default `0`
 - `classes[n].benefits.isCustomBenefit` {bool}: Default `false`
 - `classes[n].benefits.martials` {object}: `{ armor, shields, melee, ranged }` booleans
@@ -129,15 +136,18 @@ Aggregate ritual discipline access derived from equipped classes.
 - `classes[n].skills[m].fuid` {string?}: Compendium item ID
 - `classes[n].skills[m].behaviors` {Behavior[]?}: See [native_effects.md](native_effects.md)
 
-### Heroic Skills - `classes[n].heroic[m]`
+### Heroic Skill - `classes[n].heroic`
 
-- `classes[n].heroic[m].name` {string}
-- `classes[n].heroic[m].quote` {string}
-- `classes[n].heroic[m].description` {string}
-- `classes[n].heroic[m].specialSkill` {string?}: Key of a special skill override
-- `classes[n].heroic[m].meta` {object?}: `{ book, page?, bookName?, isOfficial }` - source book reference
-- `classes[n].heroic[m].fuid` {string?}: Compendium item ID
-- `classes[n].heroic[m].behaviors` {Behavior[]?}: See [native_effects.md](native_effects.md)
+A single object, not an array. New classes start with `{ name: "", description: "" }`.
+
+- `classes[n].heroic.name` {string}
+- `classes[n].heroic.quote` {string}
+- `classes[n].heroic.description` {string}
+- `classes[n].heroic.specialSkill` {string?}: Key of a special skill override
+- `classes[n].heroic.meta` {object?}: `{ book, page?, bookName?, isOfficial }` - source book reference
+- `classes[n].heroic.fuid` {string?}: Compendium item ID
+- `classes[n].heroic.behaviors` {Behavior[]?}: See [native_effects.md](native_effects.md)
+- `classes[n].heroic.resource` {object?}: Resource tracker, stored only when enabled
 
 ### Spells - `classes[n].spells[m]`
 
@@ -146,6 +156,10 @@ A union of 18 subtypes discriminated by `spellType`. See [item_model.md](item_mo
 - `classes[n].spells[m].spellType` {string}: Discipline discriminant (18 values)
 - `classes[n].spells[m].name` {string}
 - `classes[n].spells[m].id` {string?}
+- `classes[n].spells[m].itemType` {string?}: `"spell"`. Written by migration v7
+- `classes[n].spells[m].range` {string?}: Default `"ranged"`. Written by migration v7
+- `classes[n].spells[m].special` {string[]?}: Default `[]`. Written by migration v7
+- `classes[n].spells[m].isMagisphere` {bool?}: Spell comes from a magisphere
 
 ---
 
@@ -207,6 +221,20 @@ Same structure as `equippedSlots` plus a `support` array. Slot references use `{
 - `notes[n].name` {string}
 - `notes[n].description` {string}: Flavor text
 - `notes[n].effect` {string?}: Mechanical rules text
+- `notes[n].clocks` {object[]?}: `{ name: string, sections: int 2-12, state: bool[] }` progress clocks
+
+---
+
+## Optional Rules
+
+`quirk`, `zeroPower` and `campActivities` are shown only while the matching `settings.optionalRules` flag is on. The saved data stays if the flag is turned off. `others` has no flag.
+
+Clocks on these entries use `clock: { sections: int 2-12 }` for the size and `clockState: bool[]` for the filled sections.
+
+- `quirk` {object?}: `{ name, description, effect, clock?, clockState? }`
+- `zeroPower` {object?}: `{ name, zeroTrigger?: { name, description }, zeroEffect?: { name, description }, clock?, clockState? }`
+- `campActivities` {object[]?}: `{ name, description, targetDescription, effect }`. `description` is the target kind (default `"choice"`)
+- `others` {object[]?}: `{ name, description, effect, clock?, clockState? }`
 
 ---
 
@@ -224,6 +252,7 @@ Same structure as `equippedSlots` plus a `support` array. Slot references use `{
 - `settings.optionalRules.technospheresVariant` {string?}: `"standard"` `"integrated"` `"mnemospheres"` `"hoplospheres"`
 - `settings.optionalRules.innateClasses` {string[]?}
 - `settings.specialSkillOverrides` {object?}: Map of skill name to `true`
+- `settings.expandAllSections` {bool?}: Compact view starts with every section expanded. Default `true`
 
 ---
 

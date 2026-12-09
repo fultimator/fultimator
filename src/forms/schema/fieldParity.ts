@@ -44,6 +44,7 @@ const WEAPON_FIELDS = [
   "selectedQuality",
   "qualityName",
   "isEquipped",
+  "magicannon",
 ] as const;
 
 const CUSTOM_WEAPON_FIELDS = [
@@ -78,6 +79,8 @@ const CUSTOM_WEAPON_FIELDS = [
   "isEquipped",
   "dataType",
   "behaviors",
+  "fuid",
+  "activeForm",
 ] as const;
 
 const ACCESSORY_FIELDS = [
@@ -122,6 +125,7 @@ const SHIELD_FIELDS = [
   "modifiers",
   "meta",
   "isEquipped",
+  "category",
 ] as const;
 
 const ARMOR_FIELDS = [
@@ -150,6 +154,7 @@ const ARMOR_FIELDS = [
   "modifiers",
   "meta",
   "isEquipped",
+  "category",
 ] as const;
 
 export const ITEM_FIELD_PARITY = {

@@ -237,8 +237,14 @@ export function CustomTextareaRenderer({
 }
 
 // Number input with sign-based color and scroll-wheel stepping.
-export function NumberRenderer({ label, value, onCommit }: FieldRendererProps) {
+export function NumberRenderer({
+  label,
+  value,
+  onCommit,
+  componentProps,
+}: FieldRendererProps) {
   const { t } = useTranslate();
+  const step = (componentProps?.step as number) ?? 1;
   const n = (value as number) ?? 0;
   const nRef = useRef(n);
   nRef.current = n;
@@ -251,11 +257,11 @@ export function NumberRenderer({ label, value, onCommit }: FieldRendererProps) {
       if (document.activeElement !== el) return;
       e.preventDefault();
       e.stopPropagation();
-      onCommit(nRef.current + (e.deltaY < 0 ? 1 : -1));
+      onCommit(nRef.current + (e.deltaY < 0 ? step : -step));
     };
     el.addEventListener("wheel", handler, { passive: false });
     return () => el.removeEventListener("wheel", handler);
-  }, [onCommit]);
+  }, [onCommit, step]);
 
   return (
     <FormControl fullWidth size="small">
@@ -265,6 +271,7 @@ export function NumberRenderer({ label, value, onCommit }: FieldRendererProps) {
         value={n}
         onChange={(e) => onCommit(Number(e.target.value))}
         type="number"
+        slotProps={{ htmlInput: { step } }}
         variant="outlined"
         size="small"
         color={n > 0 ? "success" : n < 0 ? "error" : "primary"}
@@ -295,6 +302,61 @@ export function CheckboxRenderer({
   );
 }
 
+function IconToggleButton({
+  label,
+  active,
+  disabled,
+  onToggle,
+  children,
+}: {
+  label: string;
+  active: boolean;
+  disabled?: boolean;
+  onToggle: () => void;
+  children: React.ReactNode;
+}) {
+  return (
+    <Tooltip title={label} placement="top">
+      <span>
+        <Button
+          variant="outlined"
+          onClick={onToggle}
+          disabled={disabled}
+          aria-label={label}
+          aria-pressed={active}
+          sx={(theme) => {
+            const halo = theme.palette.common.white;
+            const isDark = theme.palette.mode === "dark";
+            const outline = [
+              `drop-shadow(1px 0 0 ${halo})`,
+              `drop-shadow(-1px 0 0 ${halo})`,
+              `drop-shadow(0 1px 0 ${halo})`,
+              `drop-shadow(0 -1px 0 ${halo})`,
+            ].join(" ");
+            return {
+              minWidth: 40,
+              width: 40,
+              height: 40,
+              p: 0,
+              "& svg": {
+                width: 20,
+                height: 20,
+                opacity: active ? 1 : 0.5,
+                filter: active
+                  ? outline
+                  : `grayscale(1)${isDark ? " invert(0.85)" : ""}`,
+                transition: "opacity 120ms, filter 120ms",
+              },
+            };
+          }}
+        >
+          {children}
+        </Button>
+      </span>
+    </Tooltip>
+  );
+}
+
 export function MartialToggleRenderer({
   value,
   onCommit,
@@ -303,25 +365,14 @@ export function MartialToggleRenderer({
   const { t } = useTranslate();
   const active = (value as boolean) ?? false;
   return (
-    <Tooltip title={t("Martial")} placement="top">
-      <span>
-        <IconButton
-          onClick={() => onCommit(!active)}
-          disabled={disabled}
-          color={active ? "secondary" : "default"}
-          sx={{
-            border: "1px solid",
-            borderColor: active ? "secondary.main" : "divider",
-            borderRadius: 1,
-            width: 40,
-            height: 40,
-            "& svg": { width: 20, height: 20 },
-          }}
-        >
-          {active ? <Martial /> : <MartialOutline />}
-        </IconButton>
-      </span>
-    </Tooltip>
+    <IconToggleButton
+      label={t("Martial")}
+      active={active}
+      disabled={disabled}
+      onToggle={() => onCommit(!active)}
+    >
+      {active ? <Martial /> : <MartialOutline />}
+    </IconToggleButton>
   );
 }
 
@@ -333,25 +384,14 @@ export function OffensiveToggleRenderer({
   const { t } = useTranslate();
   const active = (value as boolean) ?? false;
   return (
-    <Tooltip title={t("Offensive")} placement="top">
-      <span>
-        <IconButton
-          onClick={() => onCommit(!active)}
-          disabled={disabled}
-          color={active ? "secondary" : "default"}
-          sx={{
-            border: "1px solid",
-            borderColor: active ? "secondary.main" : "divider",
-            borderRadius: 1,
-            width: 40,
-            height: 40,
-            "& svg": { width: 20, height: 20 },
-          }}
-        >
-          <OffensiveSpellIcon />
-        </IconButton>
-      </span>
-    </Tooltip>
+    <IconToggleButton
+      label={t("Offensive")}
+      active={active}
+      disabled={disabled}
+      onToggle={() => onCommit(!active)}
+    >
+      <OffensiveSpellIcon />
+    </IconToggleButton>
   );
 }
 
@@ -1033,8 +1073,18 @@ export function NpcArmorSelectRenderer({
   const { t } = useTranslate();
   const items =
     (componentProps?.items as { name: string; martial?: boolean }[]) ?? [];
-  const currentName =
-    (value as { name?: string } | undefined)?.name ?? items[0]?.name ?? "";
+  const current = value as { name?: string; martial?: boolean } | undefined;
+  const currentName = current?.name ?? items[0]?.name ?? "";
+
+  const renderName = (name: string, martial?: boolean) => (
+    <Box
+      component="span"
+      sx={{ display: "inline-flex", alignItems: "center", gap: 0.75 }}
+    >
+      {t(name)}
+      {martial && <Martial />}
+    </Box>
+  );
 
   return (
     <FormControl fullWidth size="small" disabled={disabled}>
@@ -1046,10 +1096,16 @@ export function NpcArmorSelectRenderer({
           const found = items.find((i) => i.name === e.target.value);
           if (found) onCommit(found);
         }}
+        renderValue={(name) =>
+          renderName(
+            name,
+            items.find((i) => i.name === name)?.martial ?? current?.martial,
+          )
+        }
       >
         {items.map((item) => (
           <MenuItem key={item.name} value={item.name}>
-            {t(item.name)}
+            {renderName(item.name, item.martial)}
           </MenuItem>
         ))}
       </Select>
@@ -1115,8 +1171,8 @@ export function NpcImmunitiesRenderer({
   );
 }
 
-// Defense radio group (+def / +mDef pairs).
-// value is { def: number, mDef: number }.
+// Defense radio group: the Improved Defenses presets plus a Custom option.
+// value is the full `derived` object. Commits a merged derived with updated def/mdef bonuses.
 const DEFENSE_COMBOS = [
   { code: "00", def: 0, mDef: 0 },
   { code: "12", def: 1, mDef: 2 },
@@ -1126,29 +1182,55 @@ const DEFENSE_COMBOS = [
   { code: "42", def: 4, mDef: 2 },
 ] as const;
 
-function defenseCode(def?: number, mDef?: number): string {
-  const match = DEFENSE_COMBOS.find((c) => c.def === def && c.mDef === mDef);
-  return match?.code ?? "00";
+const CUSTOM_DEFENSE_CODE = "custom";
+
+function defenseCode(def: number, mDef: number): string | undefined {
+  return DEFENSE_COMBOS.find((c) => c.def === def && c.mDef === mDef)?.code;
 }
 
-// value is the full `extra` object. Commits a merged extra with updated def/mDef.
 export function NpcDefenseRadioRenderer({
   value,
   onCommit,
   disabled,
 }: FieldRendererProps) {
   const { t } = useTranslate();
-  const extra = (value as Record<string, unknown>) ?? {};
-  const code = defenseCode(extra.def as number, extra.mDef as number);
+  const derived =
+    (value as Record<string, { bonus?: number } | undefined>) ?? {};
+  const defBonus = Number(derived.def?.bonus) || 0;
+  const mDefBonus = Number(derived.mdef?.bonus) || 0;
+  const presetCode = defenseCode(defBonus, mDefBonus);
+  const [customSelected, setCustomSelected] = useState(!presetCode);
+  const isCustom = customSelected || !presetCode;
+
+  const commitBonuses = (def: number, mDef: number) =>
+    onCommit({
+      ...derived,
+      def: { ...derived.def, bonus: def },
+      mdef: { ...derived.mdef, bonus: mDef },
+    });
 
   return (
-    <FormControl disabled={disabled}>
-      <FormLabel>{t("Defenses")}</FormLabel>
+    <FormControl disabled={disabled} fullWidth>
       <RadioGroup
-        value={code}
+        value={isCustom ? CUSTOM_DEFENSE_CODE : presetCode}
+        sx={{
+          display: "grid",
+          gridTemplateColumns: {
+            xs: "repeat(3, minmax(0, 1fr))",
+            sm: "repeat(4, minmax(0, 1fr))",
+          },
+          columnGap: 0.5,
+          "& .MuiFormControlLabel-root": { mr: 0, whiteSpace: "nowrap" },
+        }}
         onChange={(e) => {
+          if (e.target.value === CUSTOM_DEFENSE_CODE) {
+            setCustomSelected(true);
+            return;
+          }
           const combo = DEFENSE_COMBOS.find((c) => c.code === e.target.value);
-          if (combo) onCommit({ ...extra, def: combo.def, mDef: combo.mDef });
+          if (!combo) return;
+          setCustomSelected(false);
+          commitBonuses(combo.def, combo.mDef);
         }}
       >
         {DEFENSE_COMBOS.map((c) => (
@@ -1156,10 +1238,46 @@ export function NpcDefenseRadioRenderer({
             key={c.code}
             value={c.code}
             control={<Radio size="small" sx={{ py: 0.8 }} />}
-            label={`+${c.def} ${t("DEF", true)} / +${c.mDef} ${t("M.DEF", true)}`}
+            label={`+${c.def}/+${c.mDef}`}
           />
         ))}
+        <FormControlLabel
+          value={CUSTOM_DEFENSE_CODE}
+          control={<Radio size="small" sx={{ py: 0.8 }} />}
+          label={t("Custom")}
+        />
       </RadioGroup>
+      {isCustom && (
+        <Box
+          sx={{
+            display: "grid",
+            gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
+            gap: 1,
+            mt: 1.5,
+          }}
+        >
+          <TextField
+            type="number"
+            size="small"
+            label={t("DEF Bonus")}
+            value={defBonus}
+            disabled={disabled}
+            onChange={(e) =>
+              commitBonuses(parseInt(e.target.value) || 0, mDefBonus)
+            }
+          />
+          <TextField
+            type="number"
+            size="small"
+            label={t("M.DEF Bonus")}
+            value={mDefBonus}
+            disabled={disabled}
+            onChange={(e) =>
+              commitBonuses(defBonus, parseInt(e.target.value) || 0)
+            }
+          />
+        </Box>
+      )}
     </FormControl>
   );
 }

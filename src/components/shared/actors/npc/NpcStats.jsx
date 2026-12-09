@@ -4,7 +4,13 @@ import { useTranslate } from "/src/translation/translate";
 import { useCustomTheme } from "/src/hooks/useCustomTheme";
 import Diamond from "/src/components/Diamond";
 import DefenseAffinityRow from "/src/components/shared/actors/common/DefenseAffinityRow";
-import { calcHP, calcMP, calcInit, calcDef, calcMDef } from "/src/libs/npcs";
+import {
+  calcHP,
+  calcMP,
+  calcInit,
+  formatNpcDef,
+  formatNpcMDef,
+} from "/src/libs/npcs";
 import { resolveActorEffects } from "/src/libs/actorEffectsResolver";
 
 export function NpcStudyStats({ npc }) {
@@ -281,15 +287,7 @@ export function NpcStats({ npc }) {
             borderRight: `1px solid ${panelBorder}`,
           }}
         >
-          {npc.armor?.def > 0 || npc.extra?.defOverride ? (
-            <>
-              {t("DEF")} {calcDef(npc)}
-            </>
-          ) : (
-            <>
-              {t("DEF")} +{calcDef(npc)}
-            </>
-          )}
+          {t("DEF")} {formatNpcDef(npc)}
         </Box>
         <Box
           sx={{
@@ -300,15 +298,7 @@ export function NpcStats({ npc }) {
             borderRight: `1px solid ${panelBorder}`,
           }}
         >
-          {npc.extra?.mDefOverride ? (
-            <>
-              {t("M.DEF")} {calcMDef(npc)}
-            </>
-          ) : (
-            <>
-              {t("M.DEF")} +{calcMDef(npc)}
-            </>
-          )}
+          {t("M.DEF")} {formatNpcMDef(npc)}
         </Box>
         <Box
           sx={{
@@ -326,8 +316,8 @@ export function NpcStats({ npc }) {
       {/* Row 3: DEF/M.DEF + Affinities */}
       <DefenseAffinityRow
         t={t}
-        defValue={`${npc.armor?.def > 0 || npc.extra?.defOverride ? "" : "+"}${calcDef(npc)}`}
-        mDefValue={`${npc.extra?.mDefOverride ? "" : "+"}${calcMDef(npc)}`}
+        defValue={formatNpcDef(npc)}
+        mDefValue={formatNpcMDef(npc)}
         affinities={npc.affinities}
         effectiveAffinities={effectiveAffinities}
         panelBg={panelBg}

@@ -99,6 +99,7 @@ export const WeaponFormStateSchema = z.object({
   selectedQuality: z.string().optional(),
   qualityName: z.string().optional(),
   isEquipped: z.boolean().optional(),
+  magicannon: z.boolean().optional(),
 });
 
 export const WeaponPersistedSchema = WeaponSchema.extend(

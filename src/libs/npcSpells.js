@@ -108,7 +108,7 @@ export const npcSpells = [
     description: "",
   },
   {
-    fuid: " ",
+    fuid: "devastation",
     itemType: "spell",
     spellType: "npc",
     name: t("Devastation", true),

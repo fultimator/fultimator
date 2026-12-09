@@ -6,6 +6,7 @@ import {
   EffectDurationSchema,
   EffectPredicateSchema,
 } from "../shared/behaviorSchemas";
+import { NoteClockSchema } from "../itemSchemas/note";
 
 const AffinityValueSchema = z.enum(["vu", "rs", "im", "ab", "no"]);
 
@@ -212,6 +213,8 @@ export const NpcAttackSchema = z
     extraDamage: z.boolean().optional(),
     itemType: z.string().optional(),
     behaviors: z.array(BehaviorSchema).optional(),
+    _qaAdded: z.boolean().optional(),
+    _qaSlot: z.string().nullable().optional(),
   })
   .loose();
 
@@ -241,6 +244,7 @@ export const NpcSpellSchema = z
     spellType: z.string().optional(),
     behaviors: z.array(BehaviorSchema).optional(),
     _qaAdded: z.boolean().optional(),
+    _qaSlot: z.string().nullable().optional(),
   })
   .loose();
 
@@ -269,6 +273,7 @@ export const NpcNotesSchema = z.object({
   name: z.string(),
   description: z.string().optional(),
   effect: z.string().optional(),
+  clocks: z.array(NoteClockSchema).optional(),
 });
 
 export const NpcTagsSchema = z.object({
@@ -296,6 +301,14 @@ export const NpcPersistedSchema = z.object({
     ])
     .default("custom"),
   rank: z.string().optional(),
+  qaGrants: z
+    .object({
+      hp: z.number().optional(),
+      def: z.number().optional(),
+      mdef: z.number().optional(),
+      vulns: z.number().optional(),
+    })
+    .optional(),
   qaSelections: z.record(z.string(), z.boolean()).optional(),
   qaNegativeSkills: z
     .array(

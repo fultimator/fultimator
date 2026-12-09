@@ -393,7 +393,6 @@ function CustomWeapons({ variant = "equip" }) {
     qualityCost,
     cost,
     hands: 2,
-    dataType: "weapon",
     ...(hasTransforming &&
       (() => {
         const { precision: s2Prec, damage: s2Dmg } = calculateCustomWeaponStats(

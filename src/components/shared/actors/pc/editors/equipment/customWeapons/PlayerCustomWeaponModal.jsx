@@ -483,7 +483,6 @@ export default function PlayerCustomWeaponModal({
         mdef: parseInt(formState.secondMDefModifier) || 0,
       },
       ...(hasTransforming ? { secondAccuracy, secondDamage } : {}),
-      dataType: "weapon",
       ...(isSlotsVariant || customWeapon?.slots || customWeapon?.slotted
         ? { slots, slotted }
         : {}),
@@ -741,9 +740,9 @@ export default function PlayerCustomWeaponModal({
                 slots,
                 slotted,
                 // Second form fields read by buildSecondWeaponItem inside the card.
-                secondWeaponName: formState.secondWeaponName,
-                secondSelectedCategory: secondSelectedCategory,
-                secondSelectedRange: formState.secondSelectedRange,
+                secondName: formState.secondWeaponName,
+                secondCategory: secondSelectedCategory,
+                secondRange: formState.secondSelectedRange,
                 secondAccuracy: hasTransforming
                   ? {
                       attr1: secondSelectedAccuracyCheck.attr1,

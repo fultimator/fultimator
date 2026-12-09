@@ -344,7 +344,7 @@ function buildPcText(player, md) {
   const mp = stats.mp ?? {};
   const ip = stats.ip ?? {};
   parts.push(
-    `${b("HP:")} ${hp.current ?? 0}/${hp.base ?? 0}  ${b("MP:")} ${mp.current ?? 0}/${mp.base ?? 0}  ${b("IP:")} ${ip.current ?? 0}/${ip.base ?? 0}`,
+    `${b("HP:")} ${hp.current ?? 0}/${hp.max ?? 0}  ${b("MP:")} ${mp.current ?? 0}/${mp.max ?? 0}  ${b("IP:")} ${ip.current ?? 0}/${ip.max ?? 0}`,
   );
 
   const extraFields = [
@@ -384,8 +384,12 @@ function buildPcText(player, md) {
   const equipLines = [];
   if (equip.weapons?.length) {
     for (const w of equip.weapons) {
-      const rangeStr = w.isRanged ? "Ranged" : "Melee";
-      const handsStr = w.isTwoHand ? "Two-handed" : "One-handed";
+      const rangeStr =
+        (w.range ?? (w.isRanged ? "ranged" : "melee")) === "ranged"
+          ? "Ranged"
+          : "Melee";
+      const handsStr =
+        (w.hands ?? (w.isTwoHand ? 2 : 1)) === 2 ? "Two-handed" : "One-handed";
       equipLines.push(`${b(w.name)} (${rangeStr}, ${handsStr})`);
     }
   }
@@ -675,7 +679,7 @@ export function buildItemText(type, item, fmt) {
     case "classes": {
       const parts = [h1(resolve(item.name))];
       const book = item.meta?.book;
-      if (book) parts.push(field("Book", book));
+      if (book) parts.push(field("Book", staticT(book, undefined, true)));
       // Free benefits
       const benefits = item.benefits;
       if (benefits) {

@@ -132,6 +132,14 @@ export function normalizeWeaponLike(item = {}) {
     itemType: "weapon",
     category: normalizeWeaponCategory(item.category),
     range: normalizeRange(item),
+    hands:
+      Number(item.hands) === 2
+        ? 2
+        : Number(item.hands) === 1
+          ? 1
+          : item.isTwoHand
+            ? 2
+            : 1,
     martial: item.martial ?? isMartial ?? false,
     accuracy: {
       attr1: normalizeAttr(accuracy.attr1 ?? attr1 ?? att1, "dexterity"),
@@ -197,6 +205,9 @@ export function normalizeCustomWeaponLike(item = {}) {
     secondWeaponName,
     secondSelectedCategory,
     secondSelectedRange,
+    secondName,
+    secondCategory,
+    secondRange,
     secondDefModifier,
     secondMDefModifier,
     secondOverrideDamageType,
@@ -281,15 +292,19 @@ export function normalizeCustomWeaponLike(item = {}) {
     },
   };
 
+  const resolvedSecondName = secondName ?? secondWeaponName;
+  const resolvedSecondCategory = secondCategory ?? secondSelectedCategory;
+  const resolvedSecondRange = secondRange ?? secondSelectedRange;
+
   if (
     item.secondAccuracy ||
     item.secondDamage ||
-    secondWeaponName ||
-    secondSelectedCategory ||
-    secondSelectedRange
+    resolvedSecondName ||
+    resolvedSecondCategory ||
+    resolvedSecondRange
   ) {
     const secondaryCategory = normalizeWeaponCategory(
-      secondSelectedCategory ?? primaryCategory,
+      resolvedSecondCategory ?? primaryCategory,
     );
     next.secondAccuracy = item.secondAccuracy ?? {
       attr1: normalizeAttr(
@@ -334,10 +349,11 @@ export function normalizeCustomWeaponLike(item = {}) {
           ? parseInt(secondMDefModifier, 10) || 0
           : 0),
     };
-    next.secondSelectedCategory = secondaryCategory;
-    next.secondSelectedRange = normalizeRange({
-      range: secondSelectedRange,
-      isRanged: secondSelectedRange === "ranged",
+    if (resolvedSecondName !== undefined) next.secondName = resolvedSecondName;
+    next.secondCategory = secondaryCategory;
+    next.secondRange = normalizeRange({
+      range: resolvedSecondRange,
+      isRanged: resolvedSecondRange === "ranged",
     });
     next.secondCustomizations =
       item.secondCustomizations ?? secondCurrentCustomizations ?? [];

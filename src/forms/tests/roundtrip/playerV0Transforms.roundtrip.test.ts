@@ -1,9 +1,12 @@
 import { describe, expect, it } from "vitest";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import {
   applyPostLoadTransforms,
   applyPreSaveTransforms,
   PLAYER_CURRENT_SCHEMA_VERSION,
 } from "../../../libs/actor";
+import { validatePlayerPersisted } from "../../schema/actorSchemas/pc";
 
 describe("Player v0 transform compatibility", () => {
   it("migrates a legacy v0-style player with broad class/item coverage", () => {
@@ -37,7 +40,26 @@ describe("Player v0 transform compatibility", () => {
     const makeClass = (name: string) => ({
       name,
       lvl: 1,
-      benefits: { hpplus: 0, mpplus: 0, ipplus: 0, other: [] },
+      benefits: {
+        hpplus: 0,
+        mpplus: 0,
+        ipplus: 0,
+        martials: {
+          armor: false,
+          shields: false,
+          melee: false,
+          ranged: false,
+        },
+        rituals: {
+          arcanism: false,
+          chimerism: false,
+          elementalism: false,
+          entropism: false,
+          ritualism: false,
+          spiritism: false,
+        },
+        other: [],
+      },
       skills: [
         {
           name: `${name} Skill`,
@@ -90,6 +112,8 @@ describe("Player v0 transform compatibility", () => {
               spellType: "default",
               isOffensive: true,
               mp: "5 MP",
+              maxTargets: 1,
+              duration: "Instantaneous",
               attr1: "insight",
               attr2: "will",
               targetDesc: "One creature",
@@ -236,11 +260,14 @@ describe("Player v0 transform compatibility", () => {
                 {
                   name: "legacy_vehicle",
                   customName: "Bike",
+                  frame: "pilot_frame_steed",
                   enabled: true,
                   modules: [
                     {
                       name: "pilot_custom_weapon",
                       type: "pilot_module_weapon",
+                      category: "weapon_category_heavy",
+                      range: "melee",
                       equipped: true,
                       equippedSlot: "main",
                       att1: "might",
@@ -252,6 +279,10 @@ describe("Player v0 transform compatibility", () => {
                     {
                       name: "pilot_custom_armor",
                       type: "pilot_module_armor",
+                      category: "Armor",
+                      def: 11,
+                      mdef: 10,
+                      martial: true,
                       equipped: true,
                     },
                     {
@@ -301,6 +332,7 @@ describe("Player v0 transform compatibility", () => {
           mnemospheres: [
             {
               id: "mn-1",
+              name: "Arcanist",
               class: "Arcanist",
               lvl: 10,
               skills: [],
@@ -427,5 +459,116 @@ describe("Player v0 transform compatibility", () => {
     const reloaded = applyPostLoadTransforms(saved);
     expect(reloaded.schemaVersion).toBe(PLAYER_CURRENT_SCHEMA_VERSION);
     expect(reloaded.equipment[0].weapons?.[0]?.isEquipped).toBeDefined();
+
+    const validation = validatePlayerPersisted(saved);
+    expect(validation.success ? [] : validation.error.issues).toEqual([]);
+  });
+});
+
+const loose = (value: unknown): ReturnType<typeof JSON.parse> => value;
+
+describe("Player v13 legacy field cleanup", () => {
+  const legacy = () => {
+    const pc = JSON.parse(
+      readFileSync(
+        resolve(__dirname, "../../../../wiki/examples/pc-full.json"),
+        "utf8",
+      ),
+    );
+    pc.schemaVersion = 12;
+    pc.dataType = "pc";
+    const inv = pc.equipment[0];
+    inv.armor = [
+      {
+        name: "Mail",
+        def: 0,
+        mdef: 0,
+        defbonus: 3,
+        mdefbonus: 1,
+        isMartial: true,
+        value: 150,
+        damagedRangedModifier: 2,
+      },
+    ];
+    inv.shields = [
+      { name: "Buckler", def: 1, mdef: 0, isMartial: false, value: 40 },
+    ];
+    inv.accessories = [
+      { name: "Ring", martial: true, isMartial: true, value: 20 },
+    ];
+    inv.weapons = [
+      { ...(inv.weapons[0] ?? { name: "Sword" }), dataType: "weapon" },
+    ];
+    inv.customWeapons = [
+      {
+        name: "Shifter",
+        dataType: "weapon",
+        secondWeaponName: "Bow Form",
+        secondSelectedCategory: "weapon_category_bow",
+        secondSelectedRange: "ranged",
+      },
+    ];
+    return pc;
+  };
+
+  it("strips legacy fields from the PC and its equipment", () => {
+    const out = applyPostLoadTransforms(legacy());
+    const inv = loose(out.equipment[0]);
+    expect(out).not.toHaveProperty("dataType");
+    expect(inv.armor[0]).toMatchObject({
+      def: 3,
+      mdef: 1,
+      cost: 150,
+      martial: true,
+      itemType: "armor",
+      damageRangedModifier: 2,
+    });
+    for (const key of [
+      "isMartial",
+      "value",
+      "defbonus",
+      "mdefbonus",
+      "damagedRangedModifier",
+    ]) {
+      expect(inv.armor[0]).not.toHaveProperty(key);
+    }
+    expect(inv.shields[0]).toMatchObject({ itemType: "shield", cost: 40 });
+    expect(inv.shields[0]).not.toHaveProperty("value");
+    expect(inv.accessories[0]).toMatchObject({
+      itemType: "accessory",
+      cost: 20,
+    });
+    for (const key of ["martial", "isMartial", "value"]) {
+      expect(inv.accessories[0]).not.toHaveProperty(key);
+    }
+    expect(inv.weapons[0]).not.toHaveProperty("dataType");
+    expect(inv.customWeapons[0]).toMatchObject({
+      secondName: "Bow Form",
+      secondCategory: "weapon_category_bow",
+      secondRange: "ranged",
+    });
+    for (const key of [
+      "dataType",
+      "secondWeaponName",
+      "secondSelectedCategory",
+      "secondSelectedRange",
+    ]) {
+      expect(inv.customWeapons[0]).not.toHaveProperty(key);
+    }
+  });
+
+  it("keeps canonical custom weapon names that already exist", () => {
+    const pc = legacy();
+    pc.equipment[0].customWeapons[0].secondName = "Canonical";
+    const out = applyPostLoadTransforms(pc);
+    expect(loose(out.equipment[0]).customWeapons[0].secondName).toBe(
+      "Canonical",
+    );
+  });
+
+  it("reaches the current schema version", () => {
+    expect(applyPostLoadTransforms(legacy()).schemaVersion).toBe(
+      PLAYER_CURRENT_SCHEMA_VERSION,
+    );
   });
 });

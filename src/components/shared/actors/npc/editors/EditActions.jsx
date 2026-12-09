@@ -32,6 +32,7 @@ import {
   Menu as MenuIcon,
 } from "@mui/icons-material";
 import ItemRowCard from "/src/components/shared/common/ItemRowCard";
+import { QaNamedLabel } from "./QaLinkIcon";
 import CompendiumViewerModal from "/src/components/compendium/CompendiumViewerModal";
 import DeleteConfirmationDialog from "/src/components/common/DeleteConfirmationDialog";
 import { useCompendiumPacks } from "/src/hooks/useCompendiumPacks";
@@ -323,7 +324,11 @@ export default function EditActions({ npc, setNpc }) {
             return (
               <Grid key={i} size={12}>
                 <ItemRowCard
-                  label={action.name || t("(unnamed)")}
+                  label={
+                    <QaNamedLabel npc={npc} item={action}>
+                      {action.name || t("(unnamed)")}
+                    </QaNamedLabel>
+                  }
                   subtitle={
                     <Typography
                       variant="body2"

@@ -150,8 +150,11 @@ function SidebarSecondaryValue(type, item, t) {
       ? `${item.cost.amount} MP`
       : (item.wellspring ?? "");
   if (type === "attacks") return t(item.range);
-  if (type === "classes") return item.book ?? "";
-  if (type === "heroics") return item.meta?.book ?? item.book ?? "";
+  if (type === "classes") return item.book ? t(item.book) : "";
+  if (type === "heroics") {
+    const book = item.meta?.book ?? item.book;
+    return book ? t(book) : "";
+  }
   if (type === "mnemospheres") return `${item.class ?? ""} Lv.${item.lvl ?? 1}`;
   if (type === "hoplospheres") return `${item.cost ?? 0}z`;
   if (type === "optionals") return item.subtype ?? "";

@@ -8,9 +8,6 @@ import {
   TableRow,
   Typography,
   Divider,
-  List,
-  ListItemButton,
-  ListItemText,
   useTheme,
   useMediaQuery,
   ThemeProvider,
@@ -24,6 +21,7 @@ import {
   calcAvailableSkillsFromLevel,
   calcAvailableSkillsFromVulnerabilities,
   calcAvailableSkillsFromRank,
+  calcAvailableSkillsFromQuickAssembly,
   calcUsedSkills,
   calcUsedSkillsFromSpecialAttacks,
   calcUsedSkillsFromSpells,
@@ -55,13 +53,6 @@ const SkillTableRow = ({ label, value, isHeader }) => (
   </TableRow>
 );
 
-function scrollToSection(sectionId) {
-  const el = document.getElementById(sectionId);
-  if (!el) return;
-  const top = el.getBoundingClientRect().top + window.scrollY - 72;
-  window.scrollTo({ top, behavior: "smooth" });
-}
-
 export default function ExplainSkillsSimplified({ npc }) {
   const { t } = useTranslate();
   const theme = useTheme();
@@ -72,6 +63,7 @@ export default function ExplainSkillsSimplified({ npc }) {
   const totalAvailableSkills = calcAvailableSkills(npc);
   const totalUsedSkills = calcUsedSkills(npc);
   const [anchorEl, setAnchorEl] = useState(null);
+  const isQuickAssembly = !!npc?.role && npc.role !== "custom";
 
   const handleClick = (event) => {
     setAnchorEl(anchorEl ? null : event.currentTarget);
@@ -83,19 +75,6 @@ export default function ExplainSkillsSimplified({ npc }) {
 
   const open = Boolean(anchorEl);
   const id = open ? "skills-popover" : undefined;
-
-  const navItems = [
-    { label: t("Sheet"), section: `npc-sheet-top-${npc?.id}` },
-    { label: t("Basic Info"), section: "edit-section-basics" },
-    { label: t("Affinities"), section: "edit-section-affinities" },
-    { label: t("Attacks"), section: "edit-section-attacks" },
-    { label: t("Spells"), section: "edit-section-spells" },
-    { label: t("Other Actions"), section: "edit-section-actions" },
-    { label: t("Special Rules"), section: "edit-section-special" },
-    { label: t("Rare Equipment"), section: "edit-section-raregear" },
-    { label: t("Notes"), section: "edit-section-notes" },
-    { label: t("Attack Chance"), section: "edit-section-attackchance" },
-  ];
 
   return (
     <ThemeProvider theme={theme}>
@@ -175,6 +154,21 @@ export default function ExplainSkillsSimplified({ npc }) {
           zIndex: theme.zIndex.appBar + 2,
         }}
       >
+        {isQuickAssembly && (
+          <Typography
+            variant="caption"
+            sx={{
+              display: "block",
+              px: 1.5,
+              py: 1,
+              maxWidth: 320,
+              color: "text.secondary",
+              borderBottom: `1px solid ${theme.palette.divider}`,
+            }}
+          >
+            {t("role_sp_unofficial_notice")}
+          </Typography>
+        )}
         <Box sx={{ display: "flex" }}>
           {/* SP breakdown table */}
           <Table size="small" sx={{ minWidth: "200px" }}>
@@ -191,6 +185,7 @@ export default function ExplainSkillsSimplified({ npc }) {
                 [t("Levels"), calcAvailableSkillsFromLevel],
                 [t("Vulnerabilities"), calcAvailableSkillsFromVulnerabilities],
                 [t("Rank"), calcAvailableSkillsFromRank],
+                [t("quick_assembly"), calcAvailableSkillsFromQuickAssembly],
               ].map(
                 ([innerLabel, calculator]) =>
                   calculator(npc) > 0 && (
@@ -241,57 +236,6 @@ export default function ExplainSkillsSimplified({ npc }) {
               )}
             </TableBody>
           </Table>
-
-          {/* Section nav */}
-          <Box
-            sx={{
-              display: "flex",
-              flexDirection: "column",
-              borderLeft: `1px solid ${theme.palette.divider}`,
-              minWidth: "120px",
-            }}
-          >
-            <Typography
-              sx={{
-                px: 1.5,
-                pt: 1,
-                pb: 0.5,
-                fontSize: "0.7rem",
-                fontWeight: "bold",
-                textTransform: "uppercase",
-                color: "text.secondary",
-                letterSpacing: "0.07em",
-              }}
-            >
-              {t("Go to")}
-            </Typography>
-            <Divider />
-            <List disablePadding sx={{ overflowY: "auto", flex: 1 }}>
-              {navItems.map(({ label, section }) => {
-                if (!document.getElementById(section)) return null;
-                return (
-                  <ListItemButton
-                    key={section}
-                    onClick={() => {
-                      handleClose();
-                      setTimeout(() => scrollToSection(section), 50);
-                    }}
-                    sx={{ py: 1.25, px: 1.5 }}
-                  >
-                    <ListItemText
-                      primary={label}
-                      slotProps={{
-                        primary: {
-                          fontSize: "0.9rem",
-                          fontWeight: 500,
-                        },
-                      }}
-                    />
-                  </ListItemButton>
-                );
-              })}
-            </List>
-          </Box>
         </Box>
       </Popover>
     </ThemeProvider>

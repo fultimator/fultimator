@@ -45,6 +45,7 @@ export const ShieldFormStateSchema = z.object({
   damageMeleeModifier: z.number().int().default(0),
   damageRangedModifier: z.number().int().default(0),
   isEquipped: z.boolean().optional(),
+  category: z.string().optional(),
 });
 
 export const ShieldPersistedSchema = ShieldSchema.extend(

@@ -11,6 +11,7 @@ import {
   Tooltip,
 } from "@mui/material";
 import JSZip from "jszip";
+import { stampDataType } from "../../libs/exportTransforms";
 import useDownload from "../../hooks/useDownload";
 import { useTranslate } from "../../translation/translate";
 import { Download } from "@mui/icons-material";
@@ -30,7 +31,7 @@ function ExportAllNPCs({ npcs, size, iconOnly, sx, buttonRef }) {
     setIsExporting(true);
     const zip = new JSZip();
     npcs.forEach((npc) => {
-      const jsonData = JSON.stringify(npc, null, 2);
+      const jsonData = JSON.stringify(stampDataType("npc", npc), null, 2);
       zip.file(`${npc.name.replace(/\s/g, "_").toLowerCase()}.json`, jsonData);
     });
 

@@ -1,3 +1,13 @@
+import { getNpcDefense } from "../npcs";
+import { BASIC_SPELLS_MP_SLOT, roleHasBasicSpells } from "./basics";
+import {
+  QA_BASIC_SPELLS_MP_ORIGIN,
+  QA_ROLE_HP_ORIGIN,
+  foldQaEffectsIntoBonuses,
+  qaRoleHpEffect,
+  removeQaEffect,
+  setQaEffect,
+} from "./effects";
 // Role seeds an NPC's four attribute dice from a level-based lookup; the NPC calc
 // then derives HP/MP/init/accuracy/damage from attributes + level + rank.
 
@@ -48,9 +58,18 @@ export const QA_ROLE_DEFAULTS = {
   brute: { hp: 10, def: 0, mDef: 0 },
   hunter: { hp: 0, def: 0, mDef: 0 },
   mage: { hp: 0, def: 1, mDef: 2 },
-  saboteur: { hp: 0, def: 1, mDef: 2 },
+  saboteur: { hp: 0, def: 2, mDef: 1 },
   sentinel: { hp: 0, def: 2, mDef: 1 },
   support: { hp: 10, def: 0, mDef: 0 },
+};
+
+export const QA_ROLE_VULNERABILITIES = {
+  brute: 2,
+  hunter: 1,
+  mage: 1,
+  saboteur: 1,
+  sentinel: 2,
+  support: 1,
 };
 
 export function getRoleHpBonus(role, level) {
@@ -154,13 +173,11 @@ export function attributesMatchRole(npc, role, level) {
       return false;
     }
   }
+  const hpBonus = (n) => Number(n?.resources?.hp?.bonus ?? n?.extra?.hp) || 0;
   return (
-    eq(npc?.extra?.hp, applied?.extra?.hp) &&
-    eq(npc?.extra?.def, applied?.extra?.def) &&
-    eq(npc?.extra?.mDef, applied?.extra?.mDef) &&
-    eq(npc?.resources?.hp?.bonus, applied?.resources?.hp?.bonus) &&
-    eq(npc?.derived?.def?.bonus, applied?.derived?.def?.bonus) &&
-    eq(npc?.derived?.mdef?.bonus, applied?.derived?.mdef?.bonus)
+    hpBonus(npc) === hpBonus(applied) &&
+    getNpcDefense(npc, "def").bonus === getNpcDefense(applied, "def").bonus &&
+    getNpcDefense(npc, "mdef").bonus === getNpcDefense(applied, "mdef").bonus
   );
 }
 
@@ -172,7 +189,18 @@ export function applyRole(npc, { role, level } = {}) {
   const next = { ...npc, role: nextRole, lvl: nextLvl };
 
   const target = getRoleAttributesForLevel(nextRole, nextLvl);
-  if (!target) return next;
+  if (!target) {
+    if (nextRole !== "custom") return next;
+    const folded = foldQaEffectsIntoBonuses(next);
+    delete folded.qaGrants;
+    if (folded.qaSelections?.[BASIC_SPELLS_MP_SLOT]) {
+      folded.qaSelections = {
+        ...folded.qaSelections,
+        [BASIC_SPELLS_MP_SLOT]: false,
+      };
+    }
+    return folded;
+  }
 
   const attributes = { ...next.attributes };
   for (const attr of ATTRS) {
@@ -180,17 +208,34 @@ export function applyRole(npc, { role, level } = {}) {
   }
 
   const defaults = getRoleDefaults(nextRole);
-  const hpBonus = getRoleHpBonus(nextRole, nextLvl);
-  const result = {
+  const hpBonus = getRoleHpBonus(nextRole, nextLvl) - defaults.hp;
+  let result = {
     ...next,
     attributes,
-    extra: {
-      ...next.extra,
-      hp: hpBonus,
+    qaGrants: {
+      hp: 0,
       def: defaults.def,
-      mDef: defaults.mDef,
+      mdef: defaults.mDef,
+      vulns: QA_ROLE_VULNERABILITIES[nextRole] ?? 0,
     },
   };
+  const extra = { ...next.extra };
+  if (next.resources) {
+    delete extra.hp;
+  } else {
+    extra.hp = hpBonus;
+  }
+  if (next.derived) {
+    delete extra.def;
+    delete extra.mDef;
+    delete extra.defOverride;
+    delete extra.mDefOverride;
+  } else {
+    extra.def = defaults.def;
+    extra.mDef = defaults.mDef;
+  }
+  if (Object.keys(extra).length > 0) result.extra = extra;
+  else delete result.extra;
 
   if (next.resources) {
     result.resources = {
@@ -209,6 +254,21 @@ export function applyRole(npc, { role, level } = {}) {
         next.derived.mdef?.override !== undefined
           ? next.derived.mdef
           : { ...next.derived.mdef, bonus: defaults.mDef },
+    };
+  }
+
+  result = removeQaEffect(result, QA_ROLE_HP_ORIGIN);
+  if (defaults.hp > 0) {
+    result = setQaEffect(result, qaRoleHpEffect(defaults.hp));
+  }
+  if (
+    !roleHasBasicSpells(nextRole) &&
+    result.qaSelections?.[BASIC_SPELLS_MP_SLOT]
+  ) {
+    result = removeQaEffect(result, QA_BASIC_SPELLS_MP_ORIGIN);
+    result.qaSelections = {
+      ...result.qaSelections,
+      [BASIC_SPELLS_MP_SLOT]: false,
     };
   }
 

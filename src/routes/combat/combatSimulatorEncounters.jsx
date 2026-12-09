@@ -77,6 +77,11 @@ import {
   getPendingPlayerMigrations,
   playerNeedsMigration,
 } from "../../libs/actor";
+import {
+  classifyNpcEntry,
+  upgradeEncounterNpcs,
+  withLegacyNpcFields,
+} from "../../libs/combat/encounterNpcRefs";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import ExpandLessIcon from "@mui/icons-material/ExpandLess";
 
@@ -157,6 +162,7 @@ const CombatSimEncounters = () => {
     useState(null);
   const [pendingMigrationAction, setPendingMigrationAction] =
     useState("continue");
+  const [npcLibraryNames, setNpcLibraryNames] = useState({});
   const [expandedMigrationActorId, setExpandedMigrationActorId] =
     useState(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
@@ -313,9 +319,20 @@ const CombatSimEncounters = () => {
     const pcs = Array.isArray(encounter?.selectedPCs)
       ? encounter.selectedPCs
       : [];
-    const npcCount = npcs.filter((npc) => npcNeedsMigration(npc)).length;
+    const restoreCount = npcs.filter((npc) => {
+      const kind = classifyNpcEntry(npc);
+      return kind === "reference" || kind === "damaged";
+    }).length;
+    const npcCount = npcs.filter(
+      (npc) => classifyNpcEntry(npc) === "snapshot" && npcNeedsMigration(npc),
+    ).length;
     const pcCount = pcs.filter((pc) => playerNeedsMigration(pc)).length;
-    return { npcCount, pcCount, total: npcCount + pcCount };
+    return {
+      npcCount,
+      pcCount,
+      restoreCount,
+      total: npcCount + pcCount + restoreCount,
+    };
   };
 
   const getPendingMigrationActors = (encounter) => {
@@ -326,14 +343,30 @@ const CombatSimEncounters = () => {
       ? encounter.selectedPCs
       : [];
     return [
-      ...npcs
-        .filter((npc) => npcNeedsMigration(npc))
-        .map((npc) => ({
-          id: `npc-${npc?.combatId ?? npc?.id ?? npc?.name ?? "unknown"}`,
-          kind: "NPC",
-          name: npc?.name || "Unnamed NPC",
-          migrations: getPendingNpcMigrations(npc),
-        })),
+      ...npcs.flatMap((npc) => {
+        const kind = classifyNpcEntry(npc);
+        if (kind === "reference" || kind === "damaged") {
+          return [
+            {
+              id: `npc-${npc?.combatId ?? npc?.id ?? "unknown"}`,
+              kind: "NPC",
+              name: npcLibraryNames[String(npc?.id)] || t("NPC reference"),
+              migrations: [t("Restore NPC from your NPC library")],
+            },
+          ];
+        }
+        if (kind === "snapshot" && npcNeedsMigration(npc)) {
+          return [
+            {
+              id: `npc-${npc?.combatId ?? npc?.id ?? npc?.name ?? "unknown"}`,
+              kind: "NPC",
+              name: npc?.name || "Unnamed NPC",
+              migrations: getPendingNpcMigrations(npc),
+            },
+          ];
+        }
+        return [];
+      }),
       ...pcs
         .filter((pc) => playerNeedsMigration(pc))
         .map((pc) => ({
@@ -344,6 +377,31 @@ const CombatSimEncounters = () => {
         })),
     ];
   };
+
+  useEffect(() => {
+    if (!pendingMigrationEncounter) return undefined;
+    if (getPendingMigrationCounts(pendingMigrationEncounter).restoreCount === 0)
+      return undefined;
+    let cancelled = false;
+    db.getDocs(db.query(db.collection("npc-personal")))
+      .then((docs) => {
+        if (cancelled) return;
+        const names = {};
+        (docs ?? []).forEach((npc) => {
+          if (!npc?.name) return;
+          if (npc.id) names[String(npc.id)] = npc.name;
+          if (npc.legacyId !== undefined && npc.legacyId !== null) {
+            const key = String(npc.legacyId);
+            if (!names[key]) names[key] = npc.name;
+          }
+        });
+        setNpcLibraryNames(names);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [pendingMigrationEncounter]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const handleNavigateToEncounter = (encounter) => {
     const pending = getPendingMigrationCounts(encounter);
@@ -366,11 +424,27 @@ const CombatSimEncounters = () => {
       ? encounter.selectedPCs
       : [];
     const stripUndefined = (obj) => JSON.parse(JSON.stringify(obj));
-    const nextNpcs = npcs.map((npc) =>
-      npcNeedsMigration(npc)
-        ? stripUndefined(applyNpcPostLoadTransforms(npc))
-        : npc,
-    );
+
+    let upgrade;
+    try {
+      upgrade = await upgradeEncounterNpcs(
+        encounter,
+        (npcId) => db.getDoc(db.doc("npc-personal", npcId)),
+        {
+          mapSnapshot: (npc) =>
+            npcNeedsMigration(npc)
+              ? stripUndefined(applyNpcPostLoadTransforms(npc))
+              : npc,
+          getLibrary: () => db.getDocs(db.query(db.collection("npc-personal"))),
+        },
+      );
+    } catch (e) {
+      console.error("Error resolving encounter NPCs:", e);
+      showNotification(t("Failed to migrate encounter actors."), "error");
+      throw e;
+    }
+
+    const nextNpcs = upgrade.selectedNPCs;
     const nextPcs = pcs.map((pc) =>
       playerNeedsMigration(pc)
         ? stripUndefined(applyPostLoadTransforms(pc))
@@ -379,18 +453,24 @@ const CombatSimEncounters = () => {
 
     const changed =
       JSON.stringify(nextNpcs) !== JSON.stringify(npcs) ||
-      JSON.stringify(nextPcs) !== JSON.stringify(pcs);
+      JSON.stringify(nextPcs) !== JSON.stringify(pcs) ||
+      JSON.stringify(upgrade.unresolvedNpcRefs) !==
+        JSON.stringify(encounter.unresolvedNpcRefs ?? []);
     if (!changed) {
       showNotification(t("No pending actor migrations in this encounter."));
       return;
     }
 
-    const updatedEncounter = {
-      ...encounter,
-      selectedNPCs: nextNpcs,
-      selectedPCs: nextPcs,
-      updatedAt: new Date().toISOString(),
-    };
+    const updatedEncounter = withLegacyNpcFields(
+      {
+        ...encounter,
+        selectedNPCs: nextNpcs,
+        selectedPCs: nextPcs,
+        updatedAt: new Date().toISOString(),
+      },
+      upgrade.unresolvedNpcRefs,
+      upgrade.legacyBackup,
+    );
 
     try {
       await db.setDoc(db.doc("encounters", encounter.id), updatedEncounter);
@@ -400,7 +480,19 @@ const CombatSimEncounters = () => {
       setEncounters((prev) =>
         prev.map((e) => (e.id === encounter.id ? updatedEncounter : e)),
       );
-      showNotification(t("Encounter actors migrated successfully."));
+      const unresolvedCount = upgrade.unresolvedNpcRefs.length;
+      const message = [
+        t("Encounter actors migrated successfully."),
+        upgrade.restoredCount
+          ? `${t("NPCs restored from your NPC library")}: ${upgrade.restoredCount}`
+          : null,
+        unresolvedCount
+          ? `${t("Some NPCs in this encounter could not be found.")} (${unresolvedCount})`
+          : null,
+      ]
+        .filter(Boolean)
+        .join(" ");
+      showNotification(message, unresolvedCount ? "warning" : "success");
     } catch (e) {
       console.error("Error migrating encounter actors:", e);
       showNotification(t("Failed to migrate encounter actors."), "error");
@@ -813,10 +905,12 @@ const CombatSimEncounters = () => {
             <>
               <Typography variant="body2" sx={{ mt: 1 }}>
                 {(() => {
-                  const { npcCount, pcCount } = getPendingMigrationCounts(
-                    pendingMigrationEncounter,
-                  );
-                  return `This encounter has actors pending migration (${npcCount} NPC, ${pcCount} PC).`;
+                  const { npcCount, pcCount, restoreCount } =
+                    getPendingMigrationCounts(pendingMigrationEncounter);
+                  const restoreText = restoreCount
+                    ? `, ${restoreCount} NPC to restore`
+                    : "";
+                  return `This encounter has actors pending migration (${npcCount} NPC, ${pcCount} PC${restoreText}).`;
                 })()}
               </Typography>
               <Typography variant="body2" sx={{ mt: 1, fontWeight: 700 }}>

@@ -31,18 +31,18 @@ export function TypeName({ type }) {
   );
 }
 
-export function TypeIcon({ type, disabled }) {
+export function TypeIcon({ type, disabled, size = undefined }) {
   return (
     <>
-      {type === "physical" && <PhysicalIcon disabled={disabled} />}
-      {type === "air" && <AirIcon disabled={disabled} />}
-      {type === "bolt" && <BoltIcon disabled={disabled} />}
-      {type === "dark" && <DarkIcon disabled={disabled} />}
-      {type === "earth" && <EarthIcon disabled={disabled} />}
-      {type === "fire" && <FireIcon disabled={disabled} />}
-      {type === "ice" && <IceIcon disabled={disabled} />}
-      {type === "light" && <LightIcon disabled={disabled} />}
-      {type === "poison" && <PoisonIcon disabled={disabled} />}
+      {type === "physical" && <PhysicalIcon disabled={disabled} size={size} />}
+      {type === "air" && <AirIcon disabled={disabled} size={size} />}
+      {type === "bolt" && <BoltIcon disabled={disabled} size={size} />}
+      {type === "dark" && <DarkIcon disabled={disabled} size={size} />}
+      {type === "earth" && <EarthIcon disabled={disabled} size={size} />}
+      {type === "fire" && <FireIcon disabled={disabled} size={size} />}
+      {type === "ice" && <IceIcon disabled={disabled} size={size} />}
+      {type === "light" && <LightIcon disabled={disabled} size={size} />}
+      {type === "poison" && <PoisonIcon disabled={disabled} size={size} />}
       {type === "untyped" && <UntypedIcon disabled={disabled} />}
     </>
   );

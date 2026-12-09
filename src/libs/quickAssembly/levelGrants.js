@@ -1,8 +1,10 @@
+import { getNpcDefense } from "../npcs";
+import { isRuleGrantApplied } from "./ruleGrants";
 // Quick Assembly level-up grants ("New skills and abilities" charts), as level-gated
 // slots per role.
 export const QA_LEVEL_GRANTS = {
   brute: [
-    { level: 10, kind: "resistance", count: 2, note: "other than physical" },
+    { level: 10, kind: "resistance", count: 2 },
     { level: 20, kind: "roleSkill", count: 1 },
     { level: 30, kind: "immunity", count: 1 },
     { level: 40, kind: "roleSkill", count: 1 },
@@ -15,14 +17,20 @@ export const QA_LEVEL_GRANTS = {
     {
       level: 30,
       kind: "attackMod",
-      text: "role_grant_attackmod_ignore_resistances",
+      text: "role_grant_attackmod_ignore_res_crisis",
+      effect: "ignoreResCrisis",
     },
     { level: 40, kind: "roleSkill", count: 1 },
     { level: 50, kind: "resistance", count: 2 },
     { level: 60, kind: "roleSkill", count: 1 },
   ],
   mage: [
-    { level: 10, kind: "attackMod", text: "role_grant_attackmod_target_mdef" },
+    {
+      level: 10,
+      kind: "attackMod",
+      text: "role_grant_attackmod_normal_mdef",
+      effect: "normalMdef",
+    },
     { level: 20, kind: "roleSkill", count: 1 },
     { level: 30, kind: "immunity", count: 1 },
     { level: 40, kind: "roleSkill", count: 1 },
@@ -35,7 +43,8 @@ export const QA_LEVEL_GRANTS = {
     {
       level: 30,
       kind: "attackMod",
-      text: "role_grant_attackmod_ignore_resistances",
+      text: "role_grant_attackmod_ignore_res_not_crisis",
+      effect: "ignoreResNotCrisis",
     },
     { level: 40, kind: "roleSkill", count: 1 },
     { level: 50, kind: "immunity", count: 1 },
@@ -106,6 +115,7 @@ export const COUNTABLE_GRANT_KINDS = new Set([
   "magicBonus",
   "accuracyOrMagic",
   "defBonus",
+  "attackMod",
 ]);
 
 export function isGrantCountable(grant) {
@@ -148,9 +158,11 @@ export function isGrantApplied(grant, npc) {
       );
     case "defBonus":
       return (
-        (npc?.extra?.def ?? 0) >= (grant.def ?? 0) &&
-        (npc?.extra?.mDef ?? 0) >= (grant.mdef ?? 0)
+        getNpcDefense(npc, "def").bonus >= (grant.def ?? 0) &&
+        getNpcDefense(npc, "mdef").bonus >= (grant.mdef ?? 0)
       );
+    case "attackMod":
+      return isRuleGrantApplied(npc, grant);
     default:
       return false;
   }

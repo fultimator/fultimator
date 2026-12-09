@@ -1,4 +1,5 @@
 import { Typography } from "@mui/material";
+import { useCustomTheme } from "/src/hooks/useCustomTheme";
 
 export default function Diamond({ color }) {
   if (!color) {
@@ -28,4 +29,9 @@ export default function Diamond({ color }) {
       </svg>
     </Typography>
   );
+}
+
+export function ThemedDiamond() {
+  const theme = useCustomTheme();
+  return <Diamond color={theme.primary} />;
 }

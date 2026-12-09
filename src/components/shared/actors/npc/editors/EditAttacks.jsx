@@ -49,6 +49,8 @@ import { TypeName } from "/src/components/types";
 import { MeleeIcon, DistanceIcon } from "/src/components/icons";
 import { OpenBracket, CloseBracket } from "/src/components/Bracket";
 import ItemRowCard from "/src/components/shared/common/ItemRowCard";
+import QaLinkIcon from "./QaLinkIcon";
+import { ThemedDiamond } from "/src/components/Diamond";
 
 const ATTR_SHORT = {
   dexterity: "DEX",
@@ -465,6 +467,7 @@ export default function EditAttacks({ npc, setNpc }) {
                       >
                         {attack.name || t("(unnamed)")}
                       </Typography>
+                      <QaLinkIcon npc={npc} item={attack} />
                     </Box>
                   }
                   subtitle={
@@ -473,9 +476,8 @@ export default function EditAttacks({ npc, setNpc }) {
                       {attr1}+{attr2}
                       <CloseBracket />
                       {accBonus !== 0 &&
-                        `${accBonus > 0 ? "+" : ""}${accBonus}`}
-                      {" ⬥ "}
-                      <OpenBracket />
+                        `${accBonus > 0 ? "+" : ""}${accBonus}`}{" "}
+                      <ThemedDiamond /> <OpenBracket />
                       {hrZero ? "HR0" : "HR+"}
                       {dmgValue}
                       <CloseBracket />

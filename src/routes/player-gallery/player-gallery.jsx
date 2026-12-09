@@ -1,3 +1,4 @@
+import { getClassHeroic } from "/src/libs/player/classHeroics";
 import { selectedToggleSx } from "../../components/common/selectedToggleSx";
 import { useState, useRef, useEffect, useMemo, useDeferredValue } from "react";
 import HelpFeedbackDialog from "../../components/appbar/HelpFeedbackDialog";
@@ -126,6 +127,7 @@ import MnemosphereCreateDialog from "/src/libs/player/MnemosphereCreateDialog";
 import {
   canonicalizeForTransfer,
   normalizeOwnershipForTarget,
+  stampDataType,
 } from "../../libs/exportTransforms";
 
 const toolButtonSx = {
@@ -418,7 +420,7 @@ function Personal() {
           if (a.skillName > b.skillName) return 1;
           return 0;
         }),
-        heroic: classDef.heroic || { name: "", description: "" },
+        heroic: getClassHeroic(classDef),
         spells: classDef.spells || [],
         isHomebrew: false,
       }));
@@ -656,7 +658,7 @@ function Personal() {
       const canonical = canonicalizeForTransfer("pc", p);
       zip.file(
         `${uniqueFilename(p.name)}.json`,
-        JSON.stringify(canonical, null, 2),
+        JSON.stringify(stampDataType("pc", canonical), null, 2),
       );
     });
     const content = await zip.generateAsync({ type: "blob" });

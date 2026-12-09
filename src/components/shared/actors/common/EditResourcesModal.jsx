@@ -81,7 +81,7 @@ export default function EditResourcesModal({
 
   const [amountLocal, setAmountLocal] = useState("");
   const [modeLocal, setModeLocal] = useState("heal");
-  const [damageTypeLocal, setDamageTypeLocal] = useState("physical");
+  const [damageTypeLocal, setDamageTypeLocal] = useState("untyped");
   const [isGuardingLocal, setIsGuardingLocal] = useState(false);
 
   const amountValue = amount ?? amountLocal;
@@ -287,7 +287,7 @@ export default function EditResourcesModal({
       isGuarding: guardingValue,
     });
     if (!onAmountChange) setAmountLocal("");
-    if (!onDamageTypeChange) setDamageTypeLocal("physical");
+    if (!onDamageTypeChange) setDamageTypeLocal("untyped");
     if (!onGuardingChange) setIsGuardingLocal(false);
     onClose();
   };

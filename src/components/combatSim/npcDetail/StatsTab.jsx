@@ -17,7 +17,7 @@ import {
   UpResourceIcon,
 } from "/src/components/icons";
 import { newShade } from "/src/libs/playerCalculations";
-import { villainUltimaMax } from "/src/routes/combat/combatSimulator";
+import { villainUltimaMax } from "../../../libs/combat/npcCombatStats";
 import {
   useAnimatedDeltaPercent,
   getDeltaOverlaySx,

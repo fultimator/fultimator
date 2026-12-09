@@ -22,6 +22,7 @@ import {
   passiveGroupLabels,
 } from "/src/forms/rendering/config/shared/behaviorFields";
 import { summarizeEffectChanges } from "./effectChangeSummary";
+import { EffectChangeSummary } from "../NpcEffects";
 
 const NO_TABS = [];
 
@@ -36,7 +37,11 @@ function EffectSubtitle({ effect, t }) {
       variant="body2"
       sx={{ color: "text.secondary", whiteSpace: "nowrap" }}
     >
-      {summary || t("effect_no_bonuses")}
+      {summary ? (
+        <EffectChangeSummary effect={effect} themed />
+      ) : (
+        t("effect_no_bonuses")
+      )}
     </Typography>
   );
 }

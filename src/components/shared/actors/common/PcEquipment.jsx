@@ -1319,9 +1319,13 @@ const FullTransformingPair = memo(function FullTransformingPair({
           equipType: "custom-weapon",
         }
       : {
-          name: cw.secondWeaponName || `${cw.name} (Alt)`,
-          category: cw.secondSelectedCategory || "weapon_category_brawling",
-          range: cw.secondSelectedRange || "weapon_range_melee",
+          name: cw.secondName || cw.secondWeaponName || `${cw.name} (Alt)`,
+          category:
+            cw.secondCategory ||
+            cw.secondSelectedCategory ||
+            "weapon_category_brawling",
+          range:
+            cw.secondRange || cw.secondSelectedRange || "weapon_range_melee",
           accuracy: cw.secondAccuracy ?? cw.accuracy,
           damage: cw.secondDamage ?? cw.damage,
           martial,
@@ -1860,21 +1864,26 @@ export default function PcEquipment({
     const isSecondary =
       forceSecondary !== null ? forceSecondary : cw.activeForm === "secondary";
     const name = isSecondary
-      ? cw.secondWeaponName || `${cw.name} (Transforming)`
+      ? cw.secondName || cw.secondWeaponName || `${cw.name} (Transforming)`
       : cw.name;
     const accuracy = isSecondary
       ? (cw.secondAccuracy ?? cw.accuracy)
       : cw.accuracy;
     const damage = isSecondary ? (cw.secondDamage ?? cw.damage) : cw.damage;
-    const category = isSecondary ? cw.secondSelectedCategory : cw.category;
+    const category = isSecondary
+      ? (cw.secondCategory ?? cw.secondSelectedCategory)
+      : cw.category;
     const quality = isSecondary ? cw.secondQuality : cw.quality;
     const martialCustomizations = [
       "weapon_customization_quick",
       "weapon_customization_magicdefenseboost",
       "weapon_customization_powerful",
     ];
+    const range = isSecondary
+      ? (cw.secondRange ?? cw.secondSelectedRange)
+      : cw.range;
     const customizations = isSecondary
-      ? asArray(cw.secondCurrentCustomizations)
+      ? asArray(cw.secondCustomizations ?? cw.secondCurrentCustomizations)
       : asArray(cw.customizations);
     const isMartial = customizations.some((c) =>
       martialCustomizations.includes(c.name),
@@ -1890,12 +1899,8 @@ export default function PcEquipment({
       prec: accuracy?.value ?? 0,
       type: damage?.type || "physical",
       hands: 2,
-      melee:
-        (isSecondary ? cw.secondSelectedRange : cw.range) ===
-        "weapon_range_melee",
-      ranged:
-        (isSecondary ? cw.secondSelectedRange : cw.range) ===
-        "weapon_range_ranged",
+      melee: range === "melee" || range === "weapon_range_melee",
+      ranged: range === "ranged" || range === "weapon_range_ranged",
       martial: isMartial,
       cost: cw.cost || 300,
       isEquipped: cw.isEquipped,

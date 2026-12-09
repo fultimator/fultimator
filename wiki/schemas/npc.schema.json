@@ -45,6 +45,23 @@
     "rank": {
       "type": "string"
     },
+    "qaGrants": {
+      "type": "object",
+      "properties": {
+        "hp": {
+          "type": "number"
+        },
+        "def": {
+          "type": "number"
+        },
+        "mdef": {
+          "type": "number"
+        },
+        "vulns": {
+          "type": "number"
+        }
+      }
+    },
     "qaSelections": {
       "type": "object",
       "propertyNames": {
@@ -302,6 +319,9 @@
           },
           "_qaAdded": {
             "type": "boolean"
+          },
+          "_qaSlot": {
+            "type": ["string", "null"]
           }
         },
         "required": ["name"],
@@ -342,6 +362,30 @@
           },
           "effect": {
             "type": "string"
+          },
+          "clocks": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "sections": {
+                  "type": "integer",
+                  "minimum": 2,
+                  "maximum": 12
+                },
+                "state": {
+                  "type": "array",
+                  "items": {
+                    "type": "boolean"
+                  }
+                },
+                "name": {
+                  "default": "",
+                  "type": "string"
+                }
+              },
+              "required": ["sections", "state"]
+            }
           }
         },
         "required": ["name"]
@@ -704,6 +748,12 @@
           "items": {
             "$ref": "#/$defs/__schema6"
           }
+        },
+        "_qaAdded": {
+          "type": "boolean"
+        },
+        "_qaSlot": {
+          "type": ["string", "null"]
         }
       },
       "required": ["name"],

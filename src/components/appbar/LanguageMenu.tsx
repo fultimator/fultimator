@@ -2,6 +2,9 @@ import React, { useRef, useState } from "react";
 import { Menu, MenuItem, ListItemIcon, ListItemText } from "@mui/material";
 import LanguageIcon from "@mui/icons-material/Language";
 import { languageOptions, useTranslate } from "../../translation/translate";
+import { useThemeStore } from "../../store/themeStore";
+import { globalConfirm } from "../../utility/globalConfirm";
+import { bypassUnloadPrompt } from "../../hooks/usePrompt";
 
 const LanguageMenu = () => {
   const { t } = useTranslate();
@@ -19,21 +22,21 @@ const LanguageMenu = () => {
     useRef(localStorage.getItem("selectedLanguage")).current ?? "en";
 
   const handleLanguageChange = async (languageCode: string) => {
-    await localStorage.setItem("selectedLanguage", languageCode);
+    handleClose();
+    if (languageCode === selectedLanguage) return;
 
-    if (window.location.href.includes("npc-gallery")) {
-      if (
-        window.confirm(
-          t(
-            "Switching language will clear out all your unsaved progress, would you like to continue?",
-          ),
-        )
-      ) {
-        window.location.reload();
-      } else return;
-    } else {
-      window.location.reload();
+    if (useThemeStore.getState().unsavedChanges) {
+      const confirmed = await globalConfirm(
+        t(
+          "Switching language will clear out all your unsaved progress, would you like to continue?",
+        ),
+      );
+      if (!confirmed) return;
     }
+
+    localStorage.setItem("selectedLanguage", languageCode);
+    bypassUnloadPrompt();
+    window.location.reload();
   };
 
   return (

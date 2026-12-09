@@ -184,9 +184,9 @@ export function CustomWeaponPreviewCard({ formState, ctx }) {
         mDefModifier: parseInt(formState.mDefModifier) || 0,
         slots,
         slotted,
-        secondWeaponName: formState.secondWeaponName,
-        secondSelectedCategory: formState.secondSelectedCategory,
-        secondSelectedRange: formState.secondSelectedRange,
+        secondName: formState.secondWeaponName,
+        secondCategory: formState.secondSelectedCategory,
+        secondRange: formState.secondSelectedRange,
         secondAccuracy: hasTransforming
           ? {
               attr1: secondSelectedAccuracyCheck.attr1,

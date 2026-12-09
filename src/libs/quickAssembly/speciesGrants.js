@@ -1,9 +1,38 @@
 import { npcSpells } from "../npcSpells";
+import { spellList } from "../classes";
+import { t } from "../../translation/translate";
 import { backfillIds } from "../actor/itemIds";
 import { STATUS_EFFECTS } from "./constants";
+import { QA_SPECIES_HP_ORIGIN, findQaEffect, removeQaEffect } from "./effects";
+
+function toNpcSpell(spell) {
+  return {
+    fuid: spell.fuid,
+    itemType: "spell",
+    spellType: "npc",
+    name: t(spell.name, undefined, true),
+    accuracy: { ...spell.accuracy },
+    isOffensive: !!spell.isOffensive,
+    damage: spell.damage
+      ? { ...spell.damage }
+      : { value: 0, type: "physical", hrZero: false },
+    cost: { ...spell.cost },
+    maxTargets: spell.maxTargets,
+    targetDescription: t(spell.targetDescription ?? "", undefined, true),
+    duration: t(spell.duration ?? "", undefined, true),
+    range: spell.range ?? "ranged",
+    effect: spell.description ? t(spell.description, undefined, true) : "",
+    description: "",
+  };
+}
 
 export function findOfficialSpell(fuid) {
-  return npcSpells.find((s) => s.fuid === fuid) ?? null;
+  const npcSpell = npcSpells.find((s) => s.fuid === fuid);
+  if (npcSpell) return npcSpell;
+  const pcSpell = spellList.find(
+    (s) => s.fuid === fuid && (!s.spellType || s.spellType === "default"),
+  );
+  return pcSpell ? toNpcSpell(pcSpell) : null;
 }
 
 export function resolveSpellOptions(fuids = []) {
@@ -62,7 +91,7 @@ export function clearSpeciesOptionPicks(npc, speciesStep) {
     if (isSpeciesSlot(key)) delete qaSelections[key];
   }
   return {
-    ...npc,
+    ...removeQaEffect(npc, QA_SPECIES_HP_ORIGIN),
     special: stripSpecies(npc.special),
     actions: stripSpecies(npc.actions),
     immunities,
@@ -92,10 +121,7 @@ export function isSpeciesGrantApplied(grant, npc, opts = {}) {
       return options.filter((s) => npc?.immunities?.[s]).length >= need;
     }
     case "hp":
-      return (
-        (npc?.resources?.hp?.bonus ?? npc?.extra?.hp ?? 0) >=
-        (grant.amount ?? 10)
-      );
+      return !!findQaEffect(npc, QA_SPECIES_HP_ORIGIN);
     case "spell":
       return (grant.fuids ?? []).some((fuid) => npcHasSpell(npc, fuid));
     case "replaceAffinity": {

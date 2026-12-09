@@ -16,6 +16,7 @@ import {
 import { useTranslate, t as staticT } from "/src/translation/translate";
 import SectionCard from "/src/components/shared/actors/common/SectionCard";
 import ItemRowCard from "/src/components/shared/common/ItemRowCard";
+import QaLinkIcon from "./QaLinkIcon";
 import { TabbedSchemaFormRenderer } from "/src/forms/rendering/TabbedSchemaFormRenderer";
 import {
   npcSpellFieldConfig,
@@ -51,6 +52,7 @@ import {
 import { TypeName } from "/src/components/types";
 import { SpellIcon, OffensiveSpellIcon } from "/src/components/icons";
 import { OpenBracket, CloseBracket } from "/src/components/Bracket";
+import { ThemedDiamond } from "/src/components/Diamond";
 
 const ATTR_SHORT = {
   dexterity: "DEX",
@@ -500,6 +502,7 @@ export default function EditSpells({ npc, setNpc }) {
                       >
                         {spell.name || t("(unnamed)")}
                       </Typography>
+                      <QaLinkIcon npc={npc} item={spell} />
                       {spell.isOffensive && <OffensiveSpellIcon />}
                     </Box>
                   }
@@ -511,14 +514,12 @@ export default function EditSpells({ npc, setNpc }) {
                           {attr1}+{attr2}
                           <CloseBracket />
                           {accBonus !== 0 &&
-                            `${accBonus > 0 ? "+" : ""}${accBonus}`}
-                          {" ⬥ "}
-                          <OpenBracket />
+                            `${accBonus > 0 ? "+" : ""}${accBonus}`}{" "}
+                          <ThemedDiamond /> <OpenBracket />
                           {hrZero ? "HR0" : "HR+"}
                           {dmgValue}
                           <CloseBracket />
-                          <TypeName type={dmgType} />
-                          {" ⬥ "}
+                          <TypeName type={dmgType} /> <ThemedDiamond />{" "}
                         </>
                       )}
                       {mpStr}
