@@ -1,4 +1,11 @@
-import { app, Menu, BrowserWindow, dialog } from "electron";
+import {
+  app,
+  Menu,
+  BrowserWindow,
+  clipboard,
+  dialog,
+  type MenuItemConstructorOptions,
+} from "electron";
 import path from "node:path";
 import fs from "fs";
 import { fileURLToPath } from "node:url";
@@ -108,6 +115,44 @@ export function createAppMenu(mainWindow: BrowserWindow) {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const menu = Menu.buildFromTemplate(template as any);
   Menu.setApplicationMenu(menu);
+}
+
+export function createContextMenu(mainWindow: BrowserWindow) {
+  mainWindow.webContents.on("context-menu", (_event, params) => {
+    const { isEditable, editFlags, selectionText, linkURL } = params;
+    const groups: MenuItemConstructorOptions[][] = [];
+
+    if (/^(https?|mailto):/i.test(linkURL)) {
+      groups.push([
+        { label: "Copy Link", click: () => clipboard.writeText(linkURL) },
+      ]);
+    }
+
+    if (isEditable) {
+      groups.push(
+        [
+          { role: "undo", enabled: editFlags.canUndo },
+          { role: "redo", enabled: editFlags.canRedo },
+        ],
+        [
+          { role: "cut", enabled: editFlags.canCut },
+          { role: "copy", enabled: editFlags.canCopy },
+          { role: "paste", enabled: editFlags.canPaste },
+          { role: "delete", enabled: editFlags.canDelete },
+          { role: "selectAll", enabled: editFlags.canSelectAll },
+        ],
+      );
+    } else if (selectionText.trim()) {
+      groups.push([{ role: "copy" }]);
+    }
+
+    if (groups.length === 0) return;
+
+    const template = groups.flatMap((group, i) =>
+      i === 0 ? group : [{ type: "separator" as const }, ...group],
+    );
+    Menu.buildFromTemplate(template).popup({ window: mainWindow });
+  });
 }
 
 export function showAboutDialog(mainWindow: BrowserWindow) {
