@@ -30,6 +30,8 @@ import {
   GiRose,
 } from "react-icons/gi";
 import { t } from "../../translation/translate";
+import { useDatabase } from "../../hooks/useDatabase";
+import { parseRoom } from "../roller/rooms";
 
 function BaseActorSelector({
   filterText,
@@ -115,6 +117,68 @@ function rankText(rank) {
   return rankMap[rank] || "";
 }
 
+function AddSharedPc({ onAdd }) {
+  const cloudDb = useDatabase("cloud");
+  const [input, setInput] = useState("");
+  const [error, setError] = useState("");
+  const [adding, setAdding] = useState(false);
+  const playerId = parseRoom(input);
+
+  const addPlayer = async (event) => {
+    event.preventDefault();
+    if (!playerId || adding) return;
+    setAdding(true);
+    try {
+      const player = await cloudDb.getDoc(
+        cloudDb.doc("player-personal", playerId),
+      );
+      if (player) {
+        onAdd(player);
+        setInput("");
+      } else {
+        setError(t("Player not found."));
+      }
+    } catch (e) {
+      console.error(e);
+      setError(t("Could not load this player."));
+    } finally {
+      setAdding(false);
+    }
+  };
+
+  return (
+    <Box
+      component="form"
+      onSubmit={addPlayer}
+      sx={{ display: "flex", alignItems: "flex-start", gap: 1, mb: 2 }}
+    >
+      <TextField
+        label={t("Add by link or ID")}
+        size="small"
+        value={input}
+        onChange={(e) => {
+          setInput(e.target.value);
+          setError("");
+        }}
+        error={Boolean(error)}
+        helperText={error}
+        sx={{ flex: 1, minWidth: 0 }}
+        slotProps={{
+          htmlInput: { autoCapitalize: "none", spellCheck: false },
+        }}
+      />
+      <Button
+        type="submit"
+        variant="contained"
+        disabled={!playerId || adding}
+        sx={{ height: 40 }}
+      >
+        {t("Add")}
+      </Button>
+    </Box>
+  );
+}
+
 export function PcSelector({ playerList = [], handleSelectPC, loading }) {
   const [filterText, setFilterText] = useState("");
   const filteredList = playerList.filter(
@@ -124,29 +188,32 @@ export function PcSelector({ playerList = [], handleSelectPC, loading }) {
   );
 
   return (
-    <BaseActorSelector
-      filterText={filterText}
-      onFilterTextChange={setFilterText}
-      items={filteredList}
-      loading={loading}
-      emptyText={`${t("No players found")}.`}
-      onSelectItem={handleSelectPC}
-      getItemKey={(player) => player.id}
-      renderPrimary={(player) => (
-        <Typography variant="h5" sx={{ fontWeight: "bold" }}>
-          {player.name}
-        </Typography>
-      )}
-      renderSecondary={(player) => (
-        <Typography
-          variant="body2"
-          component="span"
-          sx={{ color: "text.secondary", fontFamily: "Antonio" }}
-        >
-          {t("Level")}: {player.lvl ?? "?"}
-        </Typography>
-      )}
-    />
+    <Box sx={{ display: "flex", flexDirection: "column", minHeight: 0 }}>
+      <AddSharedPc onAdd={handleSelectPC} />
+      <BaseActorSelector
+        filterText={filterText}
+        onFilterTextChange={setFilterText}
+        items={filteredList}
+        loading={loading}
+        emptyText={`${t("No players found")}.`}
+        onSelectItem={handleSelectPC}
+        getItemKey={(player) => player.id}
+        renderPrimary={(player) => (
+          <Typography variant="h5" sx={{ fontWeight: "bold" }}>
+            {player.name}
+          </Typography>
+        )}
+        renderSecondary={(player) => (
+          <Typography
+            variant="body2"
+            component="span"
+            sx={{ color: "text.secondary", fontFamily: "Antonio" }}
+          >
+            {t("Level")}: {player.lvl ?? "?"}
+          </Typography>
+        )}
+      />
+    </Box>
   );
 }
 

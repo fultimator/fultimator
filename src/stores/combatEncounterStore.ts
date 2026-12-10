@@ -94,12 +94,13 @@ function buildRuntimeActors(
   for (const pc of pcs) {
     const combatId = pc.combatId as string;
     const combatStats = pc.combatStats as Record<string, unknown> | undefined;
+    const stats = pc.stats as { ip?: { current?: number } } | undefined;
     result[combatId] = createRuntimeActor(
       combatId,
       "pc" as RuntimeActorSource,
       (combatStats?.currentHp as number) ?? 0,
       (combatStats?.currentMp as number) ?? 0,
-      (combatStats?.currentIp as number) ?? 0,
+      (combatStats?.currentIp as number) ?? stats?.ip?.current ?? 0,
     );
   }
 

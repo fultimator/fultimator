@@ -65,6 +65,9 @@ const DamageHealDialog = ({
     );
   };
   const resolveMax = (key) => {
+    if (clickedEntityType === "pc" && (key === "hp" || key === "mp")) {
+      return npcClicked?.stats?.[key]?.max ?? resolveCurrent(key);
+    }
     if (key === "hp") {
       const calc = calcHP(npcClicked);
       return calc > 0

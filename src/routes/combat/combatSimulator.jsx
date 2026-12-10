@@ -955,6 +955,11 @@ const CombatSim = ({ user, setIsDirty, isDirty }) => {
               maxHp,
               currentMp: normalizedPlayer.stats?.mp?.current ?? maxMp,
               maxMp,
+              currentIp:
+                normalizedPlayer.stats?.ip?.current ??
+                normalizedPlayer.stats?.ip?.max ??
+                0,
+              currentFp: normalizedPlayer.info?.fabulapoints ?? 0,
               turns: [false],
               statusEffects: [],
               combatNotes: "",
