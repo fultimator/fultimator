@@ -1,8 +1,9 @@
 import { selectedToggleSx } from "../common/selectedToggleSx";
 import React, { useEffect, useState } from "react";
-import { useLocation } from "react-router";
+import { useLocation, useNavigate } from "react-router";
 import {
   Box,
+  Button,
   Divider,
   Drawer,
   IconButton,
@@ -10,11 +11,13 @@ import {
   MenuItem,
   ListItemIcon,
   ListItemText,
+  TextField,
   Tooltip,
   Typography,
   useMediaQuery,
 } from "@mui/material";
 import {
+  Add as AddIcon,
   GroupAdd as GroupAddIcon,
   Bookmark as BookmarkIcon,
   ChatBubbleOutlineOutlined as ChatBubbleOutlineIcon,
@@ -62,6 +65,9 @@ import {
   rollerChannelId,
   useRollerChatStore,
 } from "../../stores/rollerChatStore";
+import { useDatabaseContext } from "../../context/useDatabaseContext";
+import { SignIn } from "../auth";
+import { parseRoom } from "../roller/rooms";
 
 const FILTER_OPTIONS: { kind: ChatVisibleKind; label: string }[] = [
   { kind: "logs", label: "Combat Logs" },
@@ -72,6 +78,7 @@ const FILTER_OPTIONS: { kind: ChatVisibleKind; label: string }[] = [
 const ChatPanelHeader: React.FC = () => {
   const [channelAnchor, setChannelAnchor] = useState<null | HTMLElement>(null);
   const [filterAnchor, setFilterAnchor] = useState<null | HTMLElement>(null);
+  const [joinOpen, setJoinOpen] = useState(false);
 
   const activeChannelId = useChatChannelStore((s) => s.activeChannelId);
   const encounterChannelLabel = useChatChannelStore(
@@ -83,127 +90,239 @@ const ChatPanelHeader: React.FC = () => {
   const encounterChatId = useEncounterChatStore((s) => s.encounterId);
 
   const rollerScope = useRollerChatStore((s) => s.scope);
+  const joinedRoom = useRollerChatStore((s) => s.joinedRoom);
+  const setJoinedRoom = useRollerChatStore((s) => s.setJoinedRoom);
+  const { dbMode, cloudUser } = useDatabaseContext();
+  const { pathname } = useLocation();
+  const navigate = useNavigate();
+  const [roomInput, setRoomInput] = useState("");
+  const nextRoom = parseRoom(roomInput);
 
-  const room = rollerScope
-    ? { id: rollerChannelId(rollerScope), label: rollerScope }
-    : encounterChannelLabel && encounterChatId
-      ? { id: `encounter:${encounterChatId}`, label: encounterChannelLabel }
-      : null;
-  const inRoom = room !== null && activeChannelId === room.id;
+  const channels = [
+    ...(encounterChannelLabel && encounterChatId
+      ? [{ id: `encounter:${encounterChatId}`, label: encounterChannelLabel }]
+      : []),
+    ...(rollerScope
+      ? [{ id: rollerChannelId(rollerScope), label: rollerScope }]
+      : []),
+  ];
+  const activeChannel = channels.find((c) => c.id === activeChannelId);
+  const inRoom = activeChannel !== undefined;
+
+  const joinRoom = () => {
+    if (!nextRoom) return;
+    setJoinedRoom(nextRoom);
+    if (nextRoom === rollerScope) {
+      setActiveChannel(rollerChannelId(nextRoom));
+    }
+    if (pathname.startsWith("/roller/") && dbMode === "cloud") {
+      navigate(`/roller/${encodeURIComponent(nextRoom)}`);
+    }
+    setRoomInput("");
+    setJoinOpen(false);
+  };
+
+  const leaveRoom = () => {
+    if (joinedRoom === rollerScope) setJoinedRoom(null);
+    if (pathname.startsWith("/roller/") && dbMode === "cloud") {
+      navigate("/roller");
+    }
+    setChannelAnchor(null);
+  };
+
   const isFiltered = visibleKinds.length < FILTER_OPTIONS.length;
 
   return (
-    <Box
-      sx={{
-        display: "flex",
-        alignItems: "center",
-        px: 1,
-        py: 1,
-        borderBottom: "1px solid",
-        borderColor: "divider",
-        gap: 0.5,
-      }}
-    >
-      {room ? (
-        <>
-          <Tooltip title={inRoom ? `Channel: ${room.label}` : "Channel: All"}>
-            <IconButton
-              size="small"
-              onClick={(e) => setChannelAnchor(e.currentTarget)}
-              sx={(theme) => ({
-                borderRadius: 1,
-                height: 30,
-                minWidth: 0,
-                padding: 0,
-                px: 0.75,
-                gap: 0.25,
-                fontSize: "0.7rem",
-                fontWeight: 700,
-                color: inRoom ? "text.primary" : "text.secondary",
-                border: `1px solid ${inRoom ? theme.palette.text.primary : theme.palette.divider}`,
-                "&:hover": { backgroundColor: "action.hover" },
-              })}
-            >
-              <ChannelIcon sx={{ fontSize: 14 }} />
-              <Box
-                component="span"
-                sx={{ fontSize: "0.7rem", fontWeight: 700, lineHeight: 1 }}
-              >
-                {inRoom ? room.label : "All"}
-              </Box>
-            </IconButton>
-          </Tooltip>
-          <Menu
-            anchorEl={channelAnchor}
-            open={Boolean(channelAnchor)}
-            onClose={() => setChannelAnchor(null)}
-          >
-            <MenuItem
-              selected={!inRoom}
-              onClick={() => {
-                setActiveChannel("global");
-                setChannelAnchor(null);
-              }}
-            >
-              All Channels
-            </MenuItem>
-            <MenuItem
-              selected={inRoom}
-              onClick={() => {
-                setActiveChannel(room.id);
-                setChannelAnchor(null);
-              }}
-            >
-              {room.label}
-            </MenuItem>
-          </Menu>
-        </>
-      ) : (
-        <Typography
-          variant="caption"
-          color="text.secondary"
-          sx={{ px: 0.5, fontWeight: 600 }}
-        >
-          Chat
-        </Typography>
-      )}
-
-      <Box sx={{ flex: 1 }} />
-
-      <Tooltip title="Filter messages">
-        <IconButton
-          size="small"
-          onClick={(e) => setFilterAnchor(e.currentTarget)}
-          sx={(theme) => ({
-            borderRadius: 1,
-            width: 30,
-            height: 30,
-            color: isFiltered ? "primary.main" : "text.secondary",
-            border: `1px solid ${isFiltered ? theme.palette.primary.main : theme.palette.divider}`,
-          })}
-        >
-          <FilterListIcon sx={{ fontSize: 16 }} />
-        </IconButton>
-      </Tooltip>
-      <Menu
-        anchorEl={filterAnchor}
-        open={Boolean(filterAnchor)}
-        onClose={() => setFilterAnchor(null)}
+    <>
+      <Box
+        sx={{
+          display: "flex",
+          alignItems: "center",
+          px: 1,
+          py: 1,
+          borderBottom: "1px solid",
+          borderColor: "divider",
+          gap: 0.5,
+        }}
       >
-        {FILTER_OPTIONS.map(({ kind, label }) => (
-          <MenuItem key={kind} onClick={() => toggleVisibleKind(kind)} dense>
-            <ListItemIcon sx={{ minWidth: 32 }}>
-              {visibleKinds.includes(kind) ? (
-                <CheckBoxIcon fontSize="small" color="primary" />
-              ) : (
-                <CheckBoxOutlineBlankIcon fontSize="small" />
+        {channels.length > 0 ? (
+          <>
+            <Tooltip
+              title={
+                inRoom ? `Channel: ${activeChannel.label}` : "Channel: All"
+              }
+            >
+              <IconButton
+                size="small"
+                onClick={(e) => setChannelAnchor(e.currentTarget)}
+                sx={(theme) => ({
+                  borderRadius: 1,
+                  height: 30,
+                  minWidth: 0,
+                  padding: 0,
+                  px: 0.75,
+                  gap: 0.25,
+                  fontSize: "0.7rem",
+                  fontWeight: 700,
+                  color: inRoom ? "text.primary" : "text.secondary",
+                  border: `1px solid ${inRoom ? theme.palette.text.primary : theme.palette.divider}`,
+                  "&:hover": { backgroundColor: "action.hover" },
+                })}
+              >
+                <ChannelIcon sx={{ fontSize: 14 }} />
+                <Box
+                  component="span"
+                  sx={{ fontSize: "0.7rem", fontWeight: 700, lineHeight: 1 }}
+                >
+                  {inRoom ? activeChannel.label : "All"}
+                </Box>
+              </IconButton>
+            </Tooltip>
+            <Menu
+              anchorEl={channelAnchor}
+              open={Boolean(channelAnchor)}
+              onClose={() => setChannelAnchor(null)}
+            >
+              <MenuItem
+                selected={!inRoom}
+                onClick={() => {
+                  setActiveChannel("global");
+                  setChannelAnchor(null);
+                }}
+              >
+                All Channels
+              </MenuItem>
+              {channels.map((channel) => (
+                <MenuItem
+                  key={channel.id}
+                  selected={channel.id === activeChannelId}
+                  onClick={() => {
+                    setActiveChannel(channel.id);
+                    setChannelAnchor(null);
+                  }}
+                >
+                  {channel.label}
+                </MenuItem>
+              ))}
+              {rollerScope && <Divider />}
+              {rollerScope && (
+                <MenuItem onClick={leaveRoom}>Leave room</MenuItem>
               )}
-            </ListItemIcon>
-            <ListItemText primary={label} />
-          </MenuItem>
-        ))}
-      </Menu>
-    </Box>
+            </Menu>
+          </>
+        ) : (
+          <Typography
+            variant="caption"
+            color="text.secondary"
+            sx={{ px: 0.5, fontWeight: 600 }}
+          >
+            Chat
+          </Typography>
+        )}
+
+        <Box sx={{ flex: 1 }} />
+
+        <Tooltip title="Join room">
+          <IconButton
+            size="small"
+            aria-label="Join room"
+            aria-expanded={joinOpen}
+            onClick={() => setJoinOpen((open) => !open)}
+            sx={(theme) => ({
+              borderRadius: 1,
+              width: 30,
+              height: 30,
+              color: joinOpen ? "primary.main" : "text.secondary",
+              border: `1px solid ${joinOpen ? theme.palette.primary.main : theme.palette.divider}`,
+            })}
+          >
+            <AddIcon sx={{ fontSize: 16 }} />
+          </IconButton>
+        </Tooltip>
+
+        <Tooltip title="Filter messages">
+          <IconButton
+            size="small"
+            onClick={(e) => setFilterAnchor(e.currentTarget)}
+            sx={(theme) => ({
+              borderRadius: 1,
+              width: 30,
+              height: 30,
+              color: isFiltered ? "primary.main" : "text.secondary",
+              border: `1px solid ${isFiltered ? theme.palette.primary.main : theme.palette.divider}`,
+            })}
+          >
+            <FilterListIcon sx={{ fontSize: 16 }} />
+          </IconButton>
+        </Tooltip>
+        <Menu
+          anchorEl={filterAnchor}
+          open={Boolean(filterAnchor)}
+          onClose={() => setFilterAnchor(null)}
+        >
+          {FILTER_OPTIONS.map(({ kind, label }) => (
+            <MenuItem key={kind} onClick={() => toggleVisibleKind(kind)} dense>
+              <ListItemIcon sx={{ minWidth: 32 }}>
+                {visibleKinds.includes(kind) ? (
+                  <CheckBoxIcon fontSize="small" color="primary" />
+                ) : (
+                  <CheckBoxOutlineBlankIcon fontSize="small" />
+                )}
+              </ListItemIcon>
+              <ListItemText primary={label} />
+            </MenuItem>
+          ))}
+        </Menu>
+      </Box>
+      {joinOpen && (
+        <Box
+          sx={{
+            display: "flex",
+            gap: 1,
+            p: 1,
+            borderBottom: "1px solid",
+            borderColor: "divider",
+          }}
+        >
+          {cloudUser ? (
+            <>
+              <TextField
+                size="small"
+                autoFocus
+                placeholder="Room name or link"
+                value={roomInput}
+                onChange={(e) => setRoomInput(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key !== "Enter") return;
+                  e.preventDefault();
+                  e.stopPropagation();
+                  joinRoom();
+                }}
+                sx={{ flex: 1, minWidth: 0 }}
+                slotProps={{
+                  htmlInput: { autoCapitalize: "none", spellCheck: false },
+                }}
+              />
+              <Button
+                variant="contained"
+                size="small"
+                disabled={!nextRoom}
+                onClick={joinRoom}
+              >
+                Join
+              </Button>
+            </>
+          ) : (
+            <>
+              <Typography variant="body2" sx={{ flex: 1, alignSelf: "center" }}>
+                Sign in to join a room
+              </Typography>
+              <SignIn />
+            </>
+          )}
+        </Box>
+      )}
+    </>
   );
 };
 

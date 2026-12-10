@@ -7,7 +7,7 @@ import { ThemedDiamond } from "../Diamond";
 import { useTranslate } from "../../translation/translate";
 
 const formatTime = (timestamp, pattern = "dd/MM/yyyy hh:mm:ss") =>
-  format(timestamp instanceof Date ? timestamp : timestamp.toDate(), pattern);
+  format(new Date(timestamp.toDate?.() ?? timestamp), pattern);
 
 const formatCalculation = (values, modifier) => {
   const sign = modifier < 0 ? "-" : "+";

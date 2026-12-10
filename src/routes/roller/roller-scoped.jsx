@@ -1,37 +1,17 @@
 import { useParams } from "react-router";
 import { useEffect, useMemo, useState } from "react";
-import {
-  addDoc,
-  collection,
-  deleteDoc,
-  doc,
-  orderBy,
-  query,
-  setDoc,
-  where,
-  useAuthState,
-  useCollectionData,
-} from "@platform/db";
-import {
-  Box,
-  Card,
-  Grid,
-  Paper,
-  Stack,
-  Typography,
-  TextField,
-} from "@mui/material";
+import { Box, Card, Grid, Paper, Stack, Typography } from "@mui/material";
 import { Cloud as CloudIcon } from "@mui/icons-material";
 
-import { auth, firestore } from "@platform/db";
 import PreparedRollsList from "../../components/roller/PreparedRollsList";
 import PrepareRoll from "../../components/roller/PrepareRoll";
 import { SignIn } from "../../components/auth";
 import Layout from "../../components/Layout";
 import CustomHeader2 from "../../components/common/CustomHeader2";
 import Roll from "../../components/roller/Roll";
-import ShareLink from "../../components/roller/ShareLink";
+import RoomBar from "../../components/roller/RoomBar";
 import { useTranslate } from "../../translation/translate";
+import { useDatabaseContext } from "../../context/useDatabaseContext";
 import { useChatChannelStore } from "../../stores/chatChannelStore";
 import {
   rollerChannelId,
@@ -59,70 +39,91 @@ function toChatRoll(roll) {
 
 function RollerScoped() {
   const { t } = useTranslate();
-  const [user, loading, error] = useAuthState(auth);
-  if (error) {
-    console.error(error);
-  }
+  const {
+    dbMode,
+    requestModeSwitch,
+    cloudUser,
+    authLoading,
+    cloudAdapter,
+    localAdapter,
+  } = useDatabaseContext();
+  const [name, setName] = useState("");
+  const isCloud = dbMode === "cloud";
 
-  if (loading) {
+  if (isCloud && authLoading) {
     return null;
   }
 
-  if (!user) {
+  if (isCloud && !cloudUser) {
     return (
       <Layout>
-        <Paper
-          elevation={3}
-          sx={{
-            p: 2,
-            mb: 2,
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            gap: 2,
-            flexWrap: "wrap",
-          }}
-        >
-          <CloudIcon color="primary" />
-          <Typography
-            variant="body2"
+        <Stack spacing={2} sx={{ py: 2 }}>
+          <RoomBar mode={dbMode} onModeChange={requestModeSwitch} toggleOnly />
+          <Paper
+            elevation={3}
             sx={{
-              color: "text.primary",
-              flex: 1,
-              minWidth: 200,
+              p: 2,
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              gap: 2,
+              flexWrap: "wrap",
             }}
           >
-            {t("You have to be logged in to access this feature")}
-          </Typography>
-          <SignIn />
-        </Paper>
+            <CloudIcon color="primary" />
+            <Typography
+              variant="body2"
+              sx={{
+                color: "text.primary",
+                flex: 1,
+                minWidth: 200,
+              }}
+            >
+              {t("You have to be logged in to access this feature")}
+            </Typography>
+            <SignIn />
+          </Paper>
+        </Stack>
       </Layout>
     );
   }
 
-  return <RollerScopedAuthenticated user={user} />;
+  return (
+    <Layout>
+      <RollerRoom
+        key={dbMode}
+        db={isCloud ? cloudAdapter : localAdapter}
+        mode={dbMode}
+        onModeChange={requestModeSwitch}
+        uid={isCloud ? cloudUser.uid : "local-user"}
+        name={name}
+        setName={setName}
+      />
+    </Layout>
+  );
 }
 
-function RollerScopedAuthenticated({ user }) {
-  const { t } = useTranslate();
+function RollerRoom({ db, mode, onModeChange, uid, name, setName }) {
   const { scope } = useParams();
-  const [name, setName] = useState("");
+  const isCloud = mode === "cloud";
   const joinRoom = useRollerChatStore((s) => s.join);
 
   useEffect(() => {
+    if (!isCloud) return;
     useChatChannelStore.getState().setActiveChannel(rollerChannelId(scope));
     return () => {
       useRollerChatStore.getState().leave();
       useChatChannelStore.getState().setActiveChannel("global");
     };
-  }, [scope]);
+  }, [isCloud, scope]);
 
   useEffect(() => {
+    if (!isCloud) return;
     joinRoom(scope, async ({ speaker, roll }) => {
       const timestamp = new Date();
       try {
-        await addDoc(collection(firestore, "rolls"), {
-          uid: user.uid,
+        await db.addDoc(db.collection("rolls"), {
+          uid,
           username: name || speaker || "",
           scope: scope,
           dice: roll.results.map((r) => `d${r.sides}`),
@@ -135,11 +136,11 @@ function RollerScopedAuthenticated({ user }) {
         console.error(e);
       }
     });
-  }, [joinRoom, scope, name, user.uid]);
+  }, [db, isCloud, joinRoom, scope, name, uid]);
 
   const savePreparedRoll = async (dice, modifier, label) => {
     const data = {
-      uid: user.uid,
+      uid,
       scope: scope,
       dice: dice,
       modifier: modifier,
@@ -148,17 +149,15 @@ function RollerScopedAuthenticated({ user }) {
     };
 
     try {
-      const rollsPreparedRef = collection(firestore, "rolls-prepared");
-      await addDoc(rollsPreparedRef, data);
+      await db.addDoc(db.collection("rolls-prepared"), data);
     } catch {
       // Handle error silently
     }
   };
 
   const saveRoll = async (roll) => {
-    const ref = doc(firestore, "rolls", roll.id);
     try {
-      await setDoc(ref, roll);
+      await db.setDoc(db.doc("rolls", roll.id), roll);
     } catch {
       // Handle error silently
     }
@@ -167,7 +166,7 @@ function RollerScopedAuthenticated({ user }) {
   const createRoll = async (dice, modifier, label) => {
     const timestamp = new Date();
     const data = {
-      uid: user.uid,
+      uid,
       username: name,
       scope: scope,
       dice: dice,
@@ -190,100 +189,90 @@ function RollerScopedAuthenticated({ user }) {
     }
 
     try {
-      const rollsRef = collection(firestore, "rolls");
-      await addDoc(rollsRef, data);
+      await db.addDoc(db.collection("rolls"), data);
     } catch {
       // Handle error silently
     }
   };
 
   return (
-    <Layout>
-      <Grid container spacing={2} sx={{ justifyContent: "center", py: 2 }}>
-        <Grid sx={{ order: 1 }} size={12}>
-          <Paper
-            elevation={3}
-            sx={{ p: 2, display: "flex", flexWrap: "wrap", gap: 2 }}
-          >
-            <Box sx={{ flex: "2 1 300px" }}>
-              <ShareLink scope={scope} />
-            </Box>
-            <TextField
-              id="name"
-              label={t("Set name to display here:")}
-              value={name}
-              onChange={(e) => {
-                return setName(e.target.value);
-              }}
-              size="small"
-              sx={{
-                flex: "1 1 200px",
-                "& .MuiInputBase-root, & .MuiInputLabel-root": {
-                  fontSize: "1.05rem",
-                },
-              }}
-            ></TextField>
-          </Paper>
-        </Grid>
-
-        <Grid sx={{ order: 3 }} size={12}>
-          <PrepareRoll
-            savePreparedRoll={savePreparedRoll}
-            createRoll={createRoll}
-          />
-        </Grid>
-        <Grid
-          sx={{ order: { xs: 6, md: 5 } }}
-          size={{
-            xs: 12,
-            md: 8,
-          }}
-        >
-          <RollList scope={scope} saveRoll={saveRoll} user={user} />
-        </Grid>
-        <Grid
-          sx={{ order: { xs: 5, md: 6 } }}
-          size={{
-            xs: 12,
-            md: 4,
-          }}
-        >
-          <PreparedRolls user={user} scope={scope} createRoll={createRoll} />
-        </Grid>
+    <Grid container spacing={2} sx={{ justifyContent: "center", py: 2 }}>
+      <Grid sx={{ order: 1 }} size={12}>
+        <RoomBar
+          key={scope}
+          mode={mode}
+          onModeChange={onModeChange}
+          scope={scope}
+          name={name}
+          onNameChange={setName}
+        />
       </Grid>
-    </Layout>
+
+      <Grid sx={{ order: 3 }} size={12}>
+        <PrepareRoll
+          savePreparedRoll={savePreparedRoll}
+          createRoll={createRoll}
+        />
+      </Grid>
+      <Grid
+        sx={{ order: { xs: 6, md: 5 } }}
+        size={{
+          xs: 12,
+          md: 8,
+        }}
+      >
+        <RollList
+          db={db}
+          isCloud={isCloud}
+          scope={scope}
+          saveRoll={saveRoll}
+          uid={uid}
+        />
+      </Grid>
+      <Grid
+        sx={{ order: { xs: 5, md: 6 } }}
+        size={{
+          xs: 12,
+          md: 4,
+        }}
+      >
+        <PreparedRolls
+          db={db}
+          isCloud={isCloud}
+          uid={uid}
+          scope={scope}
+          createRoll={createRoll}
+        />
+      </Grid>
+    </Grid>
   );
 }
 
-function PreparedRolls({ user, scope, createRoll }) {
+function PreparedRolls({ db, isCloud, uid, scope, createRoll }) {
   const { t } = useTranslate();
   const preparedRollsQuery = useMemo(
     () =>
-      query(
-        collection(firestore, "rolls-prepared"),
-        where("uid", "==", user.uid),
-        where("scope", "==", scope),
-        orderBy("timestamp", "desc"),
+      db.query(
+        db.collection("rolls-prepared"),
+        ...(isCloud
+          ? [db.where("uid", "==", uid), db.where("scope", "==", scope)]
+          : []),
+        db.orderBy("timestamp", "desc"),
       ),
-    [user.uid, scope],
+    [db, isCloud, uid, scope],
   );
 
   const deletePreparedRoll = (id) => {
     return async () => {
       try {
-        const res = await deleteDoc(doc(firestore, "rolls-prepared", id));
-        console.debug(res);
+        await db.deleteDoc(db.doc("rolls-prepared", id));
       } catch (e) {
         console.debug(e);
       }
     };
   };
 
-  const [rolls, _success, _err] = useCollectionData(preparedRollsQuery, {
-    idField: "id",
-  });
-
-  // console.debug(success, err);
+  const [rolls] = db.useCollectionData(preparedRollsQuery);
 
   const handleRoll = (roll) => {
     return () => {
@@ -305,35 +294,33 @@ function PreparedRolls({ user, scope, createRoll }) {
   );
 }
 
-function RollList({ scope, saveRoll, user }) {
+function RollList({ db, isCloud, scope, saveRoll, uid }) {
   const rollsQuery = useMemo(
     () =>
-      query(
-        collection(firestore, "rolls"),
-        where("scope", "==", scope),
-        orderBy("timestamp", "desc"),
+      db.query(
+        db.collection("rolls"),
+        ...(isCloud ? [db.where("scope", "==", scope)] : []),
+        db.orderBy("timestamp", "desc"),
       ),
-    [scope],
+    [db, isCloud, scope],
   );
 
-  const [rolls] = useCollectionData(rollsQuery, {
-    idField: "id",
-  });
+  const [rolls] = db.useCollectionData(rollsQuery);
   const setRoomMessages = useRollerChatStore((s) => s.setMessages);
 
   useEffect(() => {
-    setRoomMessages((rolls ?? []).map(toChatRoll));
-  }, [rolls, setRoomMessages]);
+    if (isCloud) setRoomMessages(rolls.map(toChatRoll));
+  }, [isCloud, rolls, setRoomMessages]);
 
   return (
     <Stack spacing={1} sx={{ marginBottom: 10 }}>
-      {rolls?.map((roll, i) => {
+      {rolls.map((roll, i) => {
         return (
           <Roll
             key={i}
             roll={roll}
             saveRoll={saveRoll}
-            currentUser={user.uid}
+            currentUser={isCloud ? uid : roll.uid}
           />
         );
       })}
