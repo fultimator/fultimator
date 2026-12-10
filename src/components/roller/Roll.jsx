@@ -247,9 +247,10 @@ export default function Roll({ roll, saveRoll, currentUser }) {
           variant="contained"
           sx={{
             order: { xs: 1, sm: 0 },
-            width: { xs: "100%", sm: "auto" },
+            width: { xs: "100%", sm: 136 },
+            px: 1,
+            flexShrink: 0,
             ml: "auto",
-            minWidth: 130,
             gap: 1.5,
             pointerEvents: "none",
           }}
