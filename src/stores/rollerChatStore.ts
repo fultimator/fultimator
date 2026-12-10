@@ -3,7 +3,19 @@ import type { RollMessage } from "../components/app-drawer/panels/chat/types";
 
 type ShareRoll = (message: RollMessage) => void;
 
+const JOINED_ROOM_KEY = "fultimator_joined_room";
+
+function readJoinedRoom(): string | null {
+  try {
+    return localStorage.getItem(JOINED_ROOM_KEY);
+  } catch {
+    return null;
+  }
+}
+
 interface RollerChatState {
+  joinedRoom: string | null;
+  setJoinedRoom: (room: string | null) => void;
   scope: string | null;
   share: ShareRoll | null;
   messages: RollMessage[];
@@ -17,6 +29,16 @@ interface RollerChatState {
 export const rollerChannelId = (scope: string) => `roller:${scope}`;
 
 export const useRollerChatStore = create<RollerChatState>((set) => ({
+  joinedRoom: readJoinedRoom(),
+  setJoinedRoom: (room) => {
+    try {
+      if (room) localStorage.setItem(JOINED_ROOM_KEY, room);
+      else localStorage.removeItem(JOINED_ROOM_KEY);
+    } catch {
+      // localStorage not available
+    }
+    set({ joinedRoom: room });
+  },
   scope: null,
   share: null,
   messages: [],

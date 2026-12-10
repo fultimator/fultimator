@@ -13,27 +13,21 @@ import {
 } from "@mui/material";
 import {
   ArrowForward,
-  Autorenew,
   Close,
   Cloud,
   ContentCopy,
+  Logout,
   Storage,
 } from "@mui/icons-material";
 import { useTranslate } from "../../translation/translate";
 import { IS_CAPACITOR, IS_ELECTRON } from "../../platform";
+import { useRollerChatStore } from "../../stores/rollerChatStore";
+import { parseRoom } from "./rooms";
 
 const shareOrigin =
   IS_ELECTRON || IS_CAPACITOR
     ? "https://fultimator.com"
     : window.location.origin;
-
-const parseRoom = (input) =>
-  input
-    .trim()
-    .replace(/[?#].*$/, "")
-    .replace(/\/+$/, "")
-    .replace(/^.*\//, "")
-    .replace(/\s+/g, "-");
 
 const toolButtonSx = {
   width: 40,
@@ -66,6 +60,14 @@ export default function RoomBar({
   const joinRoom = () => {
     if (canJoin) navigate(`/roller/${encodeURIComponent(nextRoom)}`);
   };
+
+  const leaveRoom = () => {
+    const { joinedRoom, setJoinedRoom } = useRollerChatStore.getState();
+    if (joinedRoom === scope) setJoinedRoom(null);
+    navigate("/roller");
+  };
+
+  const roomAction = canJoin ? t("Join room") : t("Leave room");
 
   return (
     <Paper
@@ -119,17 +121,18 @@ export default function RoomBar({
               htmlInput: { autoCapitalize: "none", spellCheck: false },
             }}
           />
-          <Tooltip title={t("Join room")}>
-            <span>
-              <IconButton
-                aria-label={t("Join room")}
-                sx={toolButtonSx}
-                disabled={!canJoin}
-                onClick={joinRoom}
-              >
+          <Tooltip title={roomAction}>
+            <IconButton
+              aria-label={roomAction}
+              sx={toolButtonSx}
+              onClick={canJoin ? joinRoom : leaveRoom}
+            >
+              {canJoin ? (
                 <ArrowForward fontSize="small" />
-              </IconButton>
-            </span>
+              ) : (
+                <Logout fontSize="small" />
+              )}
+            </IconButton>
           </Tooltip>
           <CopyToClipboard
             text={`${shareOrigin}/roller/${scope}`}
@@ -143,15 +146,6 @@ export default function RoomBar({
               <ContentCopy fontSize="small" />
             </IconButton>
           </CopyToClipboard>
-          <Tooltip title={t("New room")}>
-            <IconButton
-              aria-label={t("New room")}
-              sx={toolButtonSx}
-              onClick={() => navigate("/roller")}
-            >
-              <Autorenew fontSize="small" />
-            </IconButton>
-          </Tooltip>
         </Box>
       )}
 

@@ -1,4 +1,4 @@
-import { useParams } from "react-router";
+import { useNavigate, useParams } from "react-router";
 import { useEffect, useMemo, useState } from "react";
 import { Box, Card, Grid, Paper, Stack, Typography } from "@mui/material";
 import { Cloud as CloudIcon } from "@mui/icons-material";
@@ -10,6 +10,7 @@ import Layout from "../../components/Layout";
 import CustomHeader2 from "../../components/common/CustomHeader2";
 import Roll from "../../components/roller/Roll";
 import RoomBar from "../../components/roller/RoomBar";
+import { toChatRoll } from "../../components/roller/rooms";
 import { useTranslate } from "../../translation/translate";
 import { useDatabaseContext } from "../../context/useDatabaseContext";
 import { useChatChannelStore } from "../../stores/chatChannelStore";
@@ -17,25 +18,6 @@ import {
   rollerChannelId,
   useRollerChatStore,
 } from "../../stores/rollerChatStore";
-
-function toChatRoll(roll) {
-  const results = roll.attempts[roll.attempts.length - 1].attempt.map(
-    (value, i) => ({ sides: Number(roll.dice[i].slice(1)), value }),
-  );
-
-  return {
-    id: roll.id,
-    createdAt: new Date(roll.timestamp.toDate?.() ?? roll.timestamp).getTime(),
-    speaker: roll.username,
-    kind: "generic",
-    roll: {
-      counts: {},
-      results,
-      modifier: roll.modifier,
-      total: results.reduce((sum, r) => sum + r.value, roll.modifier),
-    },
-  };
-}
 
 function RollerScoped() {
   const { t } = useTranslate();
@@ -49,6 +31,15 @@ function RollerScoped() {
   } = useDatabaseContext();
   const [name, setName] = useState("");
   const isCloud = dbMode === "cloud";
+  const joinedRoom = useRollerChatStore((s) => s.joinedRoom);
+  const navigate = useNavigate();
+
+  const changeMode = (mode) => {
+    requestModeSwitch(mode);
+    if (mode === "cloud" && joinedRoom) {
+      navigate(`/roller/${encodeURIComponent(joinedRoom)}`, { replace: true });
+    }
+  };
 
   if (isCloud && authLoading) {
     return null;
@@ -58,7 +49,7 @@ function RollerScoped() {
     return (
       <Layout>
         <Stack spacing={2} sx={{ py: 2 }}>
-          <RoomBar mode={dbMode} onModeChange={requestModeSwitch} toggleOnly />
+          <RoomBar mode={dbMode} onModeChange={changeMode} toggleOnly />
           <Paper
             elevation={3}
             sx={{
@@ -94,7 +85,7 @@ function RollerScoped() {
         key={dbMode}
         db={isCloud ? cloudAdapter : localAdapter}
         mode={dbMode}
-        onModeChange={requestModeSwitch}
+        onModeChange={changeMode}
         uid={isCloud ? cloudUser.uid : "local-user"}
         name={name}
         setName={setName}
@@ -107,6 +98,11 @@ function RollerRoom({ db, mode, onModeChange, uid, name, setName }) {
   const { scope } = useParams();
   const isCloud = mode === "cloud";
   const joinRoom = useRollerChatStore((s) => s.join);
+  const setJoinedRoom = useRollerChatStore((s) => s.setJoinedRoom);
+
+  useEffect(() => {
+    if (isCloud) setJoinedRoom(scope);
+  }, [isCloud, scope, setJoinedRoom]);
 
   useEffect(() => {
     if (!isCloud) return;

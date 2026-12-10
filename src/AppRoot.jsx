@@ -18,6 +18,7 @@ import { useShallow } from "zustand/react/shallow";
 import { DatabaseProvider } from "./context/DatabaseContext";
 import ErrorBoundary from "./ErrorBoundary";
 import LoadingPage from "./components/common/LoadingPage";
+import RoomConnection from "./components/roller/RoomConnection";
 import { ConfirmDialogProvider } from "./components/common/ConfirmDialogProvider";
 
 const NpcGallery = React.lazy(() => import("./routes/npc-gallery/npc-gallery"));
@@ -103,6 +104,7 @@ export const App = () => {
         <CssBaseline />
         <Router>
           <ConfirmDialogProvider>
+            <RoomConnection />
             <ErrorBoundary>
               <Routes>
                 <Route path="/" element={<Home />} />
