@@ -12,7 +12,15 @@ import {
   useAuthState,
   useCollectionData,
 } from "@platform/db";
-import { Card, Grid, Paper, Stack, Typography, TextField } from "@mui/material";
+import {
+  Box,
+  Card,
+  Grid,
+  Paper,
+  Stack,
+  Typography,
+  TextField,
+} from "@mui/material";
 import { Cloud as CloudIcon } from "@mui/icons-material";
 
 import { auth, firestore } from "@platform/db";
@@ -20,6 +28,7 @@ import PreparedRollsList from "../../components/roller/PreparedRollsList";
 import PrepareRoll from "../../components/roller/PrepareRoll";
 import { SignIn } from "../../components/auth";
 import Layout from "../../components/Layout";
+import CustomHeader2 from "../../components/common/CustomHeader2";
 import Roll from "../../components/roller/Roll";
 import ShareLink from "../../components/roller/ShareLink";
 import { useTranslate } from "../../translation/translate";
@@ -137,38 +146,31 @@ function RollerScopedAuthenticated({ user }) {
 
   return (
     <Layout>
-      <Grid container spacing={1} sx={{ justifyContent: "center" }}>
-        <Grid
-          sx={{ order: 1 }}
-          size={{
-            xs: 12,
-            sm: 6,
-          }}
-        >
-          <ShareLink scope={scope} />
-        </Grid>
-        <Grid
-          sx={{ order: 1 }}
-          size={{
-            xs: 12,
-            sm: 6,
-          }}
-        >
-          <Card sx={{ p: 2 }}>
-            <Typography sx={{ marginBottom: "8px" }}>
-              {t("Set name to display here:")}
-            </Typography>
+      <Grid container spacing={2} sx={{ justifyContent: "center", py: 2 }}>
+        <Grid sx={{ order: 1 }} size={12}>
+          <Paper
+            elevation={3}
+            sx={{ p: 2, display: "flex", flexWrap: "wrap", gap: 2 }}
+          >
+            <Box sx={{ flex: "2 1 300px" }}>
+              <ShareLink scope={scope} />
+            </Box>
             <TextField
               id="name"
-              label={t("Name:")}
+              label={t("Set name to display here:")}
               value={name}
               onChange={(e) => {
                 return setName(e.target.value);
               }}
               size="small"
-              fullWidth
+              sx={{
+                flex: "1 1 200px",
+                "& .MuiInputBase-root, & .MuiInputLabel-root": {
+                  fontSize: "1.05rem",
+                },
+              }}
             ></TextField>
-          </Card>
+          </Paper>
         </Grid>
 
         <Grid sx={{ order: 3 }} size={12}>
@@ -178,26 +180,19 @@ function RollerScopedAuthenticated({ user }) {
           />
         </Grid>
         <Grid
-          sx={{ order: { xs: 6, sm: 5 } }}
+          sx={{ order: { xs: 6, md: 5 } }}
           size={{
             xs: 12,
-            sm: 5.5,
+            md: 8,
           }}
         >
           <RollList scope={scope} saveRoll={saveRoll} user={user} />
         </Grid>
         <Grid
-          sx={{ order: { xs: 6, sm: 5 } }}
-          size={{
-            xs: 0,
-            sm: 1,
-          }}
-        />
-        <Grid
-          sx={{ my: 1, order: { xs: 5, sm: 6 } }}
+          sx={{ order: { xs: 5, md: 6 } }}
           size={{
             xs: 12,
-            sm: 5.5,
+            md: 4,
           }}
         >
           <PreparedRolls user={user} scope={scope} createRoll={createRoll} />
@@ -244,13 +239,15 @@ function PreparedRolls({ user, scope, createRoll }) {
   };
 
   return (
-    <Card sx={{ p: 1 }}>
-      <Typography variant="h4">{t("Prepared Rolls")}</Typography>
-      <PreparedRollsList
-        rolls={rolls}
-        handleRoll={handleRoll}
-        handleDelete={deletePreparedRoll}
-      />
+    <Card>
+      <CustomHeader2 headerText={t("Prepared Rolls")} />
+      <Box sx={{ px: 2 }}>
+        <PreparedRollsList
+          rolls={rolls}
+          handleRoll={handleRoll}
+          handleDelete={deletePreparedRoll}
+        />
+      </Box>
     </Card>
   );
 }
@@ -271,7 +268,7 @@ function RollList({ scope, saveRoll, user }) {
   });
 
   return (
-    <Stack spacing={2} sx={{ marginBottom: 10 }}>
+    <Stack spacing={1} sx={{ marginBottom: 10 }}>
       {rolls?.map((roll, i) => {
         return (
           <Roll

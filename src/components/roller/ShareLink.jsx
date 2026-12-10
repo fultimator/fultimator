@@ -1,12 +1,5 @@
 import { useState } from "react";
-import {
-  Card,
-  IconButton,
-  InputAdornment,
-  Snackbar,
-  TextField,
-  Typography,
-} from "@mui/material";
+import { IconButton, InputAdornment, Snackbar, TextField } from "@mui/material";
 import CopyToClipboard from "react-copy-to-clipboard";
 import { Close, ContentCopy } from "@mui/icons-material";
 import { useTranslate } from "../../translation/translate";
@@ -26,13 +19,11 @@ export default function ShareLink({ scope }) {
   };
 
   return (
-    <Card sx={{ p: 2, width: "100%", margin: "0 auto" }}>
-      <Typography sx={{ mb: 1 }}>
-        {t("Share this url to other players to see rolls:")}
-      </Typography>
+    <>
       <TextField
         fullWidth
         size="small"
+        label={t("Share this url to other players to see rolls:")}
         value={url}
         slotProps={{
           input: {
@@ -45,8 +36,8 @@ export default function ShareLink({ scope }) {
                   }}
                   title={t("Copy")}
                 >
-                  <IconButton>
-                    <ContentCopy />
+                  <IconButton size="small">
+                    <ContentCopy fontSize="small" />
                   </IconButton>
                 </CopyToClipboard>
               </InputAdornment>
@@ -71,6 +62,6 @@ export default function ShareLink({ scope }) {
           </IconButton>
         }
       />
-    </Card>
+    </>
   );
 }

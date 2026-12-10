@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Button, Grid, Typography } from "@mui/material";
+import { Button, Grid, IconButton, Tooltip, Typography } from "@mui/material";
 import { ArrowBack, Delete } from "@mui/icons-material";
 import { diceList } from "../../libs/rolls";
 import Diamond from "../Diamond";
@@ -46,6 +46,7 @@ export default function PreparedRollsList({ rolls, handleRoll, handleDelete }) {
             <Grid>
               <Button
                 variant="contained"
+                size="small"
                 startIcon={
                   <ArrowBack sx={{ display: { xs: "none", sm: "inline" } }} />
                 }
@@ -64,16 +65,14 @@ export default function PreparedRollsList({ rolls, handleRoll, handleDelete }) {
               </Typography>
             </Grid>
             <Grid>
-              <Button
-                variant="outlined"
-                color="red"
-                startIcon={
-                  <Delete sx={{ display: { xs: "none", sm: "inline" } }} />
-                }
-                onClick={(e) => openDeleteDialog(e, roll)}
-              >
-                {t("Remove")}
-              </Button>
+              <Tooltip title={t("Remove")}>
+                <IconButton
+                  aria-label={t("Remove")}
+                  onClick={(e) => openDeleteDialog(e, roll)}
+                >
+                  <Delete fontSize="small" />
+                </IconButton>
+              </Tooltip>
             </Grid>
           </Grid>
         );

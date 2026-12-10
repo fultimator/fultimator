@@ -1,76 +1,62 @@
-import React from "react";
-
+import { Fragment } from "react";
 import { format } from "date-fns";
 
-import { Button, Card, Divider, Grid, Stack, Typography } from "@mui/material";
-import { diceList, random } from "../../libs/rolls";
-import Diamond from "../Diamond";
+import { Box, Button, Paper, Typography } from "@mui/material";
+import { random } from "../../libs/rolls";
+import { ThemedDiamond } from "../Diamond";
 import { useTranslate } from "../../translation/translate";
 
-export default function Roll({ roll, saveRoll, currentUser }) {
-  if (roll.dice.length === 2) {
-    return (
-      <FabulaRoll roll={roll} saveRoll={saveRoll} currentUser={currentUser} />
-    );
-  }
+const formatTime = (timestamp, pattern = "dd/MM/yyyy hh:mm:ss") =>
+  format(timestamp instanceof Date ? timestamp : timestamp.toDate(), pattern);
 
-  return <RegularRoll roll={roll} />;
-}
+const formatCalculation = (values, modifier) => {
+  const sign = modifier < 0 ? "-" : "+";
+  const suffix = modifier ? ` ${sign} ${Math.abs(modifier)}` : "";
+  return `【${values.join(" + ")}${suffix}】`;
+};
 
-function RegularRoll({ roll }) {
+function Cell({ label, value }) {
   return (
-    <Card>
-      <Stack>
-        <Grid container>
-          {roll.attempts[roll.attempts.length - 1].attempt.map((die, i) => {
-            return (
-              <Grid
-                key={i}
-                sx={{
-                  minWidth: 50,
-                }}
-                size="grow"
-              >
-                <Typography
-                  sx={{
-                    fontSize: "2rem",
-                    textAlign: "center",
-                  }}
-                >
-                  {die}
-                </Typography>
-                <Typography
-                  sx={{
-                    fontSize: "1rem",
-                    textAlign: "center",
-                  }}
-                >
-                  {roll.dice[i]}
-                </Typography>
-              </Grid>
-            );
-          })}
-        </Grid>
-        <Divider />
-        <Stack>
-          <Typography sx={{ textAlign: "center" }}>{roll.label}</Typography>
-          <Typography sx={{ textAlign: "center" }}>
-            {roll.username} -{" "}
-            {format(
-              roll.timestamp instanceof Date
-                ? roll.timestamp
-                : roll.timestamp.toDate(),
-              "dd/MM/yyyy hh:mm:ss",
-            )}
-          </Typography>
-        </Stack>
-      </Stack>
-    </Card>
+    <Box sx={{ minWidth: 32, textAlign: "center" }}>
+      <Typography
+        sx={{ fontSize: "1.25rem", fontWeight: 700, lineHeight: 1.1 }}
+      >
+        {value}
+      </Typography>
+      <Typography
+        variant="caption"
+        sx={{
+          display: "block",
+          color: "text.secondary",
+          fontSize: "0.9rem",
+          fontWeight: 700,
+          lineHeight: 1.2,
+        }}
+      >
+        {label}
+      </Typography>
+    </Box>
   );
 }
 
-function FabulaRoll({ roll, saveRoll, currentUser }) {
+function Operator({ children }) {
+  return (
+    <Typography
+      sx={{
+        alignSelf: "center",
+        fontSize: "1.25rem",
+        lineHeight: 1,
+        color: "text.secondary",
+      }}
+    >
+      {children}
+    </Typography>
+  );
+}
+
+export default function Roll({ roll, saveRoll, currentUser }) {
   const { t } = useTranslate();
+  const isCheck = roll.dice.length === 2;
   const lastRoll = roll.attempts[roll.attempts.length - 1].attempt;
 
   const sum = () => {
@@ -142,171 +128,190 @@ function FabulaRoll({ roll, saveRoll, currentUser }) {
     };
   };
 
+  const latest = roll.attempts[roll.attempts.length - 1];
+  const total = sum() + roll.modifier;
+  const isCrit = isCheck && crit();
+  const isFumble = isCheck && fumble();
+
   return (
-    <Card sx={{ width: "100%", p: 1 }}>
-      <Stack>
-        <Grid container sx={{ my: 1 }}>
-          <Grid
-            size={{
-              xs: 5,
-              sm: 6,
+    <Paper
+      variant="outlined"
+      sx={{
+        px: 2,
+        py: 1,
+        ...(isCrit && { borderColor: "success.main" }),
+        ...(isFumble && { borderColor: "error.main" }),
+      }}
+    >
+      <Box
+        sx={{
+          display: "flex",
+          flexWrap: "wrap",
+          alignItems: "center",
+          columnGap: 2,
+          rowGap: 1,
+        }}
+      >
+        {(roll.label || roll.username) && (
+          <Typography
+            variant="body1"
+            sx={{
+              width: "100%",
+              pb: 0.5,
+              borderBottom: 1,
+              borderColor: "divider",
+              fontWeight: 700,
+              overflowWrap: "anywhere",
             }}
           >
-            <Typography
-              sx={{
-                fontSize: "2rem",
-                textAlign: "center",
-              }}
-            >
-              {sum() + roll.modifier}
-            </Typography>
-            <Typography
-              sx={{
-                fontSize: "1rem",
-                fontWeight: "bold",
-                textAlign: "center",
-              }}
-            >
-              {t("Result")}
-            </Typography>
-          </Grid>
-          <Grid
-            size={{
-              xs: 7,
-              sm: 6,
-            }}
-          >
-            <Grid container spacing={1} sx={{ alignItems: "center" }}>
-              <Grid size={6}>
-                <Typography sx={{ textAlign: "right" }}>
-                  {t("roller_calculation")}:{" "}
-                </Typography>
-              </Grid>
-              <Grid size={6}>
-                {roll.modifier < 0 && (
-                  <Typography sx={{ textAlign: "center" }}>
-                    【{lastRoll[0]} + {lastRoll[1]} - {Math.abs(roll.modifier)}
-                    】
-                  </Typography>
-                )}
-                {roll.modifier === 0 && (
-                  <Typography sx={{ textAlign: "center" }}>
-                    【{lastRoll[0]} + {lastRoll[1]}】
-                  </Typography>
-                )}
-                {roll.modifier > 0 && (
-                  <Typography sx={{ textAlign: "center" }}>
-                    【{lastRoll[0]} + {lastRoll[1]} + {Math.abs(roll.modifier)}
-                    】
-                  </Typography>
-                )}
-              </Grid>
-              <Grid size={6}>
-                <Typography sx={{ textAlign: "right" }}>{t("HR")}: </Typography>
-              </Grid>
-              <Grid size={6}>
-                <Typography
-                  sx={{
-                    fontWeight: "bold",
-                    fontSize: "1.5rem",
-                    textAlign: "center",
-                  }}
-                >
-                  {hr()}
-                </Typography>
-              </Grid>
-            </Grid>
-          </Grid>
-
-          <Grid size={12}>
-            {crit() && (
-              <Typography
-                sx={{
-                  fontSize: "1.5rem",
-                  textAlign: "center",
-                }}
-              >
-                🎉 {t("Critical Success")}! 🎉
-              </Typography>
-            )}
-            {fumble() && (
-              <Typography
-                sx={{
-                  fontSize: "1.5rem",
-                  textAlign: "center",
-                }}
-              >
-                😭 {t("Critical Failure")}! 😭
-              </Typography>
-            )}
-          </Grid>
-        </Grid>
-
-        <Divider />
-
-        {currentUser === roll.uid && (
-          <>
-            <Grid container sx={{ my: 1 }}>
-              <Grid size={6}>
-                <Typography
-                  sx={{
-                    fontSize: "1.5rem",
-                    textAlign: "center",
-                  }}
-                >
-                  {lastRoll[0]}
-                </Typography>
-              </Grid>
-              <Grid size={6}>
-                <Typography
-                  sx={{
-                    fontSize: "1.5rem",
-                    textAlign: "center",
-                  }}
-                >
-                  {lastRoll[1]}
-                </Typography>
-              </Grid>
-              <Grid sx={{ px: 1 }} size={6}>
-                <Button fullWidth variant="outlined" onClick={reRoll("first")}>
-                  {t("roller_reroll")} {roll.dice[0]}
-                </Button>
-              </Grid>
-              <Grid sx={{ px: 1 }} size={6}>
-                <Button fullWidth variant="outlined" onClick={reRoll("second")}>
-                  {t("roller_reroll")} {roll.dice[1]}
-                </Button>
-              </Grid>
-              <Grid sx={{ px: 1, py: 1 }} size={12}>
-                <Button fullWidth variant="outlined" onClick={reRoll("both")}>
-                  {t("roller_reroll_both")}
-                </Button>
-              </Grid>
-            </Grid>
-            <Divider />
-          </>
-        )}
-        <Stack>
-          <Typography sx={{ textAlign: "center" }}>
-            {roll.label} {diceList(roll.dice, roll.modifier)}
+            {[roll.label, roll.username].filter(Boolean).join(" · ")}
           </Typography>
+        )}
 
-          {roll.attempts.map((attempt, i) => {
-            return (
-              <Typography key={i} sx={{ textAlign: "center" }}>
-                {roll.username} <Diamond /> {attempt.attempt[0]} ({roll.dice[0]}
-                ) <Diamond /> {attempt.attempt[1]} ({roll.dice[1]}) <Diamond />{" "}
-                {format(
-                  attempt.timestamp instanceof Date
-                    ? attempt.timestamp
-                    : attempt.timestamp.toDate(),
-                  "dd/MM/yyyy hh:mm:ss",
-                )}
-              </Typography>
-            );
-          })}
-        </Stack>
-      </Stack>
-    </Card>
+        <Typography
+          variant="caption"
+          sx={{
+            color: "text.secondary",
+            width: 76,
+            fontSize: "0.9rem",
+            lineHeight: 1.35,
+          }}
+        >
+          {formatTime(latest.timestamp, "hh:mm:ss")}
+          <br />
+          {formatTime(latest.timestamp, "dd/MM/yyyy")}
+        </Typography>
+
+        <Box sx={{ flex: 1, minWidth: 120 }}>
+          <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1 }}>
+            {lastRoll.map((value, i) => (
+              <Fragment key={i}>
+                {i > 0 && <Operator>+</Operator>}
+                <Cell label={roll.dice[i]} value={value} />
+              </Fragment>
+            ))}
+            {roll.modifier !== 0 && (
+              <>
+                <Operator>{roll.modifier > 0 ? "+" : "−"}</Operator>
+                <Cell label={t("Mod")} value={Math.abs(roll.modifier)} />
+              </>
+            )}
+          </Box>
+        </Box>
+
+        {isCheck && currentUser === roll.uid && (
+          <Box
+            sx={{
+              display: "flex",
+              flexWrap: "wrap",
+              alignItems: "center",
+              gap: 1,
+              order: { xs: 2, sm: 0 },
+              width: { xs: "100%", sm: "auto" },
+              "& .MuiButton-root": { flex: { xs: 1, sm: "0 0 auto" } },
+            }}
+          >
+            <Button
+              size="small"
+              variant="outlined"
+              sx={{ fontSize: "0.95rem" }}
+              onClick={reRoll("first")}
+            >
+              {t("roller_reroll")} {roll.dice[0]}
+            </Button>
+            <Button
+              size="small"
+              variant="outlined"
+              sx={{ fontSize: "0.95rem" }}
+              onClick={reRoll("second")}
+            >
+              {t("roller_reroll")} {roll.dice[1]}
+            </Button>
+            <Button
+              size="small"
+              variant="outlined"
+              sx={{ fontSize: "0.95rem" }}
+              onClick={reRoll("both")}
+            >
+              {t("roller_reroll_both")}
+            </Button>
+          </Box>
+        )}
+
+        {isCheck && <Cell label={t("HR")} value={hr()} />}
+
+        <Button
+          component="div"
+          role="presentation"
+          tabIndex={-1}
+          variant="contained"
+          sx={{
+            order: { xs: 1, sm: 0 },
+            width: { xs: "100%", sm: "auto" },
+            ml: "auto",
+            minWidth: 130,
+            gap: 1.5,
+            pointerEvents: "none",
+          }}
+        >
+          <Typography
+            sx={{
+              color: "inherit",
+              fontSize: "1.6rem",
+              fontWeight: 900,
+              lineHeight: 1,
+            }}
+          >
+            {total}
+          </Typography>
+          <Typography
+            sx={{
+              textTransform: "uppercase",
+              letterSpacing: "0.06em",
+              fontWeight: 800,
+              color: "inherit",
+              fontSize: "1.6rem",
+              lineHeight: 1,
+            }}
+          >
+            {t("Total")}
+          </Typography>
+        </Button>
+      </Box>
+
+      {(isCrit || isFumble) && (
+        <Typography
+          variant="body2"
+          sx={{
+            mt: 0.75,
+            textAlign: "center",
+            textTransform: "uppercase",
+            fontWeight: 800,
+            color: isCrit ? "success.main" : "error.main",
+          }}
+        >
+          {isCrit ? t("Critical Success") : t("Critical Failure")}!
+        </Typography>
+      )}
+
+      {roll.attempts.length > 1 && (
+        <Box sx={{ mt: 0.5 }}>
+          {roll.attempts.slice(0, -1).map((attempt, i) => (
+            <Typography
+              key={i}
+              variant="caption"
+              sx={{ display: "block", color: "text.secondary" }}
+            >
+              {attempt.attempt
+                .map((value, die) => `${value} (${roll.dice[die]})`)
+                .join(", ")}{" "}
+              <ThemedDiamond />{" "}
+              {formatCalculation(attempt.attempt, roll.modifier)}{" "}
+              <ThemedDiamond /> {formatTime(attempt.timestamp)}
+            </Typography>
+          ))}
+        </Box>
+      )}
+    </Paper>
   );
 }
