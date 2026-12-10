@@ -1,5 +1,5 @@
 import { useParams } from "react-router";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   addDoc,
   collection,
@@ -32,6 +32,30 @@ import CustomHeader2 from "../../components/common/CustomHeader2";
 import Roll from "../../components/roller/Roll";
 import ShareLink from "../../components/roller/ShareLink";
 import { useTranslate } from "../../translation/translate";
+import { useChatChannelStore } from "../../stores/chatChannelStore";
+import {
+  rollerChannelId,
+  useRollerChatStore,
+} from "../../stores/rollerChatStore";
+
+function toChatRoll(roll) {
+  const results = roll.attempts[roll.attempts.length - 1].attempt.map(
+    (value, i) => ({ sides: Number(roll.dice[i].slice(1)), value }),
+  );
+
+  return {
+    id: roll.id,
+    createdAt: new Date(roll.timestamp.toDate?.() ?? roll.timestamp).getTime(),
+    speaker: roll.username,
+    kind: "generic",
+    roll: {
+      counts: {},
+      results,
+      modifier: roll.modifier,
+      total: results.reduce((sum, r) => sum + r.value, roll.modifier),
+    },
+  };
+}
 
 function RollerScoped() {
   const { t } = useTranslate();
@@ -83,6 +107,35 @@ function RollerScopedAuthenticated({ user }) {
   const { t } = useTranslate();
   const { scope } = useParams();
   const [name, setName] = useState("");
+  const joinRoom = useRollerChatStore((s) => s.join);
+
+  useEffect(() => {
+    useChatChannelStore.getState().setActiveChannel(rollerChannelId(scope));
+    return () => {
+      useRollerChatStore.getState().leave();
+      useChatChannelStore.getState().setActiveChannel("global");
+    };
+  }, [scope]);
+
+  useEffect(() => {
+    joinRoom(scope, async ({ speaker, roll }) => {
+      const timestamp = new Date();
+      try {
+        await addDoc(collection(firestore, "rolls"), {
+          uid: user.uid,
+          username: name || speaker || "",
+          scope: scope,
+          dice: roll.results.map((r) => `d${r.sides}`),
+          modifier: roll.modifier,
+          label: "",
+          attempts: [{ timestamp, attempt: roll.results.map((r) => r.value) }],
+          timestamp,
+        });
+      } catch (e) {
+        console.error(e);
+      }
+    });
+  }, [joinRoom, scope, name, user.uid]);
 
   const savePreparedRoll = async (dice, modifier, label) => {
     const data = {
@@ -266,6 +319,11 @@ function RollList({ scope, saveRoll, user }) {
   const [rolls] = useCollectionData(rollsQuery, {
     idField: "id",
   });
+  const setRoomMessages = useRollerChatStore((s) => s.setMessages);
+
+  useEffect(() => {
+    setRoomMessages((rolls ?? []).map(toChatRoll));
+  }, [rolls, setRoomMessages]);
 
   return (
     <Stack spacing={1} sx={{ marginBottom: 10 }}>

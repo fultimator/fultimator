@@ -58,6 +58,10 @@ import {
   type ChatVisibleKind,
 } from "../../stores/chatChannelStore";
 import { useEncounterChatStore } from "../../stores/encounterChatStore";
+import {
+  rollerChannelId,
+  useRollerChatStore,
+} from "../../stores/rollerChatStore";
 
 const FILTER_OPTIONS: { kind: ChatVisibleKind; label: string }[] = [
   { kind: "logs", label: "Combat Logs" },
@@ -78,11 +82,14 @@ const ChatPanelHeader: React.FC = () => {
   const toggleVisibleKind = useChatChannelStore((s) => s.toggleVisibleKind);
   const encounterChatId = useEncounterChatStore((s) => s.encounterId);
 
-  const isEncounter = activeChannelId.startsWith("encounter:");
-  const channelLabel = isEncounter
-    ? (encounterChannelLabel ?? "Encounter")
-    : "All";
-  const hasEncounter = Boolean(encounterChannelLabel && encounterChatId);
+  const rollerScope = useRollerChatStore((s) => s.scope);
+
+  const room = rollerScope
+    ? { id: rollerChannelId(rollerScope), label: rollerScope }
+    : encounterChannelLabel && encounterChatId
+      ? { id: `encounter:${encounterChatId}`, label: encounterChannelLabel }
+      : null;
+  const inRoom = room !== null && activeChannelId === room.id;
   const isFiltered = visibleKinds.length < FILTER_OPTIONS.length;
 
   return (
@@ -97,13 +104,9 @@ const ChatPanelHeader: React.FC = () => {
         gap: 0.5,
       }}
     >
-      {hasEncounter ? (
+      {room ? (
         <>
-          <Tooltip
-            title={
-              isEncounter ? `Channel: ${encounterChannelLabel}` : "Channel: All"
-            }
-          >
+          <Tooltip title={inRoom ? `Channel: ${room.label}` : "Channel: All"}>
             <IconButton
               size="small"
               onClick={(e) => setChannelAnchor(e.currentTarget)}
@@ -116,8 +119,8 @@ const ChatPanelHeader: React.FC = () => {
                 gap: 0.25,
                 fontSize: "0.7rem",
                 fontWeight: 700,
-                color: isEncounter ? "text.primary" : "text.secondary",
-                border: `1px solid ${isEncounter ? theme.palette.text.primary : theme.palette.divider}`,
+                color: inRoom ? "text.primary" : "text.secondary",
+                border: `1px solid ${inRoom ? theme.palette.text.primary : theme.palette.divider}`,
                 "&:hover": { backgroundColor: "action.hover" },
               })}
             >
@@ -126,7 +129,7 @@ const ChatPanelHeader: React.FC = () => {
                 component="span"
                 sx={{ fontSize: "0.7rem", fontWeight: 700, lineHeight: 1 }}
               >
-                {channelLabel}
+                {inRoom ? room.label : "All"}
               </Box>
             </IconButton>
           </Tooltip>
@@ -136,7 +139,7 @@ const ChatPanelHeader: React.FC = () => {
             onClose={() => setChannelAnchor(null)}
           >
             <MenuItem
-              selected={!isEncounter}
+              selected={!inRoom}
               onClick={() => {
                 setActiveChannel("global");
                 setChannelAnchor(null);
@@ -145,13 +148,13 @@ const ChatPanelHeader: React.FC = () => {
               All Channels
             </MenuItem>
             <MenuItem
-              selected={isEncounter}
+              selected={inRoom}
               onClick={() => {
-                setActiveChannel(`encounter:${encounterChatId}`);
+                setActiveChannel(room.id);
                 setChannelAnchor(null);
               }}
             >
-              {encounterChannelLabel}
+              {room.label}
             </MenuItem>
           </Menu>
         </>

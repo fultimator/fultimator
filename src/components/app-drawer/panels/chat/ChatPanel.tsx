@@ -58,6 +58,7 @@ import type { TypeNpc } from "../../../../types/Npcs";
 import type { ChatMessage, LogMessage } from "./types";
 import { LogMessageTemplate } from "./message-templates/LogMessageTemplate";
 import { useEncounterChatStore } from "../../../../stores/encounterChatStore";
+import { useRollerChatStore } from "../../../../stores/rollerChatStore";
 import { useChatChannelStore } from "../../../../stores/chatChannelStore";
 import {
   prepareCheck,
@@ -447,6 +448,9 @@ export const ChatPanel: React.FC = () => {
   const clearEncounterMessages = useEncounterChatStore((s) => s.clearMessages);
   const setEncounterMessages = useEncounterChatStore((s) => s.setMessages);
   const encounterId = useEncounterChatStore((s) => s.encounterId);
+  const roomMessages = useRollerChatStore((s) => s.messages);
+  const hiddenRoomIds = useRollerChatStore((s) => s.hiddenIds);
+  const hideRoomMessage = useRollerChatStore((s) => s.hideMessage);
 
   const activeMessages = useMemo(() => {
     let merged: ChatMessage[];
@@ -455,6 +459,11 @@ export const ChatPanel: React.FC = () => {
         (m) => m.channelId === activeChannelId,
       );
       merged = [...tagged, ...(encounterMessages as ChatMessage[])];
+    } else if (activeChannelId.startsWith("roller:")) {
+      merged = [
+        ...store.messages.filter((m) => m.channelId === activeChannelId),
+        ...roomMessages.filter((m) => !hiddenRoomIds.includes(m.id)),
+      ];
     } else {
       merged = [...store.messages];
     }
@@ -465,17 +474,26 @@ export const ChatPanel: React.FC = () => {
       if (CHECK_KINDS.has(m.kind)) return visibleKinds.includes("checks");
       return visibleKinds.includes("chat");
     });
-  }, [activeChannelId, store.messages, encounterMessages, visibleKinds]);
+  }, [
+    activeChannelId,
+    store.messages,
+    encounterMessages,
+    roomMessages,
+    hiddenRoomIds,
+    visibleKinds,
+  ]);
 
   const deleteActiveMessage = useCallback(
     (id: string) => {
       if (store.messages.some((m) => m.id === id)) {
         store.deleteMessage(id);
+      } else if (roomMessages.some((m) => m.id === id)) {
+        hideRoomMessage(id);
       } else {
         deleteEncounterMessage(id);
       }
     },
-    [store, deleteEncounterMessage],
+    [store, roomMessages, hideRoomMessage, deleteEncounterMessage],
   );
   const liveTargets = useCombatEncounterStore((s) => s.targets);
 
