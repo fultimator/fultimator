@@ -1,6 +1,7 @@
 import { selectedToggleSx } from "../common/selectedToggleSx";
 import React, { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router";
+import CopyToClipboard from "react-copy-to-clipboard";
 import {
   Box,
   Button,
@@ -29,6 +30,8 @@ import {
   CheckBox as CheckBoxIcon,
   CheckBoxOutlineBlank as CheckBoxOutlineBlankIcon,
   AccessTime as AccessTimeIcon,
+  Check as CheckIcon,
+  ContentCopy as ContentCopyIcon,
 } from "@mui/icons-material";
 import { APP_DRAWER_WIDTH, TAB_RAIL_WIDTH } from "./constants";
 
@@ -62,12 +65,13 @@ import {
 } from "../../stores/chatChannelStore";
 import { useEncounterChatStore } from "../../stores/encounterChatStore";
 import {
+  ROOM_HISTORY_LIMIT,
   rollerChannelId,
   useRollerChatStore,
 } from "../../stores/rollerChatStore";
 import { useDatabaseContext } from "../../context/useDatabaseContext";
 import { SignIn } from "../auth";
-import { parseRoom } from "../roller/rooms";
+import { parseRoom, roomLink } from "../roller/rooms";
 
 const FILTER_OPTIONS: { kind: ChatVisibleKind; label: string }[] = [
   { kind: "logs", label: "Combat Logs" },
@@ -92,11 +96,20 @@ const ChatPanelHeader: React.FC = () => {
   const rollerScope = useRollerChatStore((s) => s.scope);
   const joinedRoom = useRollerChatStore((s) => s.joinedRoom);
   const setJoinedRoom = useRollerChatStore((s) => s.setJoinedRoom);
+  const roomHistory = useRollerChatStore((s) => s.roomHistory);
   const { dbMode, cloudUser } = useDatabaseContext();
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const [roomInput, setRoomInput] = useState("");
   const nextRoom = parseRoom(roomInput);
+  const [copiedRoom, setCopiedRoom] = useState<string | null>(null);
+  const copied = copiedRoom !== null && copiedRoom === rollerScope;
+
+  useEffect(() => {
+    if (!copiedRoom) return;
+    const timeout = setTimeout(() => setCopiedRoom(null), 2000);
+    return () => clearTimeout(timeout);
+  }, [copiedRoom]);
 
   const channels = [
     ...(encounterChannelLabel && encounterChatId
@@ -109,14 +122,18 @@ const ChatPanelHeader: React.FC = () => {
   const activeChannel = channels.find((c) => c.id === activeChannelId);
   const inRoom = activeChannel !== undefined;
 
-  const joinRoom = () => {
-    if (!nextRoom) return;
-    setJoinedRoom(nextRoom);
-    if (nextRoom === rollerScope) {
-      setActiveChannel(rollerChannelId(nextRoom));
+  const recentRooms = roomHistory
+    .filter((room) => room !== rollerScope)
+    .slice(0, ROOM_HISTORY_LIMIT);
+
+  const joinRoom = (room = nextRoom) => {
+    if (!room) return;
+    setJoinedRoom(room);
+    if (room === rollerScope) {
+      setActiveChannel(rollerChannelId(room));
     }
     if (pathname.startsWith("/roller/") && dbMode === "cloud") {
-      navigate(`/roller/${encodeURIComponent(nextRoom)}`);
+      navigate(`/roller/${encodeURIComponent(room)}`);
     }
     setRoomInput("");
     setJoinOpen(false);
@@ -222,6 +239,33 @@ const ChatPanelHeader: React.FC = () => {
 
         <Box sx={{ flex: 1 }} />
 
+        {rollerScope && (
+          <CopyToClipboard
+            text={roomLink(rollerScope)}
+            onCopy={() => setCopiedRoom(rollerScope)}
+          >
+            <Tooltip title={copied ? "Link copied" : "Copy room link"}>
+              <IconButton
+                size="small"
+                aria-label="Copy room link"
+                sx={(theme) => ({
+                  borderRadius: 1,
+                  width: 30,
+                  height: 30,
+                  color: copied ? "primary.main" : "text.secondary",
+                  border: `1px solid ${copied ? theme.palette.primary.main : theme.palette.divider}`,
+                })}
+              >
+                {copied ? (
+                  <CheckIcon sx={{ fontSize: 16 }} />
+                ) : (
+                  <ContentCopyIcon sx={{ fontSize: 16 }} />
+                )}
+              </IconButton>
+            </Tooltip>
+          </CopyToClipboard>
+        )}
+
         <Tooltip title="Join room">
           <IconButton
             size="small"
@@ -278,6 +322,7 @@ const ChatPanelHeader: React.FC = () => {
         <Box
           sx={{
             display: "flex",
+            flexWrap: "wrap",
             gap: 1,
             p: 1,
             borderBottom: "1px solid",
@@ -307,10 +352,40 @@ const ChatPanelHeader: React.FC = () => {
                 variant="contained"
                 size="small"
                 disabled={!nextRoom}
-                onClick={joinRoom}
+                onClick={() => joinRoom()}
               >
                 Join
               </Button>
+              {recentRooms.length > 0 && (
+                <Box
+                  sx={{
+                    width: "100%",
+                    display: "flex",
+                    flexDirection: "column",
+                    gap: 0.5,
+                  }}
+                >
+                  <Typography variant="caption" color="text.secondary">
+                    Recent rooms
+                  </Typography>
+                  {recentRooms.map((room) => (
+                    <Button
+                      key={room}
+                      variant="outlined"
+                      size="small"
+                      fullWidth
+                      startIcon={<ChannelIcon />}
+                      onClick={() => joinRoom(room)}
+                      sx={{
+                        textTransform: "none",
+                        justifyContent: "flex-start",
+                      }}
+                    >
+                      {room}
+                    </Button>
+                  ))}
+                </Box>
+              )}
             </>
           ) : (
             <>

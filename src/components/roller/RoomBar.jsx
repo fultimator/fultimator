@@ -20,14 +20,8 @@ import {
   Storage,
 } from "@mui/icons-material";
 import { useTranslate } from "../../translation/translate";
-import { IS_CAPACITOR, IS_ELECTRON } from "../../platform";
 import { useRollerChatStore } from "../../stores/rollerChatStore";
-import { parseRoom } from "./rooms";
-
-const shareOrigin =
-  IS_ELECTRON || IS_CAPACITOR
-    ? "https://fultimator.com"
-    : window.location.origin;
+import { parseRoom, roomLink } from "./rooms";
 
 const toolButtonSx = {
   width: 40,
@@ -135,7 +129,7 @@ export default function RoomBar({
             </IconButton>
           </Tooltip>
           <CopyToClipboard
-            text={`${shareOrigin}/roller/${scope}`}
+            text={roomLink(scope)}
             onCopy={() => setCopied(true)}
           >
             <IconButton

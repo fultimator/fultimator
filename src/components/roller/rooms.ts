@@ -1,4 +1,13 @@
 import type { ResultSides, RollMessage } from "../app-drawer/panels/chat/types";
+import { IS_CAPACITOR, IS_ELECTRON } from "../../platform";
+
+const shareOrigin =
+  IS_ELECTRON || IS_CAPACITOR
+    ? "https://fultimator.com"
+    : window.location.origin;
+
+export const roomLink = (room: string) =>
+  `${shareOrigin}/roller/${encodeURIComponent(room)}`;
 
 export const parseRoom = (input: string) =>
   input
