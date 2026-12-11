@@ -14,6 +14,7 @@ export default function ItemRowCard({
   paperSx,
   children,
   compact = false,
+  dimmed = false,
 }) {
   const theme = useTheme();
   const primary = theme.palette.primary.main;
@@ -65,6 +66,8 @@ export default function ItemRowCard({
     minWidth: 0,
     px: compact ? "8px" : "6px",
     py: typeof label === "string" || subtitle ? "4px" : 0,
+    opacity: dimmed ? 0.45 : 1,
+    transition: "opacity 0.2s ease",
   };
 
   return (

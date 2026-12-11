@@ -916,6 +916,16 @@ export function createThemeComponents({
     : "none";
 
   return {
+    MuiTooltip: {
+      styleOverrides: {
+        tooltip: {
+          fontSize: "0.85rem",
+          lineHeight: 1.4,
+          padding: "6px 10px",
+          borderRadius: Math.min(controlRadius, 8),
+        },
+      },
+    },
     MuiPaper: {
       styleOverrides: {
         root: {
