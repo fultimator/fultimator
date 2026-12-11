@@ -5,6 +5,11 @@ import { Box, Button, Paper, Typography } from "@mui/material";
 import { random } from "../../libs/rolls";
 import { ThemedDiamond } from "../Diamond";
 import { useTranslate } from "../../translation/translate";
+import { ResultBar } from "../app-drawer/panels/chat/message-templates/primitives";
+import {
+  RESULT_ACCENTS,
+  getCheckOutcome,
+} from "../app-drawer/panels/chat/message-templates/primitives-utils";
 
 const formatTime = (timestamp, pattern = "dd/MM/yyyy hh:mm:ss") =>
   format(new Date(timestamp.toDate?.() ?? timestamp), pattern);
@@ -56,7 +61,8 @@ function Operator({ children }) {
 
 export default function Roll({ roll, saveRoll, currentUser }) {
   const { t } = useTranslate();
-  const isCheck = roll.dice.length === 2;
+  const isPercentile = roll.dice.includes("d100");
+  const isCheck = roll.dice.length === 2 && !isPercentile;
   const lastRoll = roll.attempts[roll.attempts.length - 1].attempt;
 
   const sum = () => {
@@ -77,34 +83,6 @@ export default function Roll({ roll, saveRoll, currentUser }) {
     });
 
     return highest;
-  };
-
-  const crit = () => {
-    let previous = 0;
-
-    for (let i = 0; i < lastRoll.length; i++) {
-      if (lastRoll[i] < 6) {
-        return false;
-      }
-      if (previous === 0) {
-        previous = lastRoll[i];
-      }
-      if (lastRoll[i] !== previous) {
-        return false;
-      }
-    }
-
-    return true;
-  };
-
-  const fumble = () => {
-    for (let i = 0; i < lastRoll.length; i++) {
-      if (lastRoll[i] !== 1) {
-        return false;
-      }
-    }
-
-    return true;
   };
 
   const reRoll = (dice) => {
@@ -130,8 +108,8 @@ export default function Roll({ roll, saveRoll, currentUser }) {
 
   const latest = roll.attempts[roll.attempts.length - 1];
   const total = sum() + roll.modifier;
-  const isCrit = isCheck && crit();
-  const isFumble = isCheck && fumble();
+  const outcome = isCheck ? getCheckOutcome(lastRoll) : null;
+  const accent = outcome ? RESULT_ACCENTS[outcome] : null;
 
   return (
     <Paper
@@ -139,8 +117,7 @@ export default function Roll({ roll, saveRoll, currentUser }) {
       sx={{
         px: 2,
         py: 1,
-        ...(isCrit && { borderColor: "success.main" }),
-        ...(isFumble && { borderColor: "error.main" }),
+        ...(accent && { borderColor: accent.borderColor }),
       }}
     >
       <Box
@@ -148,7 +125,7 @@ export default function Roll({ roll, saveRoll, currentUser }) {
           display: "flex",
           flexWrap: "wrap",
           alignItems: "center",
-          columnGap: 2,
+          columnGap: 1.5,
           rowGap: 1,
         }}
       >
@@ -205,7 +182,7 @@ export default function Roll({ roll, saveRoll, currentUser }) {
               display: "flex",
               flexWrap: "wrap",
               alignItems: "center",
-              gap: 1,
+              gap: { xs: 1, sm: 0.5 },
               order: { xs: 2, sm: 0 },
               width: { xs: "100%", sm: "auto" },
               "& .MuiButton-root": { flex: { xs: 1, sm: "0 0 auto" } },
@@ -240,60 +217,33 @@ export default function Roll({ roll, saveRoll, currentUser }) {
 
         {isCheck && <Cell label={t("HR")} value={hr()} />}
 
-        <Button
-          component="div"
-          role="presentation"
-          tabIndex={-1}
-          variant="contained"
+        <Box
           sx={{
             order: { xs: 1, sm: 0 },
-            width: { xs: "100%", sm: 136 },
-            px: 1,
+            width: { xs: "100%", sm: 180 },
             flexShrink: 0,
             ml: "auto",
-            gap: 1.5,
-            pointerEvents: "none",
+            borderRadius: 1.5,
+            border: accent ? "2px solid" : "1px solid",
+            borderColor: accent?.borderColor ?? "primary.main",
+            overflow: "hidden",
           }}
         >
-          <Typography
-            sx={{
-              color: "inherit",
-              fontSize: "1.6rem",
-              fontWeight: 900,
-              lineHeight: 1,
-            }}
-          >
-            {total}
-          </Typography>
-          <Typography
-            sx={{
-              textTransform: "uppercase",
-              letterSpacing: "0.06em",
-              fontWeight: 800,
-              color: "inherit",
-              fontSize: "1.6rem",
-              lineHeight: 1,
-            }}
-          >
-            {t("Total")}
-          </Typography>
-        </Button>
+          <ResultBar
+            value={total}
+            label={
+              outcome === "critical"
+                ? t("Critical")
+                : outcome === "fumble"
+                  ? t("Fumble!")
+                  : t("Total")
+            }
+            backgroundImage={accent?.backgroundImage}
+            large
+            aligned
+          />
+        </Box>
       </Box>
-
-      {(isCrit || isFumble) && (
-        <Typography
-          variant="body2"
-          sx={{
-            mt: 0.75,
-            textAlign: "center",
-            textTransform: "uppercase",
-            fontWeight: 800,
-            color: isCrit ? "success.main" : "error.main",
-          }}
-        >
-          {isCrit ? t("Critical Success") : t("Critical Failure")}!
-        </Typography>
-      )}
 
       {roll.attempts.length > 1 && (
         <Box sx={{ mt: 0.5 }}>

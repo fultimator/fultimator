@@ -477,6 +477,23 @@ export function D12Icon() {
   );
 }
 
+export function D100Icon() {
+  return (
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      version="1.1"
+      width="1.2em"
+      viewBox="0 0 24 24"
+      style={{ verticalAlign: "text-bottom" }}
+    >
+      <path
+        fill="currentcolor"
+        d="M12,1.5A10.5,10.5 0 1,1 12,22.5A10.5,10.5 0 1,1 12,1.5M12,3.5A8.5,8.5 0 1,0 12,20.5A8.5,8.5 0 1,0 12,3.5M14.5,6.5H16.8L9.5,17.5H7.2L14.5,6.5M9,6.6A2.6,2.6 0 1,1 9,11.8A2.6,2.6 0 1,1 9,6.6M9,8.2A1,1 0 1,0 9,10.2A1,1 0 1,0 9,8.2M15,12.2A2.6,2.6 0 1,1 15,17.4A2.6,2.6 0 1,1 15,12.2M15,13.8A1,1 0 1,0 15,15.8A1,1 0 1,0 15,13.8Z"
+      />
+    </svg>
+  );
+}
+
 export function D20Icon() {
   return (
     <svg

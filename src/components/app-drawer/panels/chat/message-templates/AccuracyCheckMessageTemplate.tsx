@@ -7,7 +7,13 @@ import { TypeIcon } from "../../../../types";
 import Diamond from "../../../../Diamond";
 import NotesMarkdown from "../../../../common/NotesMarkdown";
 import { CheckAccuracyIcon } from "../../../../icons";
-import { BreakdownRow, DiceRow, TagRow } from "./primitives";
+import {
+  BreakdownRow,
+  DiceRow,
+  ResultBar,
+  ResultValue,
+  TagRow,
+} from "./primitives";
 import {
   ATTR_LABEL,
   defenseLabel,
@@ -170,70 +176,37 @@ export const AccuracyCheckMessageTemplate: React.FC<
           overflow: "hidden",
         }}
       >
-        <Box
-          sx={{
-            ...gridSx,
-            position: "relative",
-            backgroundColor: accentColor,
-            backgroundImage: accentBackgroundImage,
-          }}
-        >
-          <Box />
-          <Typography
-            variant="h4"
-            sx={{
-              fontWeight: 900,
-              lineHeight: 1,
-              px: 1,
-              py: 0.25,
-              borderRadius: 1,
-              backgroundColor: "background.paper",
-              border: "2px solid",
-              borderColor: "rgba(255,255,255,0.7)",
-              boxShadow: "0 1px 3px rgba(0,0,0,0.35)",
-              color: "text.primary",
-              textAlign: "center",
-            }}
-          >
-            {check.accuracyTotal}
-          </Typography>
-          <Typography
-            variant="caption"
-            sx={{
-              color: "primary.contrastText",
-              textTransform: "uppercase",
-              letterSpacing: "0.06em",
-              fontWeight: 800,
-              fontSize: "0.9rem",
-              lineHeight: 1.1,
-              textShadow:
-                "-1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000",
-            }}
-          >
-            {check.critical
+        <ResultBar
+          value={check.accuracyTotal}
+          label={
+            check.critical
               ? t("Critical")
               : check.fumble
                 ? t("Fumble!")
-                : t("Accuracy vs {0}", [t(defenseLabel(check.intent.defense))])}
-          </Typography>
-          <IconButton
-            size="small"
-            onClick={() => setOpen((v) => !v)}
-            sx={{
-              position: "absolute",
-              right: 6,
-              top: "50%",
-              transform: open
-                ? "translateY(-50%) rotate(180deg)"
-                : "translateY(-50%) rotate(0deg)",
-              p: 0,
-              color: "primary.contrastText",
-              transition: "transform 0.2s",
-            }}
-          >
-            <MdExpandMore size={18} />
-          </IconButton>
-        </Box>
+                : t("Accuracy vs {0}", [t(defenseLabel(check.intent.defense))])
+          }
+          accentColor={accentColor}
+          backgroundImage={accentBackgroundImage}
+          action={
+            <IconButton
+              size="small"
+              onClick={() => setOpen((v) => !v)}
+              sx={{
+                position: "absolute",
+                right: 6,
+                top: "50%",
+                transform: open
+                  ? "translateY(-50%) rotate(180deg)"
+                  : "translateY(-50%) rotate(0deg)",
+                p: 0,
+                color: "primary.contrastText",
+                transition: "transform 0.2s",
+              }}
+            >
+              <MdExpandMore size={18} />
+            </IconButton>
+          }
+        />
 
         <Divider />
 
@@ -248,24 +221,7 @@ export const AccuracyCheckMessageTemplate: React.FC<
           >
             <TypeIcon type={normalizedDamageType} disabled={false} />
           </Box>
-          <Typography
-            variant="h4"
-            sx={{
-              fontWeight: 900,
-              lineHeight: 1,
-              px: 1,
-              py: 0.25,
-              borderRadius: 1,
-              backgroundColor: "background.paper",
-              border: "2px solid",
-              borderColor: "rgba(255,255,255,0.7)",
-              boxShadow: "0 1px 3px rgba(0,0,0,0.35)",
-              color: "text.primary",
-              textAlign: "center",
-            }}
-          >
-            {check.damage}
-          </Typography>
+          <ResultValue>{check.damage}</ResultValue>
           <Typography
             variant="caption"
             color="text.secondary"

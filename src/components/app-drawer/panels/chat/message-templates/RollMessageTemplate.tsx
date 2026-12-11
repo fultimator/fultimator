@@ -1,10 +1,12 @@
 import React from "react";
-import { Box, Button, Stack, Typography } from "@mui/material";
+import { Box, Stack, Typography } from "@mui/material";
 import { useCustomTheme } from "../../../../../hooks/useCustomTheme";
-import { GiDiceEightFacesEight } from "react-icons/gi";
+import { DieIcon } from "./DieIcon";
 import { MdTune } from "react-icons/md";
 import type { RollData } from "../types";
 import { t } from "../../../../../translation/translate";
+import { ResultBar } from "./primitives";
+import { RESULT_ACCENTS, getCheckOutcome } from "./primitives-utils";
 
 const dieCellSx = {
   display: "flex",
@@ -28,6 +30,11 @@ export const RollMessageTemplate: React.FC<RollMessageTemplateProps> = ({
 }) => {
   const { panelRadius } = useCustomTheme();
   const cellSx = { ...dieCellSx, borderRadius: `${panelRadius}px` };
+  const isPercentile = roll.results.some((result) => result.sides === 100);
+  const outcome = isPercentile
+    ? null
+    : getCheckOutcome(roll.results.map((result) => result.value));
+  const accent = outcome ? RESULT_ACCENTS[outcome] : null;
 
   return (
     <>
@@ -51,15 +58,8 @@ export const RollMessageTemplate: React.FC<RollMessageTemplateProps> = ({
         {roll.results.map((result, index) => (
           <Box key={`${result.sides}-${result.value}-${index}`} sx={cellSx}>
             <Box sx={{ p: 0.25, lineHeight: 0 }}>
-              <GiDiceEightFacesEight size={28} />
+              <DieIcon sides={result.sides} />
             </Box>
-            <Typography
-              variant="caption"
-              color="text.secondary"
-              sx={{ fontSize: "0.9rem", fontWeight: 700, lineHeight: 1.2 }}
-            >
-              d{result.sides}
-            </Typography>
             <Typography
               sx={{ fontSize: "1.25rem", fontWeight: 700, lineHeight: 1 }}
             >
@@ -88,37 +88,28 @@ export const RollMessageTemplate: React.FC<RollMessageTemplateProps> = ({
         )}
       </Stack>
 
-      <Button
-        component="div"
-        role="presentation"
-        tabIndex={-1}
-        variant="contained"
-        fullWidth
-        sx={{ mt: 0.5, gap: 1, pointerEvents: "none" }}
+      <Box
+        sx={{
+          mt: 0.5,
+          borderRadius: 1.5,
+          border: accent ? "2px solid" : "1px solid",
+          borderColor: accent?.borderColor ?? "primary.main",
+          overflow: "hidden",
+        }}
       >
-        <Typography
-          sx={{
-            color: "inherit",
-            fontSize: "1.25rem",
-            fontWeight: 900,
-            lineHeight: 1,
-          }}
-        >
-          {roll.total}
-        </Typography>
-        <Typography
-          sx={{
-            textTransform: "uppercase",
-            letterSpacing: "0.06em",
-            fontWeight: 800,
-            color: "inherit",
-            fontSize: "1.25rem",
-            lineHeight: 1,
-          }}
-        >
-          {t("Total")}
-        </Typography>
-      </Button>
+        <ResultBar
+          value={roll.total}
+          label={
+            outcome === "critical"
+              ? t("Critical")
+              : outcome === "fumble"
+                ? t("Fumble!")
+                : t("Total")
+          }
+          backgroundImage={accent?.backgroundImage}
+          aligned
+        />
+      </Box>
     </>
   );
 };

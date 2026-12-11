@@ -15,7 +15,15 @@ import {
   SouthWest,
 } from "@mui/icons-material";
 
-import { D10Icon, D12Icon, D20Icon, D4Icon, D6Icon, D8Icon } from "../icons";
+import {
+  D100Icon,
+  D10Icon,
+  D12Icon,
+  D20Icon,
+  D4Icon,
+  D6Icon,
+  D8Icon,
+} from "../icons";
 import { useCallback, useEffect, useState } from "react";
 import { prepareDice } from "../../libs/rolls";
 import { useTranslate } from "../../translation/translate";
@@ -42,6 +50,7 @@ export default function PrepareRoll({ savePreparedRoll, createRoll }) {
   const [d10, setd10] = useState(0);
   const [d12, setd12] = useState(0);
   const [d20, setd20] = useState(0);
+  const [d100, setd100] = useState(0);
   const [bonus, setBonus] = useState(0);
   const [malus, setMalus] = useState(0);
   const [label, setLabel] = useState("");
@@ -68,6 +77,7 @@ export default function PrepareRoll({ savePreparedRoll, createRoll }) {
       d10,
       d12,
       d20,
+      d100,
       bonus,
       malus,
     );
@@ -75,7 +85,7 @@ export default function PrepareRoll({ savePreparedRoll, createRoll }) {
     if (dice.length > 0) {
       createRoll(dice, modifier, label);
     }
-  }, [d4, d6, d8, d10, d12, d20, bonus, malus, createRoll, label]);
+  }, [d4, d6, d8, d10, d12, d20, d100, bonus, malus, createRoll, label]);
 
   const onReset = () => {
     setd4(0);
@@ -84,6 +94,7 @@ export default function PrepareRoll({ savePreparedRoll, createRoll }) {
     setd10(0);
     setd12(0);
     setd20(0);
+    setd100(0);
     setBonus(0);
     setMalus(0);
     setLabel("");
@@ -97,6 +108,7 @@ export default function PrepareRoll({ savePreparedRoll, createRoll }) {
       d10,
       d12,
       d20,
+      d100,
       bonus,
       malus,
     );
@@ -150,6 +162,7 @@ export default function PrepareRoll({ savePreparedRoll, createRoll }) {
               { icon: <D10Icon />, count: d10, set: setd10 },
               { icon: <D12Icon />, count: d12, set: setd12 },
               { icon: <D20Icon />, count: d20, set: setd20 },
+              { icon: <D100Icon />, count: d100, set: setd100 },
             ].map(({ icon, count, set }, index) => (
               <Grid key={index}>
                 <IconButton
@@ -171,7 +184,13 @@ export default function PrepareRoll({ savePreparedRoll, createRoll }) {
 
         {/* Modifiers */}
         <Grid
-          sx={{ borderLeft: { md: 1 }, borderColor: { md: "divider" } }}
+          sx={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            borderLeft: { md: 1 },
+            borderColor: { md: "divider" },
+          }}
           size={{ xs: 12, md: 2.5 }}
         >
           <Grid
