@@ -12,6 +12,7 @@ import {
   MenuItem,
   ListItemIcon,
   ListItemText,
+  ListSubheader,
   TextField,
   Tooltip,
   Typography,
@@ -32,6 +33,7 @@ import {
   AccessTime as AccessTimeIcon,
   Check as CheckIcon,
   ContentCopy as ContentCopyIcon,
+  Logout as LogoutIcon,
 } from "@mui/icons-material";
 import { APP_DRAWER_WIDTH, TAB_RAIL_WIDTH } from "./constants";
 
@@ -72,12 +74,49 @@ import {
 import { useDatabaseContext } from "../../context/useDatabaseContext";
 import { SignIn } from "../auth";
 import { parseRoom, roomLink } from "../roller/rooms";
+import {
+  ENCOUNTER_CHANNEL_COLOR,
+  roomChannelColor,
+} from "./panels/chat/channelColors";
 
 const FILTER_OPTIONS: { kind: ChatVisibleKind; label: string }[] = [
   { kind: "logs", label: "Combat Logs" },
   { kind: "checks", label: "Checks" },
   { kind: "chat", label: "Chat" },
 ];
+
+const ConnectedBadge: React.FC<{ room: string; label: string }> = ({
+  room,
+  label,
+}) => {
+  return (
+    <Box
+      component="span"
+      sx={{
+        display: "flex",
+        alignItems: "center",
+        gap: 0.5,
+        minWidth: 0,
+        ml: 1,
+        color: "text.secondary",
+      }}
+    >
+      <Box
+        component="span"
+        sx={{
+          width: 8,
+          height: 8,
+          flexShrink: 0,
+          borderRadius: "50%",
+          backgroundColor: roomChannelColor(room),
+        }}
+      />
+      <Typography variant="caption" noWrap>
+        {label}
+      </Typography>
+    </Box>
+  );
+};
 
 const ChatPanelHeader: React.FC = () => {
   const [channelAnchor, setChannelAnchor] = useState<null | HTMLElement>(null);
@@ -121,10 +160,17 @@ const ChatPanelHeader: React.FC = () => {
   ];
   const activeChannel = channels.find((c) => c.id === activeChannelId);
   const inRoom = activeChannel !== undefined;
+  const channelColor = !inRoom
+    ? null
+    : activeChannelId.startsWith("encounter:")
+      ? ENCOUNTER_CHANNEL_COLOR
+      : roomChannelColor(activeChannel.label);
 
-  const recentRooms = roomHistory
-    .filter((room) => room !== rollerScope)
-    .slice(0, ROOM_HISTORY_LIMIT);
+  const recentRooms = cloudUser
+    ? roomHistory
+        .filter((room) => room !== rollerScope)
+        .slice(0, ROOM_HISTORY_LIMIT)
+    : [];
 
   const joinRoom = (room = nextRoom) => {
     if (!room) return;
@@ -162,7 +208,7 @@ const ChatPanelHeader: React.FC = () => {
           gap: 0.5,
         }}
       >
-        {channels.length > 0 ? (
+        {channels.length > 0 || recentRooms.length > 0 ? (
           <>
             <Tooltip
               title={
@@ -182,7 +228,7 @@ const ChatPanelHeader: React.FC = () => {
                   fontSize: "0.7rem",
                   fontWeight: 700,
                   color: inRoom ? "text.primary" : "text.secondary",
-                  border: `1px solid ${inRoom ? theme.palette.text.primary : theme.palette.divider}`,
+                  border: `1px solid ${channelColor ?? theme.palette.divider}`,
                   "&:hover": { backgroundColor: "action.hover" },
                 })}
               >
@@ -199,6 +245,7 @@ const ChatPanelHeader: React.FC = () => {
               anchorEl={channelAnchor}
               open={Boolean(channelAnchor)}
               onClose={() => setChannelAnchor(null)}
+              slotProps={{ paper: { sx: { width: 280 } } }}
             >
               <MenuItem
                 selected={!inRoom}
@@ -218,13 +265,63 @@ const ChatPanelHeader: React.FC = () => {
                     setChannelAnchor(null);
                   }}
                 >
-                  {channel.label}
+                  <Typography noWrap>{channel.label}</Typography>
+                  {rollerScope &&
+                    channel.id === rollerChannelId(rollerScope) && (
+                      <>
+                        <ConnectedBadge room={rollerScope} label="Connected" />
+                        <Tooltip title="Leave room">
+                          <IconButton
+                            size="small"
+                            aria-label="Leave room"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              leaveRoom();
+                            }}
+                            sx={{
+                              ml: "auto",
+                              flexShrink: 0,
+                              width: 36,
+                              height: 36,
+                              borderRadius: 1,
+                              border: "1px solid",
+                              borderColor: "divider",
+                              color: "text.secondary",
+                            }}
+                          >
+                            <LogoutIcon sx={{ fontSize: 18 }} />
+                          </IconButton>
+                        </Tooltip>
+                      </>
+                    )}
                 </MenuItem>
               ))}
-              {rollerScope && <Divider />}
-              {rollerScope && (
-                <MenuItem onClick={leaveRoom}>Leave room</MenuItem>
+              {recentRooms.length > 0 && <Divider />}
+              {recentRooms.length > 0 && (
+                <ListSubheader
+                  sx={{ lineHeight: 2, backgroundColor: "transparent" }}
+                >
+                  Recent rooms
+                </ListSubheader>
               )}
+              {recentRooms.map((room) => (
+                <MenuItem
+                  key={room}
+                  onClick={() => {
+                    joinRoom(room);
+                    setChannelAnchor(null);
+                  }}
+                >
+                  <ChannelIcon
+                    sx={{
+                      fontSize: 16,
+                      mr: 1,
+                      color: roomChannelColor(room),
+                    }}
+                  />
+                  <Typography noWrap>{room}</Typography>
+                </MenuItem>
+              ))}
             </Menu>
           </>
         ) : (
@@ -235,6 +332,14 @@ const ChatPanelHeader: React.FC = () => {
           >
             Chat
           </Typography>
+        )}
+
+        {rollerScope && activeChannelId !== rollerChannelId(rollerScope) && (
+          <Tooltip title={`Connected to ${rollerScope}`}>
+            <Box sx={{ minWidth: 0, display: "flex" }}>
+              <ConnectedBadge room={rollerScope} label={rollerScope} />
+            </Box>
+          </Tooltip>
         )}
 
         <Box sx={{ flex: 1 }} />
@@ -356,36 +461,6 @@ const ChatPanelHeader: React.FC = () => {
               >
                 Join
               </Button>
-              {recentRooms.length > 0 && (
-                <Box
-                  sx={{
-                    width: "100%",
-                    display: "flex",
-                    flexDirection: "column",
-                    gap: 0.5,
-                  }}
-                >
-                  <Typography variant="caption" color="text.secondary">
-                    Recent rooms
-                  </Typography>
-                  {recentRooms.map((room) => (
-                    <Button
-                      key={room}
-                      variant="outlined"
-                      size="small"
-                      fullWidth
-                      startIcon={<ChannelIcon />}
-                      onClick={() => joinRoom(room)}
-                      sx={{
-                        textTransform: "none",
-                        justifyContent: "flex-start",
-                      }}
-                    >
-                      {room}
-                    </Button>
-                  ))}
-                </Box>
-              )}
             </>
           ) : (
             <>

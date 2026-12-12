@@ -50,11 +50,12 @@ function shouldToastMessage(message: ChatMessage): boolean {
 
 export const ChatToastOverlay: React.FC = () => {
   const globalMessages = useChatMessagesStore((s) => s.messages);
+  const historyHydrated = useChatMessagesStore((s) => s.isHydrated);
   const encounterMessages = useEncounterChatStore((s) => s.messages);
   const encounterHydrated = useEncounterChatStore((s) => s.isHydrated);
   const messages = React.useMemo(
     () =>
-      [...globalMessages, ...encounterMessages].sort(
+      [...globalMessages.filter((m) => !m.room), ...encounterMessages].sort(
         (a, b) => a.createdAt - b.createdAt,
       ),
     [globalMessages, encounterMessages],
@@ -86,6 +87,12 @@ export const ChatToastOverlay: React.FC = () => {
     }
     prevHydratedRef.current = encounterHydrated;
   }, [encounterHydrated]);
+
+  useEffect(() => {
+    if (historyHydrated) {
+      mountedCountRef.current = messagesLengthRef.current;
+    }
+  }, [historyHydrated]);
 
   const dismissToast = (id: string) => {
     const t = timers.current.get(id);

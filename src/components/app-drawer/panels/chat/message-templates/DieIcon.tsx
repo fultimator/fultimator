@@ -1,5 +1,5 @@
 import React from "react";
-import { Box } from "@mui/material";
+import { Box, Tooltip } from "@mui/material";
 import {
   D4Icon,
   D6Icon,
@@ -23,12 +23,14 @@ const DIE_ICONS: Record<number, React.ComponentType> = {
 export function DieIcon({ sides }: { sides: number }) {
   const Icon = DIE_ICONS[sides] ?? D20Icon;
   return (
-    <Box
-      role="img"
-      aria-label={`d${sides}`}
-      sx={{ fontSize: 30, lineHeight: 0 }}
-    >
-      <Icon />
-    </Box>
+    <Tooltip title={`d${sides}`} enterTouchDelay={0}>
+      <Box
+        role="img"
+        aria-label={`d${sides}`}
+        sx={{ fontSize: 30, lineHeight: 0 }}
+      >
+        <Icon />
+      </Box>
+    </Tooltip>
   );
 }
