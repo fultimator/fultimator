@@ -272,6 +272,12 @@ Multiplicative modifiers on resource changes (1.0 = no change).
 
 ---
 
+## Settings
+
+- `settings.showEffects` {bool?}: Show the Effects section on the NPC sheet. Default `false` (hidden)
+
+---
+
 ## Sub-object Reference
 
 ### Accuracy

@@ -659,6 +659,14 @@
         },
         "required": ["id"]
       }
+    },
+    "settings": {
+      "type": "object",
+      "properties": {
+        "showEffects": {
+          "type": "boolean"
+        }
+      }
     }
   },
   "required": ["id", "uid", "name", "lvl", "attributes"],

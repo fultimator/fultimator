@@ -280,6 +280,10 @@ export const NpcTagsSchema = z.object({
   name: z.string(),
 });
 
+export const NpcSettingsSchema = z.object({
+  showEffects: z.boolean().optional(),
+});
+
 export const NpcPersistedSchema = z.object({
   id: z.string(),
   uid: z.string(),
@@ -363,9 +367,11 @@ export const NpcPersistedSchema = z.object({
   bonuses: NpcBonusesSchema.optional(),
   multipliers: NpcMultipliersSchema.optional(),
   effects: z.array(ActorEffectSchema).optional(),
+  settings: NpcSettingsSchema.optional(),
 });
 
 export type NpcPersisted = z.infer<typeof NpcPersistedSchema>;
+export type NpcSettings = z.infer<typeof NpcSettingsSchema>;
 export type NpcArmor = z.infer<typeof NpcArmorSchema>;
 export type NpcAttack = z.infer<typeof NpcAttackSchema>;
 export type NpcWeaponAttack = z.infer<typeof NpcWeaponAttackSchema>;
