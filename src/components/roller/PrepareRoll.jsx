@@ -6,7 +6,6 @@ import {
   IconButton,
   Paper,
   TextField,
-  Card,
 } from "@mui/material";
 import {
   AddCircleOutlined,
@@ -16,11 +15,30 @@ import {
   SouthWest,
 } from "@mui/icons-material";
 
-import { D10Icon, D12Icon, D20Icon, D4Icon, D6Icon, D8Icon } from "../icons";
+import {
+  D100Icon,
+  D10Icon,
+  D12Icon,
+  D20Icon,
+  D4Icon,
+  D6Icon,
+  D8Icon,
+} from "../icons";
 import { useCallback, useEffect, useState } from "react";
 import { prepareDice } from "../../libs/rolls";
 import { useTranslate } from "../../translation/translate";
+import { ThemedDiamond } from "../Diamond";
 import { useTheme } from "@mui/material/styles";
+
+const badgeSx = {
+  "& .MuiBadge-badge": {
+    minWidth: 26,
+    height: 26,
+    borderRadius: 13,
+    fontSize: "1.15rem",
+    fontWeight: 700,
+  },
+};
 
 export default function PrepareRoll({ savePreparedRoll, createRoll }) {
   const { t } = useTranslate();
@@ -32,6 +50,7 @@ export default function PrepareRoll({ savePreparedRoll, createRoll }) {
   const [d10, setd10] = useState(0);
   const [d12, setd12] = useState(0);
   const [d20, setd20] = useState(0);
+  const [d100, setd100] = useState(0);
   const [bonus, setBonus] = useState(0);
   const [malus, setMalus] = useState(0);
   const [label, setLabel] = useState("");
@@ -58,6 +77,7 @@ export default function PrepareRoll({ savePreparedRoll, createRoll }) {
       d10,
       d12,
       d20,
+      d100,
       bonus,
       malus,
     );
@@ -65,7 +85,7 @@ export default function PrepareRoll({ savePreparedRoll, createRoll }) {
     if (dice.length > 0) {
       createRoll(dice, modifier, label);
     }
-  }, [d4, d6, d8, d10, d12, d20, bonus, malus, createRoll, label]);
+  }, [d4, d6, d8, d10, d12, d20, d100, bonus, malus, createRoll, label]);
 
   const onReset = () => {
     setd4(0);
@@ -74,6 +94,7 @@ export default function PrepareRoll({ savePreparedRoll, createRoll }) {
     setd10(0);
     setd12(0);
     setd20(0);
+    setd100(0);
     setBonus(0);
     setMalus(0);
     setLabel("");
@@ -87,6 +108,7 @@ export default function PrepareRoll({ savePreparedRoll, createRoll }) {
       d10,
       d12,
       d20,
+      d100,
       bonus,
       malus,
     );
@@ -114,21 +136,24 @@ export default function PrepareRoll({ savePreparedRoll, createRoll }) {
   });
 
   return (
-    <Paper elevation={1} sx={{ p: 2, mx: "auto" }}>
+    <Paper elevation={3} sx={{ p: 2 }}>
       <Grid container spacing={2} sx={{ justifyContent: "center" }}>
-        <Grid size={12}>
-          <Card sx={{ p: 2, bgcolor: "background.default" }}>
-            <Typography>
-              {t("Left-click on a die to add it to your pool")}
-              <br />
-              {t("Right-click a die to remove it from your hand")}
-              <br />
-              {t("Press enter to roll")}
-            </Typography>
-          </Card>
+        <Grid sx={{ display: { xs: "none", sm: "block" } }} size={12}>
+          <Typography
+            variant="body1"
+            sx={{
+              color: "text.primary",
+              fontSize: "1rem",
+              textAlign: "center",
+            }}
+          >
+            {t("Left-click on a die to add it to your pool")} <ThemedDiamond />{" "}
+            {t("Right-click a die to remove it from your hand")}{" "}
+            <ThemedDiamond /> {t("Press enter to roll")}
+          </Typography>
         </Grid>
         {/* Dice Row */}
-        <Grid size={12}>
+        <Grid size={{ xs: 12, md: 9.5 }}>
           <Grid container spacing={2} sx={{ justifyContent: "space-around" }}>
             {[
               { icon: <D4Icon />, count: d4, set: setd4 },
@@ -137,6 +162,7 @@ export default function PrepareRoll({ savePreparedRoll, createRoll }) {
               { icon: <D10Icon />, count: d10, set: setd10 },
               { icon: <D12Icon />, count: d12, set: setd12 },
               { icon: <D20Icon />, count: d20, set: setd20 },
+              { icon: <D100Icon />, count: d100, set: setd100 },
             ].map(({ icon, count, set }, index) => (
               <Grid key={index}>
                 <IconButton
@@ -147,11 +173,7 @@ export default function PrepareRoll({ savePreparedRoll, createRoll }) {
                   onClick={onRaise(set)}
                   onContextMenu={onLower(set)}
                 >
-                  <Badge
-                    badgeContent={count}
-                    color="secondary"
-                    sx={{ "& .MuiBadge-badge": { fontSize: "1rem" } }}
-                  >
+                  <Badge badgeContent={count} color="secondary" sx={badgeSx}>
                     {icon}
                   </Badge>
                 </IconButton>
@@ -161,26 +183,56 @@ export default function PrepareRoll({ savePreparedRoll, createRoll }) {
         </Grid>
 
         {/* Modifiers */}
-        <Grid size={12}>
-          <Grid container spacing={2} sx={{ justifyContent: "center" }}>
+        <Grid
+          sx={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            borderLeft: { md: 1 },
+            borderColor: { md: "divider" },
+          }}
+          size={{ xs: 12, md: 2.5 }}
+        >
+          <Grid
+            container
+            spacing={1}
+            sx={{
+              justifyContent: "center",
+              alignItems: "center",
+              flexWrap: "nowrap",
+            }}
+          >
             <Grid>
               <IconButton
                 onClick={onRaise(setBonus)}
                 onContextMenu={onLower(setBonus)}
-                sx={{ color: isDarkMode ? "#fff" : "#333" }}
+                sx={{ color: "text.primary" }}
               >
-                <Badge badgeContent={bonus} color="success">
+                <Badge badgeContent={bonus} color="success" sx={badgeSx}>
                   <AddCircleOutlined sx={{ fontSize: "3rem" }} />
                 </Badge>
               </IconButton>
             </Grid>
             <Grid>
+              <Typography
+                aria-live="polite"
+                sx={{
+                  minWidth: 36,
+                  textAlign: "center",
+                  fontSize: "1.6rem",
+                  fontWeight: 700,
+                }}
+              >
+                {bonus > malus ? `+${bonus - malus}` : bonus - malus}
+              </Typography>
+            </Grid>
+            <Grid>
               <IconButton
                 onClick={onRaise(setMalus)}
                 onContextMenu={onLower(setMalus)}
-                sx={{ color: isDarkMode ? "#fff" : "#333" }}
+                sx={{ color: "text.primary" }}
               >
-                <Badge badgeContent={malus} color="error">
+                <Badge badgeContent={malus} color="error" sx={badgeSx}>
                   <RemoveCircleOutlined sx={{ fontSize: "3rem" }} />
                 </Badge>
               </IconButton>
@@ -189,10 +241,11 @@ export default function PrepareRoll({ savePreparedRoll, createRoll }) {
         </Grid>
 
         {/* Label */}
-        <Grid size={12}>
+        <Grid size={{ xs: 12, md: "grow" }}>
           <TextField
             fullWidth
             label={t("Description")}
+            size="small"
             value={label}
             onChange={(e) => setLabel(e.target.value)}
             variant="outlined"
@@ -200,11 +253,19 @@ export default function PrepareRoll({ savePreparedRoll, createRoll }) {
         </Grid>
 
         {/* Buttons */}
-        <Grid size={12}>
+        <Grid size={{ xs: 12, md: "auto" }}>
           <Grid
             container
             spacing={2}
-            sx={{ justifyContent: "center", flexWrap: "nowrap" }}
+            sx={{
+              justifyContent: "center",
+              flexWrap: "nowrap",
+              "& > *": { flex: { xs: 1, md: "0 0 auto" } },
+              "& .MuiButton-root": {
+                width: { xs: "100%", md: "auto" },
+                height: 40,
+              },
+            }}
           >
             <Grid>
               <Button
@@ -223,7 +284,9 @@ export default function PrepareRoll({ savePreparedRoll, createRoll }) {
             <Grid>
               <Button
                 variant="outlined"
-                startIcon={<Close />}
+                startIcon={
+                  <Close sx={{ display: { xs: "none", sm: "inline-flex" } }} />
+                }
                 onClick={onReset}
                 color="inherit"
               >

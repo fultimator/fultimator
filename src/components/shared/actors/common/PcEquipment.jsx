@@ -5,7 +5,6 @@ import {
   Typography,
   IconButton,
   Tooltip,
-  Badge,
   Menu,
   MenuItem,
   ListItemText,
@@ -19,7 +18,6 @@ import {
 } from "@mui/material";
 import {
   Casino,
-  RadioButtonUnchecked,
   Add,
   Search as SearchIcon,
   Error as ErrorIcon,
@@ -32,14 +30,7 @@ import {
   AddToPhotos as AddToPhotosIcon,
 } from "@mui/icons-material";
 import DeleteConfirmationDialog from "/src/components/common/DeleteConfirmationDialog";
-import {
-  Martial,
-  MeleeIcon,
-  DistanceIcon,
-  ArmorIcon,
-  ShieldIcon,
-  AccessoryIcon,
-} from "/src/components/icons";
+import { Martial } from "/src/components/icons";
 import {
   SharedWeaponCard,
   SharedArmorCard,
@@ -70,6 +61,7 @@ import {
 import { sendRollMessage, sendDisplayMessage } from "/src/hooks/useRollToChat";
 import CompendiumViewerModal from "/src/components/compendium/CompendiumViewerModal";
 import ItemStatSubtitle from "/src/components/shared/actors/common/ItemStatSubtitle";
+import EquipToggle from "/src/components/shared/actors/common/EquipToggle";
 import ItemRowCard from "/src/components/shared/common/ItemRowCard";
 import SectionCard from "/src/components/shared/actors/common/SectionCard";
 import ItemEditModal from "/src/forms/ui/ItemEditModal";
@@ -264,10 +256,7 @@ function FullSectionHeader({
                       borderRadius: "6px",
                       bgcolor: enabled
                         ? "rgba(255,255,255,0.16)"
-                        : "rgba(0,0,0,0.25)",
-                      border: enabled
-                        ? "1px solid rgba(255,255,255,0.5)"
-                        : "1px solid rgba(255,255,255,0.14)",
+                        : "transparent",
                     }}
                   >
                     <Box
@@ -297,7 +286,6 @@ function FullSectionHeader({
                   sx={{
                     p: "4px",
                     color: "#fff",
-                    border: "1px solid rgba(255,255,255,0.4)",
                     borderRadius: "4px",
                   }}
                 >
@@ -311,7 +299,6 @@ function FullSectionHeader({
                   sx={{
                     p: "4px",
                     color: "#fff",
-                    border: "1px solid rgba(255,255,255,0.4)",
                     borderRadius: "4px",
                   }}
                 >
@@ -439,17 +426,6 @@ function CompactItemRow({
       : null;
   };
 
-  const Icon =
-    item.equipType === "weapon" || item.equipType === "custom-weapon"
-      ? item.melee
-        ? MeleeIcon
-        : DistanceIcon
-      : item.equipType === "armor"
-        ? ArmorIcon
-        : item.equipType === "shield"
-          ? ShieldIcon
-          : AccessoryIcon;
-
   const [menuAnchor, setMenuAnchor] = useState(null);
   const badge = getBadge();
   const isWeapon =
@@ -513,6 +489,31 @@ function CompactItemRow({
         subtitle={<ItemStatSubtitle item={item} />}
         actions={
           <>
+            <EquipToggle
+              equipped={badge !== null}
+              slotLabel={badge}
+              disabled={
+                !isEditMode ||
+                (badge === null && Boolean(getDefaultUnarmedStrikeInfo()))
+              }
+              notProficient={!checkIfEquippable(item)}
+              chooseSlot={
+                (item.equipType === "weapon" &&
+                  item.hands !== 2 &&
+                  !item.isTwoHand) ||
+                (item.equipType === "shield" && hasDualShieldBearer)
+              }
+              onToggle={(e) => handleEquipment(item, e)}
+              onEquipToSlot={(slot) => {
+                const arr = player.equipment?.[0]?.[itemSource] ?? [];
+                const idx =
+                  item.originalIndex !== undefined
+                    ? item.originalIndex
+                    : arr.findIndex((it) => it.name === item.name);
+                equipToSlot(itemSource, item.name, idx, slot);
+              }}
+              t={t}
+            />
             {isWeapon ? (
               <IconButton size="small" onClick={() => handleDiceRoll(item)}>
                 <Casino />
@@ -547,133 +548,6 @@ function CompactItemRow({
         open={Boolean(menuAnchor)}
         onClose={() => setMenuAnchor(null)}
       >
-        {(() => {
-          const eq0 = player.equipment?.[0];
-          const isDefaultUnarmed = !!getDefaultUnarmedStrikeInfo();
-          const canEquip = isEditMode && !isDefaultUnarmed;
-
-          if (badge !== null) {
-            return (
-              <MenuItem
-                disabled={!isEditMode}
-                onClick={(e) => {
-                  handleEquipment(item, e);
-                  setMenuAnchor(null);
-                }}
-              >
-                <Badge
-                  badgeContent={badge}
-                  color="primary"
-                  sx={{
-                    mr: 1.5,
-                    "& .MuiBadge-badge": {
-                      fontSize: "0.55rem",
-                      height: 11,
-                      minWidth: 11,
-                      p: 0,
-                    },
-                  }}
-                >
-                  <Icon fontSize="small" />
-                </Badge>
-                <ListItemText>{`${t("Unequip")}${badge && badge !== "E" ? ` (${badge})` : ""}`}</ListItemText>
-              </MenuItem>
-            );
-          }
-
-          const equipIcon = !checkIfEquippable(item) ? (
-            <ErrorIcon
-              fontSize="small"
-              sx={{ mr: 1.5, color: "error.light" }}
-            />
-          ) : (
-            <RadioButtonUnchecked fontSize="small" sx={{ mr: 1.5 }} />
-          );
-
-          if (
-            item.equipType === "weapon" &&
-            item.hands !== 2 &&
-            !item.isTwoHand
-          ) {
-            const source = "weapons";
-            const arr = eq0?.[source] ?? [];
-            const idx =
-              item.originalIndex !== undefined
-                ? item.originalIndex
-                : arr.findIndex((it) => it.name === item.name);
-            return [
-              <MenuItem
-                key="main"
-                disabled={!canEquip}
-                onClick={() => {
-                  equipToSlot(source, item.name, idx, "mainHand");
-                  setMenuAnchor(null);
-                }}
-              >
-                {equipIcon}
-                <ListItemText>{t("Main Hand")}</ListItemText>
-              </MenuItem>,
-              <MenuItem
-                key="off"
-                disabled={!canEquip}
-                onClick={() => {
-                  equipToSlot(source, item.name, idx, "offHand");
-                  setMenuAnchor(null);
-                }}
-              >
-                {equipIcon}
-                <ListItemText>{t("Off Hand")}</ListItemText>
-              </MenuItem>,
-            ];
-          }
-
-          if (item.equipType === "shield" && hasDualShieldBearer) {
-            const source = "shields";
-            const arr = eq0?.[source] ?? [];
-            const idx =
-              item.originalIndex !== undefined
-                ? item.originalIndex
-                : arr.findIndex((it) => it.name === item.name);
-            return [
-              <MenuItem
-                key="main"
-                disabled={!canEquip}
-                onClick={() => {
-                  equipToSlot(source, item.name, idx, "mainHand");
-                  setMenuAnchor(null);
-                }}
-              >
-                {equipIcon}
-                <ListItemText>{t("Main Hand")}</ListItemText>
-              </MenuItem>,
-              <MenuItem
-                key="off"
-                disabled={!canEquip}
-                onClick={() => {
-                  equipToSlot(source, item.name, idx, "offHand");
-                  setMenuAnchor(null);
-                }}
-              >
-                {equipIcon}
-                <ListItemText>{t("Off Hand")}</ListItemText>
-              </MenuItem>,
-            ];
-          }
-
-          // Everything else (2H weapon, custom-weapon, armor, accessory, shield without DSB)
-          return (
-            <MenuItem
-              disabled={!canEquip}
-              onClick={(e) => {
-                handleEquipment(item, e);
-                setMenuAnchor(null);
-              }}
-            >
-              {equipIcon}
-              <ListItemText>{t("Equip")}</ListItemText>
-            </MenuItem>
-          );
-        })()}
         <MenuItem
           disabled={!isEditMode}
           onClick={() => {
@@ -730,7 +604,6 @@ function TransformingFormCard({
   t,
 }) {
   const [menuAnchor, setMenuAnchor] = useState(null);
-  const Icon = form.melee ? MeleeIcon : DistanceIcon;
   const badge = isEquipped ? "M+O" : null;
 
   return (
@@ -770,6 +643,14 @@ function TransformingFormCard({
         actions={
           isActive ? (
             <>
+              <EquipToggle
+                equipped={isEquipped}
+                slotLabel={badge}
+                disabled={!isEditMode}
+                notProficient={!checkIfEquippable(form)}
+                onToggle={(e) => onEquip(form, e)}
+                t={t}
+              />
               <IconButton size="small" onClick={() => onRoll(form)}>
                 <Casino />
               </IconButton>
@@ -800,41 +681,6 @@ function TransformingFormCard({
         open={Boolean(menuAnchor)}
         onClose={() => setMenuAnchor(null)}
       >
-        <MenuItem
-          disabled={!isEditMode}
-          onClick={(e) => {
-            onEquip(form, e);
-            setMenuAnchor(null);
-          }}
-        >
-          {badge !== null ? (
-            <Badge
-              badgeContent={badge}
-              color="primary"
-              sx={{
-                mr: 1.5,
-                "& .MuiBadge-badge": {
-                  fontSize: "0.55rem",
-                  height: 11,
-                  minWidth: 11,
-                  p: 0,
-                },
-              }}
-            >
-              <Icon fontSize="small" />
-            </Badge>
-          ) : !checkIfEquippable(form) ? (
-            <ErrorIcon
-              fontSize="small"
-              sx={{ mr: 1.5, color: "error.light" }}
-            />
-          ) : (
-            <RadioButtonUnchecked fontSize="small" sx={{ mr: 1.5 }} />
-          )}
-          <ListItemText>
-            {badge !== null ? t("Unequip") : t("Equip")}
-          </ListItemText>
-        </MenuItem>
         <MenuItem
           disabled={!isEditMode}
           onClick={() => {
@@ -1037,28 +883,6 @@ const FullItemRow = memo(function FullItemRow({
           : source === "armor"
             ? "armor"
             : "accessory";
-  const EquipIcon =
-    equipType === "weapon" || equipType === "custom-weapon"
-      ? item?.melee
-        ? MeleeIcon
-        : DistanceIcon
-      : equipType === "armor"
-        ? ArmorIcon
-        : equipType === "shield"
-          ? ShieldIcon
-          : AccessoryIcon;
-
-  const equipMenuIcon = !isEquippable ? (
-    <Tooltip title={t("Not proficient with this martial item")}>
-      <ErrorIcon
-        fontSize="small"
-        sx={{ mr: 1.5, flexShrink: 0, color: "error.light" }}
-      />
-    </Tooltip>
-  ) : (
-    <RadioButtonUnchecked fontSize="small" sx={{ mr: 1.5, flexShrink: 0 }} />
-  );
-
   const unproficientEquipped = isEquipped && !isEquippable;
 
   return (
@@ -1106,6 +930,21 @@ const FullItemRow = memo(function FullItemRow({
       subtitle={<ItemStatSubtitle item={{ ...item, equipType }} />}
       actions={
         <>
+          <EquipToggle
+            equipped={isEquipped}
+            slotLabel={slotLabel}
+            disabled={!isEditMode}
+            notProficient={!isEquippable}
+            chooseSlot={
+              (source === "weapons" && !isTwoHand) ||
+              (source === "shields" && hasDualShieldBearer)
+            }
+            onToggle={(e) =>
+              onEquip(source, index, item, isTwoHand, slotLabel, e)
+            }
+            onEquipToSlot={(slot) => onEquipToSlot?.(source, index, item, slot)}
+            t={t}
+          />
           {isWeapon && (
             <Tooltip title={t("Roll")}>
               <IconButton
@@ -1147,90 +986,6 @@ const FullItemRow = memo(function FullItemRow({
               open={Boolean(menuAnchorEl)}
               onClose={() => setMenuAnchorEl(null)}
             >
-              {isEquipped ? (
-                <MenuItem
-                  disabled={!isEditMode}
-                  onClick={() => {
-                    onEquip(source, index, item, isTwoHand, slotLabel, null);
-                    setMenuAnchorEl(null);
-                  }}
-                >
-                  <Box
-                    component="span"
-                    sx={{
-                      mr: 1.5,
-                      display: "inline-flex",
-                      alignItems: "center",
-                      flexShrink: 0,
-                      "& svg": { width: 20, height: 20 },
-                    }}
-                  >
-                    <EquipIcon />
-                  </Box>
-                  <ListItemText>{`${t("Unequip")}${slotLabel && slotLabel !== "E" ? ` (${slotLabel})` : ""}`}</ListItemText>
-                </MenuItem>
-              ) : source === "weapons" && !isTwoHand ? (
-                [
-                  <MenuItem
-                    key="main"
-                    disabled={!isEditMode}
-                    onClick={() => {
-                      onEquipToSlot?.(source, index, item, "mainHand");
-                      setMenuAnchorEl(null);
-                    }}
-                  >
-                    {equipMenuIcon}
-                    <ListItemText>{t("Main Hand")}</ListItemText>
-                  </MenuItem>,
-                  <MenuItem
-                    key="off"
-                    disabled={!isEditMode}
-                    onClick={() => {
-                      onEquipToSlot?.(source, index, item, "offHand");
-                      setMenuAnchorEl(null);
-                    }}
-                  >
-                    {equipMenuIcon}
-                    <ListItemText>{t("Off Hand")}</ListItemText>
-                  </MenuItem>,
-                ]
-              ) : source === "shields" && hasDualShieldBearer ? (
-                [
-                  <MenuItem
-                    key="main"
-                    disabled={!isEditMode}
-                    onClick={() => {
-                      onEquipToSlot?.(source, index, item, "mainHand");
-                      setMenuAnchorEl(null);
-                    }}
-                  >
-                    {equipMenuIcon}
-                    <ListItemText>{t("Main Hand")}</ListItemText>
-                  </MenuItem>,
-                  <MenuItem
-                    key="off"
-                    disabled={!isEditMode}
-                    onClick={() => {
-                      onEquipToSlot?.(source, index, item, "offHand");
-                      setMenuAnchorEl(null);
-                    }}
-                  >
-                    {equipMenuIcon}
-                    <ListItemText>{t("Off Hand")}</ListItemText>
-                  </MenuItem>,
-                ]
-              ) : (
-                <MenuItem
-                  disabled={!isEditMode}
-                  onClick={(e) => {
-                    onEquip(source, index, item, isTwoHand, slotLabel, e);
-                    setMenuAnchorEl(null);
-                  }}
-                >
-                  {equipMenuIcon}
-                  <ListItemText>{t("Equip")}</ListItemText>
-                </MenuItem>
-              )}
               <MenuItem
                 disabled={!isEditMode}
                 onClick={() => {
@@ -1340,224 +1095,163 @@ const FullTransformingPair = memo(function FullTransformingPair({
         const isActive = activeForm === form;
         return (
           <Grid key={form} size={{ xs: 12, sm: 6 }}>
-            <Box
-              onClick={!isActive ? () => onSwap(index) : undefined}
-              sx={{
-                opacity: isActive ? 1 : 0.45,
-                cursor: isActive ? "default" : "pointer",
-                transition: "opacity 0.2s ease",
-              }}
-            >
-              <ItemRowCard
-                variant="outlined"
-                paperSx={
-                  isEquipped && isActive
-                    ? {
-                        borderColor: "primary.main",
-                        boxShadow: (theme) =>
-                          `inset 3px 0 0 ${theme.palette.primary.main}`,
-                      }
-                    : undefined
-                }
-                label={
-                  <Box
+            <ItemRowCard
+              dimmed={!isActive}
+              variant="outlined"
+              paperSx={
+                isEquipped && isActive
+                  ? {
+                      borderColor: "primary.main",
+                      boxShadow: (theme) =>
+                        `inset 3px 0 0 ${theme.palette.primary.main}`,
+                    }
+                  : undefined
+              }
+              label={
+                <Box
+                  sx={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: 0.75,
+                    minWidth: 0,
+                  }}
+                >
+                  <Typography
+                    noWrap
                     sx={{
-                      display: "flex",
-                      alignItems: "center",
-                      gap: 0.75,
+                      fontFamily: "Antonio",
+                      fontWeight: 800,
+                      fontSize: "1rem",
+                      textTransform: "uppercase",
+                      lineHeight: 1.3,
                       minWidth: 0,
                     }}
                   >
-                    <Typography
-                      noWrap
-                      sx={{
-                        fontFamily: "Antonio",
-                        fontWeight: 800,
-                        fontSize: "1rem",
-                        textTransform: "uppercase",
-                        lineHeight: 1.3,
-                        minWidth: 0,
-                      }}
-                    >
-                      {fd.name}
-                    </Typography>
-                    {fd.martial && <Martial />}
-                    {isActive && (
-                      <EquippedBadge
-                        slotLabel={slotLabel}
-                        warning={!isEquippable}
-                        tooltip={
-                          !isEquippable
-                            ? t("Not proficient with this martial item")
-                            : undefined
-                        }
-                      />
-                    )}
-                  </Box>
-                }
-                subtitle={<ItemStatSubtitle item={fd} />}
-                onCardClick={
-                  !isActive ? () => onSwap(index) : () => onPreview?.(fd)
-                }
-                actions={
-                  isActive ? (
-                    <>
-                      <Tooltip title={t("Roll")}>
-                        <IconButton
-                          size="small"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            onRoll(fd);
-                          }}
-                        >
-                          <Casino />
-                        </IconButton>
-                      </Tooltip>
+                    {fd.name}
+                  </Typography>
+                  {fd.martial && <Martial />}
+                  {isActive && (
+                    <EquippedBadge
+                      slotLabel={slotLabel}
+                      warning={!isEquippable}
+                      tooltip={
+                        !isEquippable
+                          ? t("Not proficient with this martial item")
+                          : undefined
+                      }
+                    />
+                  )}
+                </Box>
+              }
+              subtitle={<ItemStatSubtitle item={fd} />}
+              onCardClick={
+                !isActive ? () => onSwap(index) : () => onPreview?.(fd)
+              }
+              actions={
+                isActive ? (
+                  <>
+                    <EquipToggle
+                      equipped={isEquipped}
+                      slotLabel={slotLabel}
+                      disabled={!isEditMode}
+                      notProficient={!isEquippable}
+                      onToggle={() =>
+                        onEquip(
+                          "customWeapons",
+                          index,
+                          item,
+                          true,
+                          slotLabel,
+                          null,
+                        )
+                      }
+                      t={t}
+                    />
+                    <Tooltip title={t("Roll")}>
                       <IconButton
                         size="small"
                         onClick={(e) => {
                           e.stopPropagation();
-                          setMenuAnchorEl(e.currentTarget);
+                          onRoll(fd);
                         }}
                       >
-                        <MenuIcon />
-                      </IconButton>
-                      <Menu
-                        anchorEl={menuAnchorEl}
-                        open={Boolean(menuAnchorEl)}
-                        onClose={() => setMenuAnchorEl(null)}
-                      >
-                        {isEquipped ? (
-                          <MenuItem
-                            disabled={!isEditMode}
-                            onClick={() => {
-                              onEquip(
-                                "customWeapons",
-                                index,
-                                item,
-                                true,
-                                slotLabel,
-                                null,
-                              );
-                              setMenuAnchorEl(null);
-                            }}
-                          >
-                            <Box
-                              component="span"
-                              sx={{
-                                mr: 1.5,
-                                display: "inline-flex",
-                                alignItems: "center",
-                                flexShrink: 0,
-                                "& svg": { width: 20, height: 20 },
-                              }}
-                            >
-                              <MeleeIcon />
-                            </Box>
-                            <ListItemText>{`${t("Unequip")}${slotLabel ? ` (${slotLabel})` : ""}`}</ListItemText>
-                          </MenuItem>
-                        ) : (
-                          <MenuItem
-                            disabled={!isEditMode}
-                            onClick={() => {
-                              onEquip(
-                                "customWeapons",
-                                index,
-                                item,
-                                true,
-                                slotLabel,
-                                null,
-                              );
-                              setMenuAnchorEl(null);
-                            }}
-                          >
-                            {!isEquippable ? (
-                              <Tooltip
-                                title={t(
-                                  "Not proficient with this martial item",
-                                )}
-                              >
-                                <ErrorIcon
-                                  fontSize="small"
-                                  sx={{
-                                    mr: 1.5,
-                                    flexShrink: 0,
-                                    color: "error.light",
-                                  }}
-                                />
-                              </Tooltip>
-                            ) : (
-                              <RadioButtonUnchecked
-                                fontSize="small"
-                                sx={{ mr: 1.5, flexShrink: 0 }}
-                              />
-                            )}
-                            <ListItemText>{t("Equip")}</ListItemText>
-                          </MenuItem>
-                        )}
-                        <MenuItem
-                          disabled={!isEditMode}
-                          onClick={() => {
-                            onEdit("customWeapons", index, item);
-                            setMenuAnchorEl(null);
-                          }}
-                        >
-                          <Edit
-                            fontSize="small"
-                            sx={{ mr: 1.5, flexShrink: 0 }}
-                          />
-                          <ListItemText>{t("Edit")}</ListItemText>
-                        </MenuItem>
-                        <MenuItem
-                          disabled={!isEditMode}
-                          onClick={() => {
-                            onDelete("customWeapons", index, item);
-                            setMenuAnchorEl(null);
-                          }}
-                          sx={{
-                            "&:not(.Mui-disabled)": { color: "error.main" },
-                          }}
-                        >
-                          <Delete
-                            fontSize="small"
-                            sx={{ mr: 1.5, flexShrink: 0 }}
-                          />
-                          <ListItemText>{t("Delete")}</ListItemText>
-                        </MenuItem>
-                        {onAddToCompendium && (
-                          <MenuItem
-                            onClick={async () => {
-                              await onAddToCompendium("customWeapons", item);
-                              setMenuAnchorEl(null);
-                            }}
-                          >
-                            <AddToPhotosIcon
-                              fontSize="small"
-                              sx={{ mr: 1.5, flexShrink: 0 }}
-                            />
-                            <ListItemText>
-                              {t("Add to Compendium")}
-                            </ListItemText>
-                          </MenuItem>
-                        )}
-                      </Menu>
-                    </>
-                  ) : (
-                    <Tooltip title={t("weapon_customization_swap_form")}>
-                      <IconButton
-                        size="small"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          onSwap(index);
-                        }}
-                      >
-                        <SwapHoriz />
+                        <Casino />
                       </IconButton>
                     </Tooltip>
-                  )
-                }
-              />
-            </Box>
+                    <IconButton
+                      size="small"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setMenuAnchorEl(e.currentTarget);
+                      }}
+                    >
+                      <MenuIcon />
+                    </IconButton>
+                    <Menu
+                      anchorEl={menuAnchorEl}
+                      open={Boolean(menuAnchorEl)}
+                      onClose={() => setMenuAnchorEl(null)}
+                    >
+                      <MenuItem
+                        disabled={!isEditMode}
+                        onClick={() => {
+                          onEdit("customWeapons", index, item);
+                          setMenuAnchorEl(null);
+                        }}
+                      >
+                        <Edit
+                          fontSize="small"
+                          sx={{ mr: 1.5, flexShrink: 0 }}
+                        />
+                        <ListItemText>{t("Edit")}</ListItemText>
+                      </MenuItem>
+                      <MenuItem
+                        disabled={!isEditMode}
+                        onClick={() => {
+                          onDelete("customWeapons", index, item);
+                          setMenuAnchorEl(null);
+                        }}
+                        sx={{
+                          "&:not(.Mui-disabled)": { color: "error.main" },
+                        }}
+                      >
+                        <Delete
+                          fontSize="small"
+                          sx={{ mr: 1.5, flexShrink: 0 }}
+                        />
+                        <ListItemText>{t("Delete")}</ListItemText>
+                      </MenuItem>
+                      {onAddToCompendium && (
+                        <MenuItem
+                          onClick={async () => {
+                            await onAddToCompendium("customWeapons", item);
+                            setMenuAnchorEl(null);
+                          }}
+                        >
+                          <AddToPhotosIcon
+                            fontSize="small"
+                            sx={{ mr: 1.5, flexShrink: 0 }}
+                          />
+                          <ListItemText>{t("Add to Compendium")}</ListItemText>
+                        </MenuItem>
+                      )}
+                    </Menu>
+                  </>
+                ) : (
+                  <Tooltip title={t("weapon_customization_swap_form")}>
+                    <IconButton
+                      size="small"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onSwap(index);
+                      }}
+                    >
+                      <SwapHoriz />
+                    </IconButton>
+                  </Tooltip>
+                )
+              }
+            />
           </Grid>
         );
       })}

@@ -1,5 +1,6 @@
 import React from "react";
-import { Typography } from "@mui/material";
+import { Box, Typography } from "@mui/material";
+import { ThemedDiamond } from "/src/components/Diamond";
 import { OpenBracket, CloseBracket } from "/src/components/Bracket";
 import types from "/src/libs/types";
 import attributes from "/src/libs/attributes";
@@ -26,7 +27,14 @@ export default function ItemStatSubtitle({ item }) {
     const prec = accuracy.value ?? 0;
     const dmgVal = damage.value ?? 0;
     const dmgType = damage.type ?? "physical";
-    return (
+    const isTwoHanded =
+      item.equipType === "custom-weapon" || item.hands === 2 || item.isTwoHand;
+    const handedness = isTwoHanded
+      ? { short: "2H", full: t("Two-handed") }
+      : item.hands === 1
+        ? { short: "1H", full: t("One-handed") }
+        : null;
+    const stats = (
       <Typography
         sx={{
           fontSize: "0.9rem",
@@ -46,6 +54,57 @@ export default function ItemStatSubtitle({ item }) {
         {dmgVal}
         <CloseBracket /> {types[dmgType]?.long ?? types.physical.long}
       </Typography>
+    );
+    const category = item.category ? t(item.category) : null;
+    if (!handedness && !category) return stats;
+    return (
+      <Box sx={{ display: "flex", alignItems: "baseline", minWidth: 0 }}>
+        <Box sx={{ flex: "0 1 auto", minWidth: 0 }}>{stats}</Box>
+        <Typography
+          component="span"
+          noWrap
+          sx={{
+            minWidth: 0,
+            fontSize: "0.9rem",
+            color: "text.secondary",
+            lineHeight: 1.3,
+            fontWeight: "bold",
+          }}
+        >
+          {handedness && (
+            <>
+              <Box component="span" sx={{ pl: 0.75 }}>
+                <ThemedDiamond />
+              </Box>
+              <Box
+                component="span"
+                sx={{ pl: 0.75, display: { xs: "inline", sm: "none" } }}
+              >
+                {handedness.short}
+              </Box>
+              <Box
+                component="span"
+                sx={{ pl: 0.75, display: { xs: "none", sm: "inline" } }}
+              >
+                {handedness.full}
+              </Box>
+            </>
+          )}
+          {category && (
+            <Box
+              component="span"
+              sx={{ display: { xs: "none", sm: "inline" } }}
+            >
+              <Box component="span" sx={{ pl: 0.75 }}>
+                <ThemedDiamond />
+              </Box>
+              <Box component="span" sx={{ pl: 0.75 }}>
+                {category}
+              </Box>
+            </Box>
+          )}
+        </Typography>
+      </Box>
     );
   }
 

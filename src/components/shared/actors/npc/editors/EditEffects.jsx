@@ -11,7 +11,7 @@ import {
   Tooltip,
   Typography,
 } from "@mui/material";
-import { Add, Delete } from "@mui/icons-material";
+import { Add, Delete, Visibility, VisibilityOff } from "@mui/icons-material";
 import SectionCard from "/src/components/shared/actors/common/SectionCard";
 import ItemRowCard from "/src/components/shared/common/ItemRowCard";
 import { useTranslate } from "/src/translation/translate";
@@ -110,6 +110,17 @@ export default function EditEffects({ npc, setNpc }) {
   const { t } = useTranslate();
   const [dialog, setDialog] = useState(null); // { effect, isNew } | null
   const effects = asArray(npc.effects);
+  const showEffects = npc.settings?.showEffects === true;
+
+  const toggleShowEffects = () => {
+    setNpc((prev) => ({
+      ...prev,
+      settings: {
+        ...prev.settings,
+        showEffects: prev.settings?.showEffects !== true,
+      },
+    }));
+  };
 
   const openAdd = () =>
     setDialog({ effect: BLANK_ACTOR_EFFECT(), isNew: true });
@@ -147,11 +158,38 @@ export default function EditEffects({ npc, setNpc }) {
     <SectionCard
       title={t("effects")}
       actions={
-        <Tooltip title={t("add_actor_effect")}>
-          <IconButton size="small" onClick={openAdd} sx={{ color: "#fff" }}>
-            <Add fontSize="small" />
-          </IconButton>
-        </Tooltip>
+        <>
+          <Tooltip
+            title={
+              showEffects
+                ? t("Hide Effects on Sheet")
+                : t("Show Effects on Sheet")
+            }
+          >
+            <IconButton
+              size="small"
+              onClick={toggleShowEffects}
+              aria-label={
+                showEffects
+                  ? t("Hide Effects on Sheet")
+                  : t("Show Effects on Sheet")
+              }
+              aria-pressed={!showEffects}
+              sx={{ color: "#fff", opacity: showEffects ? 1 : 0.65 }}
+            >
+              {showEffects ? (
+                <Visibility fontSize="small" />
+              ) : (
+                <VisibilityOff fontSize="small" />
+              )}
+            </IconButton>
+          </Tooltip>
+          <Tooltip title={t("add_actor_effect")}>
+            <IconButton size="small" onClick={openAdd} sx={{ color: "#fff" }}>
+              <Add fontSize="small" />
+            </IconButton>
+          </Tooltip>
+        </>
       }
     >
       <Box sx={{ display: "flex", flexDirection: "column", gap: 0.75, p: 1 }}>

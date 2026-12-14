@@ -4,6 +4,7 @@ import {
   QA_BASIC_SPELLS_MP_ORIGIN,
   QA_ROLE_HP_ORIGIN,
   foldQaEffectsIntoBonuses,
+  qaEffectAmount,
   qaRoleHpEffect,
   removeQaEffect,
   setQaEffect,
@@ -176,6 +177,8 @@ export function attributesMatchRole(npc, role, level) {
   const hpBonus = (n) => Number(n?.resources?.hp?.bonus ?? n?.extra?.hp) || 0;
   return (
     hpBonus(npc) === hpBonus(applied) &&
+    qaEffectAmount(npc, QA_ROLE_HP_ORIGIN, "hp") ===
+      qaEffectAmount(applied, QA_ROLE_HP_ORIGIN, "hp") &&
     getNpcDefense(npc, "def").bonus === getNpcDefense(applied, "def").bonus &&
     getNpcDefense(npc, "mdef").bonus === getNpcDefense(applied, "mdef").bonus
   );
@@ -208,7 +211,7 @@ export function applyRole(npc, { role, level } = {}) {
   }
 
   const defaults = getRoleDefaults(nextRole);
-  const hpBonus = getRoleHpBonus(nextRole, nextLvl) - defaults.hp;
+  const roleHpBonus = getRoleHpBonus(nextRole, nextLvl);
   let result = {
     ...next,
     attributes,
@@ -223,7 +226,7 @@ export function applyRole(npc, { role, level } = {}) {
   if (next.resources) {
     delete extra.hp;
   } else {
-    extra.hp = hpBonus;
+    extra.hp = 0;
   }
   if (next.derived) {
     delete extra.def;
@@ -240,7 +243,7 @@ export function applyRole(npc, { role, level } = {}) {
   if (next.resources) {
     result.resources = {
       ...next.resources,
-      hp: { ...next.resources.hp, bonus: hpBonus },
+      hp: { ...next.resources.hp, bonus: 0 },
     };
   }
   if (next.derived) {
@@ -258,8 +261,8 @@ export function applyRole(npc, { role, level } = {}) {
   }
 
   result = removeQaEffect(result, QA_ROLE_HP_ORIGIN);
-  if (defaults.hp > 0) {
-    result = setQaEffect(result, qaRoleHpEffect(defaults.hp));
+  if (roleHpBonus > 0) {
+    result = setQaEffect(result, qaRoleHpEffect(roleHpBonus));
   }
   if (
     !roleHasBasicSpells(nextRole) &&

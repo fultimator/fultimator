@@ -1,7 +1,7 @@
 import React from "react";
 import { Box, Stack, Typography } from "@mui/material";
 import { useTheme, alpha } from "@mui/material/styles";
-import { GiDiceEightFacesEight } from "react-icons/gi";
+import { DieIcon } from "./DieIcon";
 import { MdTune } from "react-icons/md";
 import type { CheckResult } from "../types";
 import Diamond from "../../../../Diamond";
@@ -103,14 +103,14 @@ export const OpenCheckMessageTemplate: React.FC<
             }}
           >
             <Box sx={{ lineHeight: 0 }}>
-              <GiDiceEightFacesEight size={28} />
+              <DieIcon sides={die.die} />
             </Box>
             <Typography
               variant="caption"
               color="text.secondary"
               sx={{ fontWeight: 700, lineHeight: 1.2 }}
             >
-              {t(ATTR_LABEL[die.attribute])} d{die.die}
+              {t(ATTR_LABEL[die.attribute])}
             </Typography>
             <Typography variant="body1" sx={{ fontWeight: 700, lineHeight: 1 }}>
               {die.result}

@@ -1,6 +1,7 @@
 import React, {
   useCallback,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -32,6 +33,7 @@ import DeleteConfirmationDialog from "../../../common/DeleteConfirmationDialog";
 import { AUTHOR_NAME, DEFAULT_SPEAKER, LOCAL_SPEAKER_KEY } from "./constants";
 import { formatTimeAgo } from "./utils";
 import { useChatStore } from "./chatStore";
+import { ENCOUNTER_CHANNEL_COLOR, roomChannelColor } from "./channelColors";
 import { useAppDrawerStore } from "../../../../store/appDrawerStore";
 import {
   useRouteActor,
@@ -58,6 +60,7 @@ import type { TypeNpc } from "../../../../types/Npcs";
 import type { ChatMessage, LogMessage } from "./types";
 import { LogMessageTemplate } from "./message-templates/LogMessageTemplate";
 import { useEncounterChatStore } from "../../../../stores/encounterChatStore";
+import { useRollerChatStore } from "../../../../stores/rollerChatStore";
 import { useChatChannelStore } from "../../../../stores/chatChannelStore";
 import {
   prepareCheck,
@@ -447,6 +450,27 @@ export const ChatPanel: React.FC = () => {
   const clearEncounterMessages = useEncounterChatStore((s) => s.clearMessages);
   const setEncounterMessages = useEncounterChatStore((s) => s.setMessages);
   const encounterId = useEncounterChatStore((s) => s.encounterId);
+  const roomMessages = useRollerChatStore((s) => s.messages);
+  const roomScope = useRollerChatStore((s) => s.scope);
+
+  const channelColors = useMemo(() => {
+    const colors = new Map<string, string>();
+    for (const m of store.messages) {
+      if (m.channelId?.startsWith("encounter:")) {
+        colors.set(m.id, ENCOUNTER_CHANNEL_COLOR);
+      } else if (m.room) {
+        colors.set(m.id, roomChannelColor(m.room));
+      }
+    }
+    for (const m of encounterMessages) {
+      colors.set(m.id, ENCOUNTER_CHANNEL_COLOR);
+    }
+    if (roomScope) {
+      const color = roomChannelColor(roomScope);
+      for (const m of roomMessages) colors.set(m.id, color);
+    }
+    return colors;
+  }, [store.messages, encounterMessages, roomMessages, roomScope]);
 
   const activeMessages = useMemo(() => {
     let merged: ChatMessage[];
@@ -455,8 +479,20 @@ export const ChatPanel: React.FC = () => {
         (m) => m.channelId === activeChannelId,
       );
       merged = [...tagged, ...(encounterMessages as ChatMessage[])];
+    } else if (activeChannelId.startsWith("roller:")) {
+      const liveIds = new Set(roomMessages.map((m) => m.id));
+      merged = [
+        ...store.messages.filter(
+          (m) => m.channelId === activeChannelId && !liveIds.has(m.id),
+        ),
+        ...roomMessages,
+      ];
     } else {
-      merged = [...store.messages];
+      const liveIds = new Set(roomMessages.map((m) => m.id));
+      merged = [
+        ...store.messages.filter((m) => !liveIds.has(m.id)),
+        ...roomMessages.map((m) => ({ ...m, room: roomScope ?? undefined })),
+      ];
     }
     merged.sort((a, b) => a.createdAt - b.createdAt);
 
@@ -465,7 +501,14 @@ export const ChatPanel: React.FC = () => {
       if (CHECK_KINDS.has(m.kind)) return visibleKinds.includes("checks");
       return visibleKinds.includes("chat");
     });
-  }, [activeChannelId, store.messages, encounterMessages, visibleKinds]);
+  }, [
+    activeChannelId,
+    store.messages,
+    encounterMessages,
+    roomMessages,
+    roomScope,
+    visibleKinds,
+  ]);
 
   const deleteActiveMessage = useCallback(
     (id: string) => {
@@ -969,11 +1012,13 @@ export const ChatPanel: React.FC = () => {
     }
   }, [activeActorName, isCombatSim, speakerOptions]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const prev = previousMessageCountRef.current;
     const total = activeMessages.length;
     if (total > prev) {
-      endOfMessagesRef.current?.scrollIntoView({ behavior: "smooth" });
+      endOfMessagesRef.current?.scrollIntoView({
+        behavior: prev === 0 ? "instant" : "smooth",
+      });
     }
     previousMessageCountRef.current = total;
   }, [activeMessages.length]);
@@ -1062,7 +1107,7 @@ export const ChatPanel: React.FC = () => {
                         py: 0.5,
                         borderRadius: 1.5,
                         border: "1px solid",
-                        borderColor: "divider",
+                        borderColor: channelColors.get(logMsg.id) ?? "divider",
                         backgroundColor: "background.paper",
                         display: "flex",
                         alignItems: "center",
@@ -1112,12 +1157,22 @@ export const ChatPanel: React.FC = () => {
                 return (
                   <BaseMessageTemplate
                     key={message.id}
+                    borderColor={channelColors.get(message.id)}
+                    room={
+                      activeChannelId.startsWith("roller:")
+                        ? undefined
+                        : message.room
+                    }
                     speaker={
                       (message as ChatMessage & { speaker?: string }).speaker ||
                       AUTHOR_NAME
                     }
                     timeAgo={formatTimeAgo(message.createdAt)}
-                    onDelete={() => deleteActiveMessage(message.id)}
+                    onDelete={
+                      roomMessages.some((m) => m.id === message.id)
+                        ? undefined
+                        : () => deleteActiveMessage(message.id)
+                    }
                     onRetarget={
                       isRetargetableMessage(message)
                         ? () => handleRetargetMessage(message.id)

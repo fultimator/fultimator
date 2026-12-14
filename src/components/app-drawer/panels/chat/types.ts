@@ -333,7 +333,7 @@ export type LogMessage = {
   event: CombatLogEvent;
 };
 
-type WithChannel = { channelId?: string };
+type WithChannel = { channelId?: string; room?: string };
 
 export type ChatMessage = (
   | TextMessage

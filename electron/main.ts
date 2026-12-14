@@ -1,7 +1,7 @@
 import { app, BrowserWindow, ipcMain, protocol, net } from "electron";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import fs from "node:fs";
-import { createAppMenu } from "./menus";
+import { createAppMenu, createContextMenu } from "./menus";
 import path from "node:path";
 import { createLoadingWindow } from "./window";
 import "./google";
@@ -146,6 +146,7 @@ function createWindow() {
 
   setupIpcHandlers(win);
   createAppMenu(win);
+  createContextMenu(win);
 }
 
 // Quit when all windows are closed, except on macOS. There, it's common

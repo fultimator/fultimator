@@ -1215,12 +1215,11 @@ export function NpcDefenseRadioRenderer({
         value={isCustom ? CUSTOM_DEFENSE_CODE : presetCode}
         sx={{
           display: "grid",
-          gridTemplateColumns: {
-            xs: "repeat(3, minmax(0, 1fr))",
-            sm: "repeat(4, minmax(0, 1fr))",
-          },
+          gridTemplateColumns:
+            "repeat(auto-fill, minmax(min(100%, 88px), 1fr))",
           columnGap: 0.5,
-          "& .MuiFormControlLabel-root": { mr: 0, whiteSpace: "nowrap" },
+          ml: -0.5,
+          "& .MuiFormControlLabel-root": { mx: 0, whiteSpace: "nowrap" },
         }}
         onChange={(e) => {
           if (e.target.value === CUSTOM_DEFENSE_CODE) {
@@ -1237,13 +1236,13 @@ export function NpcDefenseRadioRenderer({
           <FormControlLabel
             key={c.code}
             value={c.code}
-            control={<Radio size="small" sx={{ py: 0.8 }} />}
+            control={<Radio size="small" sx={{ py: 0.8, px: 0.5 }} />}
             label={`+${c.def}/+${c.mDef}`}
           />
         ))}
         <FormControlLabel
           value={CUSTOM_DEFENSE_CODE}
-          control={<Radio size="small" sx={{ py: 0.8 }} />}
+          control={<Radio size="small" sx={{ py: 0.8, px: 0.5 }} />}
           label={t("Custom")}
         />
       </RadioGroup>
@@ -1251,7 +1250,8 @@ export function NpcDefenseRadioRenderer({
         <Box
           sx={{
             display: "grid",
-            gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
+            gridTemplateColumns:
+              "repeat(auto-fit, minmax(min(100%, 110px), 1fr))",
             gap: 1,
             mt: 1.5,
           }}

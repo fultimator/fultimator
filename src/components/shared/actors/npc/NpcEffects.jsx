@@ -66,7 +66,7 @@ export function NpcEffects({ npc, variant = "interactive" }) {
   const { t, background } = useActorCardSetup(variant);
   const effects = visibleEffects(npc);
 
-  if (effects.length === 0) return null;
+  if (!npc.settings?.showEffects || effects.length === 0) return null;
 
   return (
     <Grid container sx={{ pb: 0.75 }}>

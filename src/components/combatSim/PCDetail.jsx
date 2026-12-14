@@ -39,7 +39,7 @@ import {
 } from "/src/components/icons";
 import { SegmentedResourceBar } from "/src/components/shared/actors/common/PcResources";
 import { RESOURCE_SCALES } from "/src/components/shared/actors/scaleTokens";
-import { newShade } from "/src/libs/playerCalculations";
+import { calculateAttribute, newShade } from "/src/libs/playerCalculations";
 import {
   useAnimatedDeltaPercent,
   useAnimatedDeltaNumber,
@@ -317,6 +317,30 @@ const STATUS_EFFECT_ROWS = [
   [{ label: "Enraged" }, { label: "Poisoned" }],
 ];
 
+const COMBAT_STATUSES = [
+  "slow",
+  "dazed",
+  "weak",
+  "shaken",
+  "enraged",
+  "poisoned",
+];
+
+function withCombatStatuses(pc) {
+  const active = (pc.combatStats?.statusEffects ?? []).map((s) =>
+    s.toLowerCase(),
+  );
+  return {
+    ...pc,
+    statuses: {
+      ...pc.statuses,
+      ...Object.fromEntries(
+        COMBAT_STATUSES.map((s) => [s, active.includes(s)]),
+      ),
+    },
+  };
+}
+
 function PcStatsTab({
   previewPc,
   selectedPC,
@@ -355,10 +379,10 @@ function PcStatsTab({
         const next = current.includes(label)
           ? current.filter((e) => e !== label)
           : [...current, label];
-        return {
+        return withCombatStatuses({
           ...pc,
           combatStats: { ...pc.combatStats, statusEffects: next },
-        };
+        });
       }),
     );
   };
@@ -623,13 +647,27 @@ function PcNotesTab({
   );
 }
 
-function calcPcAttr(_status1, _status2, attrKey, pc) {
+const ATTRIBUTE_BUFFS = {
+  dexterity: "dexUp",
+  insight: "insUp",
+  might: "migUp",
+  willpower: "wlpUp",
+};
+
+function calcPcAttr(status1, status2, attrKey, pc) {
   const normalizedKey =
     attrKey === "will" || attrKey === "wlp" ? "willpower" : attrKey;
   const raw = pc?.attributes?.[normalizedKey] ?? pc?.attributes?.[attrKey];
-  return raw && typeof raw === "object"
-    ? (raw.current ?? raw.base ?? 0)
-    : (raw ?? 0);
+  const base = raw && typeof raw === "object" ? raw.base : raw;
+  if (base == null) return 0;
+  return calculateAttribute(
+    pc,
+    base,
+    [status1.toLowerCase(), status2.toLowerCase()],
+    [ATTRIBUTE_BUFFS[normalizedKey]],
+    6,
+    12,
+  );
 }
 
 export default function PCDetail({
@@ -655,7 +693,7 @@ export default function PCDetail({
   const runtimeIp = selectedPC.combatStats?.currentIp ?? runtime.currentIp;
 
   const previewPc = {
-    ...selectedPC,
+    ...withCombatStatuses(selectedPC),
     stats: {
       ...selectedPC.stats,
       hp: {

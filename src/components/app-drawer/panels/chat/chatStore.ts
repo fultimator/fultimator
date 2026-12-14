@@ -6,6 +6,10 @@ import { useChatMessagesStore } from "../../../../store/chatMessagesStore";
 import { useCombatEncounterStore } from "../../../../stores/combatEncounterStore";
 import { useChatChannelStore } from "../../../../stores/chatChannelStore";
 import { useEncounterChatStore } from "../../../../stores/encounterChatStore";
+import {
+  rollerChannelId,
+  useRollerChatStore,
+} from "../../../../stores/rollerChatStore";
 import type { ChatMessage, DieSides } from "./types";
 
 export type PendingDice = Partial<Record<DieSides, number>>;
@@ -44,6 +48,15 @@ export function useChatStore(
   } = useChatMessagesStore();
   const activeChannelId = useChatChannelStore((s) => s.activeChannelId);
   const addMessage = (message: ChatMessage) => {
+    const room = useRollerChatStore.getState();
+    if (
+      message.kind === "generic" &&
+      room.scope &&
+      activeChannelId === rollerChannelId(room.scope)
+    ) {
+      room.share?.(message);
+      return;
+    }
     const encId = useEncounterChatStore.getState().encounterId;
     if (encId) {
       useEncounterChatStore.getState().addMessage({

@@ -21,7 +21,7 @@ export function random(size) {
   return (randomValues[0] % sizeN) + 1;
 }
 
-export function prepareDice(d4, d6, d8, d10, d12, d20, bonus, malus) {
+export function prepareDice(d4, d6, d8, d10, d12, d20, d100, bonus, malus) {
   const dice = [];
   for (let i = 0; i < d4; i++) {
     dice.push("d4");
@@ -40,6 +40,9 @@ export function prepareDice(d4, d6, d8, d10, d12, d20, bonus, malus) {
   }
   for (let i = 0; i < d20; i++) {
     dice.push("d20");
+  }
+  for (let i = 0; i < d100; i++) {
+    dice.push("d100");
   }
   const modifier = bonus - malus;
   return { dice, modifier };

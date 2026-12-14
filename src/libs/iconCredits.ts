@@ -25,6 +25,7 @@ export interface IconCredits {
 const CREDITED_ROOTS = [
   { prefix: "assets/icons/", category: (path: string) => path.split("/")[2] },
   { prefix: "assets/branding/", category: () => "branding" },
+  { prefix: "images/routes/navigation/icons/", category: () => "navigation" },
   { prefix: "images/routes/icons/species/", category: () => "species" },
 ];
 
