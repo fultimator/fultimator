@@ -31,18 +31,22 @@ export default function NpcActorCard({
     (s) => s.customization.actorSheetEffectsEnabled,
   );
 
+  const noEffects = actorSheetEffectsEnabled === false;
+  const isDark = theme.palette.mode === "dark";
+
   return (
     <Card
       sx={
-        actorSheetEffectsEnabled === false
+        noEffects
           ? {
               width: "100%",
-              background: theme.palette.background.paper,
+              backgroundColor: isDark ? "#1e1e1e" : "#ffffff",
+              backgroundImage: "none",
               boxShadow: "none",
-              borderTop: "",
-              borderLeft: "",
-              borderBottom: "",
-              borderRight: "",
+              border: isDark ? "1px solid #333333" : "1px solid #d0d0d0",
+              borderRadius: "4px",
+              color: isDark ? "#ffffff" : "#111111",
+              "& .MuiTypography-root": { textShadow: "none" },
               containerType: "inline-size",
             }
           : { width: "100%", containerType: "inline-size" }

@@ -18,6 +18,9 @@ const lightMidnightBlue = createTheme({
     quaternary: {
       main: "#141f63",
     },
+    accent: {
+      main: "#9a6d00",
+    },
     background: {
       default: "#c8d0ff",
       paper: "#e8ecff",
@@ -113,30 +116,34 @@ const darkMidnightBlue = createTheme({
   palette: {
     mode: "dark",
     primary: {
-      main: "#31459a",
+      main: "#0b2699",
     },
     secondary: {
-      main: "#4f65ba",
+      main: "#3b66e8",
     },
     ternary: {
-      main: "#101a58",
+      main: "#061466",
     },
     quaternary: {
-      main: "#0d164a",
+      main: "#03093d",
+    },
+    accent: {
+      main: "#f5d76e",
     },
     background: {
-      default: "#0b1240",
-      paper: "#141f63",
+      default: "#020526",
+      paper: "#07186e",
     },
+    divider: "rgba(190, 210, 248, 0.7)",
     text: {
-      primary: "#f3f8ff",
-      secondary: "#dbe8ff",
+      primary: "#ffffff",
+      secondary: "#b8d4ff",
     },
     red: {
-      main: "#d1232a",
+      main: "#a71c22",
     },
     cyan: {
-      main: "#00aeef",
+      main: "#008bbf",
     },
     black: {
       main: "#000000",
@@ -148,18 +155,18 @@ const darkMidnightBlue = createTheme({
       main: "#794a75",
     },
     error: {
-      main: "#d1232a",
+      main: "#ff6b7a",
     },
   } as PaletteOptions,
   typography: {
     fontFamily: ["PFU Sans Narrow", "sans-serif"].join(","),
     body1: {
       lineHeight: 1.45,
-      color: "#f3f8ff",
+      color: "#ffffff",
     },
     body2: {
       lineHeight: 1.45,
-      color: "#dbe8ff",
+      color: "#c8dcff",
     },
     h1: {
       fontFamily: ['"PFU Sans Narrow"', "sans-serif"].join(","),
@@ -192,26 +199,16 @@ const darkMidnightBlue = createTheme({
       lineHeight: 1.5,
     },
   },
-  components: {
-    ...createThemeComponents({
-      mode: "dark",
-      primary: "#31459a",
-      secondary: "#4f65ba",
-      ternary: "#101a58",
-      quaternary: "#0d164a",
-      paper: "#141f63",
-      profile: "dystopian",
-      appBarGradient: true,
-    }),
-    MuiTypography: {
-      styleOverrides: {
-        root: {
-          color: "#f3f8ff",
-          textShadow: "0 1px 2px rgba(0, 0, 0, 0.35)",
-        },
-      },
-    },
-  },
+  components: createThemeComponents({
+    mode: "dark",
+    primary: "#0b2699",
+    secondary: "#3b66e8",
+    ternary: "#061466",
+    quaternary: "#03093d",
+    paper: "#07186e",
+    profile: "dystopian",
+    appBarGradient: true,
+  }),
 });
 
 export { lightMidnightBlue, darkMidnightBlue };

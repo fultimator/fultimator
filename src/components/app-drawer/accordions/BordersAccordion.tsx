@@ -26,6 +26,10 @@ export const BordersAccordion = React.memo(function BordersAccordion({
 }: AccordionProps) {
   const { customization, setCustomization } = useThemeStore();
 
+  const effectiveBorderStyle =
+    customization.bevelBorderStyle ??
+    (isAccordionActive("frameEffects") ? "bevel" : "solid");
+
   return (
     <Accordion>
       <AccordionSummary
@@ -53,16 +57,17 @@ export const BordersAccordion = React.memo(function BordersAccordion({
               <FormControl fullWidth size="small">
                 <InputLabel>Style</InputLabel>
                 <Select
-                  value={customization.bevelBorderStyle ?? "solid"}
+                  value={effectiveBorderStyle}
                   label="Style"
                   onChange={(e) =>
                     setCustomization({
                       bevelBorderStyle: e.target.value as
-                        "solid" | "dashed" | "dotted" | "double",
+                        "solid" | "dashed" | "dotted" | "double" | "bevel",
                     })
                   }
                 >
                   <MenuItem value="solid">Solid</MenuItem>
+                  <MenuItem value="bevel">Bevel (2-Tone)</MenuItem>
                   <MenuItem value="dashed">Dashed</MenuItem>
                   <MenuItem value="dotted">Dotted</MenuItem>
                   <MenuItem value="double">Double</MenuItem>
@@ -90,15 +95,54 @@ export const BordersAccordion = React.memo(function BordersAccordion({
               />
 
               <Typography variant="caption" sx={{ display: "block", mb: 0.5 }}>
-                Color
+                {effectiveBorderStyle === "bevel" ? "Highlight Color" : "Color"}
               </Typography>
               <BevelColorPicker
                 value={customization.bevelBorderColor}
                 onChange={(val) => setCustomization({ bevelBorderColor: val })}
                 onReset={() => setCustomization({ bevelBorderColor: null })}
               />
+
+              {effectiveBorderStyle === "bevel" && (
+                <>
+                  <Typography
+                    variant="caption"
+                    sx={{ display: "block", mb: 0.5 }}
+                  >
+                    Shadow Color
+                  </Typography>
+                  <BevelColorPicker
+                    value={customization.bevelBorderShadowColor}
+                    onChange={(val) =>
+                      setCustomization({ bevelBorderShadowColor: val })
+                    }
+                    onReset={() =>
+                      setCustomization({ bevelBorderShadowColor: null })
+                    }
+                  />
+                </>
+              )}
             </>
           )}
+
+          <Divider sx={{ my: 1 }} />
+
+          <Typography variant="caption" sx={{ display: "block", mb: 0.5 }}>
+            Divider Color
+          </Typography>
+          <BevelColorPicker
+            value={customization.dividerColor}
+            onChange={(val) => setCustomization({ dividerColor: val })}
+            onReset={() => setCustomization({ dividerColor: null })}
+          />
+
+          <EnableToggle
+            label="Table Grid Borders"
+            enabled={customization.tableGridBorders}
+            defaultEnabled={isAccordionActive("frameEffects")}
+            onChange={(val) => setCustomization({ tableGridBorders: val })}
+            onReset={() => setCustomization({ tableGridBorders: null })}
+          />
 
           <Divider sx={{ my: 1 }} />
 

@@ -5,6 +5,10 @@ import {
   AccordionDetails,
   Typography,
   Stack,
+  FormControl,
+  InputLabel,
+  Select,
+  MenuItem,
 } from "@mui/material";
 import { ExpandMore as ExpandMoreIcon } from "@mui/icons-material";
 import { useThemeStore } from "../../../store/themeStore";
@@ -45,6 +49,25 @@ export const FrameEffectsAccordion = React.memo(function FrameEffectsAccordion({
             (customization.frameEffectsEnabled === null &&
               isAccordionActive("frameEffects"))) && (
             <>
+              <FormControl fullWidth size="small">
+                <InputLabel>Style</InputLabel>
+                <Select
+                  value={
+                    customization.frameEffectStyle ??
+                    (isAccordionActive("frameEffects") ? "metallic" : "glow")
+                  }
+                  label="Style"
+                  onChange={(e) =>
+                    setCustomization({
+                      frameEffectStyle: e.target.value as "glow" | "metallic",
+                    })
+                  }
+                >
+                  <MenuItem value="glow">Glow</MenuItem>
+                  <MenuItem value="metallic">Metallic Rim</MenuItem>
+                </Select>
+              </FormControl>
+
               <Typography variant="caption" sx={{ display: "block", mb: 0.5 }}>
                 Color
               </Typography>

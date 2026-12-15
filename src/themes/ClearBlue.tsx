@@ -98,29 +98,33 @@ const darkClearBlue = createTheme({
   palette: {
     mode: "dark",
     primary: {
-      main: "#295a8f",
+      main: "#1b4f8a",
     },
     secondary: {
-      main: "#0a2b4a",
+      main: "#4cc9ff",
     },
     success: {
       main: "#98ee99",
     },
     ternary: {
-      main: "#13263d",
+      main: "#123a6e",
     },
     quaternary: {
-      main: "#4f7aa9",
+      main: "#0c2a55",
     },
     background: {
-      default: "#0d1828",
-      paper: "#13233a",
+      default: "#0b2045",
+      paper: "#103064",
+    },
+    text: {
+      primary: "#f2f8ff",
+      secondary: "#dbeaff",
     },
     red: {
       main: "#a71c22",
     },
     cyan: {
-      main: "#008bbf",
+      main: "#0077b6",
     },
     black: {
       main: "#0e0f0f",
@@ -132,18 +136,18 @@ const darkClearBlue = createTheme({
       main: "#794a75",
     },
     error: {
-      main: "#d1232a",
+      main: "#ff8a95",
     },
   } as PaletteOptions,
   typography: {
     fontFamily: ["PFU Sans Narrow", "sans-serif"].join(","),
     body1: {
       lineHeight: 1.45,
-      color: "#d5e7fb",
+      color: "#f2f8ff",
     },
     body2: {
       lineHeight: 1.43,
-      color: "#a9c0dc",
+      color: "#dbeaff",
     },
     h1: {
       fontFamily: ["Antonio", "sans-serif"].join(","),
@@ -178,12 +182,12 @@ const darkClearBlue = createTheme({
   },
   components: createThemeComponents({
     mode: "dark",
-    primary: "#295a8f",
-    secondary: "#0a2b4a",
-    ternary: "#13263d",
-    quaternary: "#4f7aa9",
-    paper: "#13233a",
-    profile: "default",
+    primary: "#1b4f8a",
+    secondary: "#4cc9ff",
+    ternary: "#123a6e",
+    quaternary: "#0c2a55",
+    paper: "#103064",
+    profile: "dystopian",
     successColor: "#98ee99",
   }),
 });

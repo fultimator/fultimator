@@ -1,5 +1,9 @@
 import { Components, Theme } from "@mui/material/styles";
-import type { ThemeCustomization } from "./themeCustomization";
+import {
+  applyProfileStyleDefaults,
+  resolveCustomizationColors,
+  type ThemeCustomization,
+} from "./themeCustomization";
 
 type Mode = "light" | "dark";
 type ThemeStyleProfile = "default" | "dystopian" | "flat" | "regalia" | "noir";
@@ -13,6 +17,7 @@ interface ThemeComponentFactoryOptions {
   secondary: string;
   ternary: string;
   quaternary: string;
+  accent?: string;
   paper: string;
   profile?: ThemeStyleProfile;
   panelRadiusOverride?: number | null;
@@ -121,6 +126,12 @@ function buildDefaultTokens(
   const surfaceColor =
     customization?.surfaceColor ??
     (isDark ? alpha(paper, 0.9) : alpha(paper, 0.95));
+  const surfaceGrad =
+    customization?.surfaceColor &&
+    customization?.surfaceDepth &&
+    customization?.gradientsEnabled !== false
+      ? `linear-gradient(${gradDir}deg, ${customization.surfaceColor} 0%, ${mix(customization.surfaceColor, customization.surfaceDepth, 0.48)} 48%, ${customization.surfaceDepth} 100%)`
+      : null;
 
   return {
     panelRadius: 6,
@@ -138,7 +149,7 @@ function buildDefaultTokens(
     bevelBorders: null,
     frameFx: null,
 
-    panelSurface: surfaceColor,
+    panelSurface: surfaceGrad ?? surfaceColor,
     arcGradient: null,
     vignetteGradient: null,
 
@@ -236,103 +247,108 @@ function buildDystopianTokens(
   customization?: ThemeCustomization | null,
 ): ProfileTokens {
   const isDark = mode === "dark";
-  const gradDir = getGradientDirection(customization);
+  const gradDir = customization?.gradientDirection ?? 135;
 
-  const textColor = isDark ? "#f3f8ff" : null;
-  const accent = mix(secondary, "#9900dd", 0.3);
-  const highlight = mix(secondary, "#ffffff", 0.88);
-  const midTone = mix(primary, secondary, isDark ? 0.45 : 0.38);
-  const shadow = mix(quaternary, "#000000", isDark ? 0.78 : 0.68);
-  const surfaceBase =
-    customization?.surfaceDepth ?? (isDark ? "#000018" : "#dde2ea");
-  const surface = isDark
-    ? mix(primary, surfaceBase, 0.65)
-    : mix(ternary, surfaceBase, 0.55);
-  const customSurfaceColor = customization?.surfaceColor;
-  const vignetteOpacity = (customization?.vignetteStrength ?? 55) / 100;
+  const textColor = isDark ? "#ffffff" : null;
+  const highlight = isDark
+    ? mix(secondary, "#ffffff", 0.84)
+    : mix(secondary, "#ffffff", 0.75);
+  const silverEdge = isDark
+    ? mix(secondary, "#ffffff", 0.56)
+    : mix(quaternary, "#ffffff", 0.25);
+  const midTone = mix(primary, secondary, isDark ? 0.42 : 0.35);
+  const shadow = mix(quaternary, "#000000", isDark ? 0.82 : 0.55);
+
+  const surfaceTop =
+    customization?.surfaceColor ??
+    (isDark ? mix(primary, secondary, 0.18) : mix(paper, "#ffffff", 0.4));
+  const surfaceBottom =
+    customization?.surfaceDepth ??
+    (isDark ? mix(quaternary, "#000000", 0.55) : mix(ternary, "#e4e8ee", 0.35));
+  const surfaceMid = mix(surfaceTop, surfaceBottom, 0.48);
+  const vignetteOpacity = (customization?.vignetteStrength ?? 0) / 100;
   const layers = getGradientLayers(customization);
 
+  const panelGrad =
+    customization?.gradientsEnabled === false
+      ? surfaceTop
+      : `linear-gradient(${gradDir}deg, ${surfaceTop} 0%, ${surfaceMid} 48%, ${surfaceBottom} 100%)`;
+
+  const vignetteGradient =
+    vignetteOpacity > 0 &&
+    layers >= 2 &&
+    customization?.gradientsEnabled !== false
+      ? `linear-gradient(rgba(0,0,0,${isDark ? vignetteOpacity : vignetteOpacity * 0.22}) 0%, rgba(0,0,0,0) 20%, rgba(0,0,0,0) 80%, rgba(0,0,0,${isDark ? vignetteOpacity : vignetteOpacity * 0.22}) 100%), ${panelGrad}`
+      : panelGrad;
+
   const bevelBorders = {
-    borderTop: `2px solid ${mix(highlight, "#ffffff", 0.3)}`,
+    borderTop: `2px solid ${highlight}`,
     borderLeft: `2px solid ${highlight}`,
-    borderBottom: `2px solid ${shadow}`,
-    borderRight: `2px solid ${shadow}`,
+    borderBottom: `2px solid ${silverEdge}`,
+    borderRight: `2px solid ${silverEdge}`,
   };
 
   const frameFx = isDark
     ? {
-        boxShadow: `0 0 0 1px ${alpha(accent, 0.7)}, 0 0 6px ${alpha(accent, 0.25)}, 0 4px 12px rgba(0,0,0,0.65)`,
+        boxShadow: [
+          "0 0 0 1px rgba(0, 0, 0, 0.96)",
+          "inset 0 1px 0 rgba(255, 255, 255, 0.88)",
+          "inset 1px 0 0 rgba(255, 255, 255, 0.78)",
+          "inset 0 -1px 0 rgba(0, 0, 0, 0.9)",
+          "inset -1px 0 0 rgba(0, 0, 0, 0.85)",
+          `inset 0 0 0 2px ${alpha(highlight, 0.32)}`,
+          "0 4px 14px rgba(0, 0, 0, 0.78)",
+        ].join(", "),
       }
     : {
-        boxShadow: `0 0 0 1px ${alpha(quaternary, 0.55)}, 0 2px 8px rgba(0,0,0,0.22)`,
+        boxShadow:
+          "0 0 0 1px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 2px 8px rgba(0, 0, 0, 0.18)",
       };
 
   return {
-    panelRadius: 0,
-    controlRadius: 0,
-    multilineRadius: 0,
-    buttonRadius: 7,
+    panelRadius: 4,
+    controlRadius: 4,
+    multilineRadius: 4,
+    buttonRadius: 4,
 
     textColor,
-    accent,
+    accent: isDark ? mix(secondary, "#ffffff", 0.38) : primary,
     highlight,
     midTone,
     shadow,
-    surface,
+    surface: surfaceTop,
 
     bevelBorders,
     frameFx,
 
-    panelSurface:
-      customSurfaceColor ||
-      (isDark
-        ? `linear-gradient(${gradDir}deg, ${mix(surface, highlight, 0.12)} 0%, ${surface} 40%, ${mix(surface, "#000000", 0.3)} 100%)`
-        : `linear-gradient(${gradDir}deg, ${mix(surface, "#ffffff", 0.35)} 0%, ${surface} 60%, ${mix(surface, quaternary, 0.18)} 100%)`),
-
+    panelSurface: panelGrad,
     arcGradient: isDark
-      ? `linear-gradient(${gradDir}deg, ${mix(midTone, highlight, 0.2)} 0%, ${midTone} 100%)`
-      : `linear-gradient(${gradDir}deg, ${mix(surface, "#ffffff", 0.4)} 0%, ${mix(surface, primary, 0.3)} 100%)`,
-
-    vignetteGradient: isDark
-      ? layers >= 2
-        ? `linear-gradient(rgba(0,0,0,${vignetteOpacity}) 0%, rgba(0,0,0,0) 20%, rgba(0,0,0,0) 80%, rgba(0,0,0,${vignetteOpacity}) 100%), linear-gradient(${gradDir}deg, ${mix(surface, highlight, 0.08)} 0%, ${surface} 100%)`
-        : `linear-gradient(${gradDir}deg, ${mix(surface, highlight, 0.08)} 0%, ${surface} 100%)`
-      : layers >= 2
-        ? `linear-gradient(rgba(0,0,0,${vignetteOpacity * 0.22}) 0%, rgba(0,0,0,0) 20%, rgba(0,0,0,0) 80%, rgba(0,0,0,${vignetteOpacity * 0.22}) 100%), linear-gradient(${gradDir}deg, ${mix(surface, "#ffffff", 0.5)} 0%, ${surface} 100%)`
-        : `linear-gradient(${gradDir}deg, ${mix(surface, "#ffffff", 0.5)} 0%, ${surface} 100%)`,
+      ? `linear-gradient(${gradDir}deg, ${mix(primary, secondary, 0.35)} 0%, ${primary} 100%)`
+      : `linear-gradient(${gradDir}deg, ${mix(paper, "#ffffff", 0.5)} 0%, ${ternary} 100%)`,
+    vignetteGradient,
 
     menuShadow: isDark
-      ? "0 8px 18px rgba(0,0,0,0.72)"
+      ? "0 8px 20px rgba(0, 0, 0, 0.82)"
       : `0 4px 16px ${alpha(primary, 0.2)}`,
-    paperBg: customSurfaceColor || (isDark ? "#101b33" : alpha(paper, 0.95)),
-    paperBorder: isDark ? "" : `1px solid ${alpha(quaternary, 0.45)}`,
-    paperShadow: isDark
-      ? "0 3px 12px rgba(6,12,20,0.65)"
-      : `inset 0 1px 0 ${alpha("#ffffff", 0.75)}, 0 1px 4px ${alpha(primary, 0.14)}`,
+    paperBg: surfaceTop,
+    paperBorder: `1px solid ${isDark ? alpha(highlight, 0.72) : alpha(quaternary, 0.45)}`,
+    paperShadow: frameFx.boxShadow,
 
-    cardBg:
-      customSurfaceColor ||
-      (isDark
-        ? `linear-gradient(${gradDir}deg, ${mix(surface, highlight, 0.12)} 0%, ${surface} 40%, ${mix(surface, "#000000", 0.3)} 100%)`
-        : `linear-gradient(${gradDir}deg, ${mix(surface, "#ffffff", 0.35)} 0%, ${surface} 60%, ${mix(surface, quaternary, 0.18)} 100%)`),
-
+    cardBg: panelGrad,
     outlinedBg: isDark
-      ? `linear-gradient(${gradDir}deg, ${mix(surface, midTone, 0.25)} 0%, ${surface} 100%)`
-      : `linear-gradient(${gradDir}deg, ${mix(surface, "#ffffff", 0.4)} 0%, ${surface} 100%)`,
-
+      ? `linear-gradient(180deg, ${alpha(primary, 0.7)} 0%, ${alpha(quaternary, 0.85)} 100%)`
+      : `linear-gradient(180deg, ${alpha("#ffffff", 0.9)} 0%, ${alpha(ternary, 0.85)} 100%)`,
     tabsBg: isDark
-      ? `linear-gradient(${gradDir}deg, ${mix(midTone, highlight, 0.2)} 0%, ${midTone} 100%)`
-      : `linear-gradient(${gradDir}deg, ${mix(surface, "#ffffff", 0.4)} 0%, ${mix(surface, primary, 0.3)} 100%)`,
+      ? `linear-gradient(180deg, ${mix(primary, secondary, 0.25)} 0%, ${quaternary} 100%)`
+      : `linear-gradient(180deg, ${alpha("#ffffff", 0.92)} 0%, ${ternary} 100%)`,
 
     profileOutlinedBg: isDark
-      ? `linear-gradient(180deg, ${mix(surface, midTone, 0.25)} 0%, ${surface} 100%)`
-      : `linear-gradient(180deg, ${mix(surface, "#ffffff", 0.4)} 0%, ${surface} 100%)`,
-
+      ? `linear-gradient(180deg, ${alpha(primary, 0.75)} 0%, ${alpha(quaternary, 0.9)} 100%)`
+      : `linear-gradient(180deg, ${alpha("#ffffff", 0.92)} 0%, ${alpha(ternary, 0.88)} 100%)`,
     profileContainedBg: isDark
-      ? `linear-gradient(180deg, ${mix(secondary, "#000000", 0.18)} 0%, ${mix(primary, "#000000", 0.24)} 55%, ${mix(quaternary, "#000000", 0.16)} 100%)`
-      : `linear-gradient(180deg, ${mix(secondary, "#ffffff", 0.66)} 0%, ${mix(primary, "#ffffff", 0.52)} 55%, ${mix(quaternary, "#ffffff", 0.42)} 100%)`,
-
-    profileButtonTextColor: isDark ? "#f8fbff" : "#11264a",
+      ? `linear-gradient(180deg, ${mix(secondary, "#ffffff", 0.12)} 0%, ${primary} 55%, ${quaternary} 100%)`
+      : `linear-gradient(180deg, ${secondary} 0%, ${primary} 60%, ${quaternary} 100%)`,
+    profileButtonTextColor: isDark ? "#ffffff" : "#102050",
   };
 }
 
@@ -611,6 +627,7 @@ function buildBevelBorders(
   const hasCustomBorder =
     customization?.bevelBorderStyle ||
     customization?.bevelBorderColor ||
+    customization?.bevelBorderShadowColor ||
     customization?.bevelBorderWidth;
 
   if (!hasCustomBorder) return baseTokens;
@@ -622,6 +639,20 @@ function buildBevelBorders(
     (baseTokens
       ? extractColorFromBorder(baseTokens.borderTop || fallbackColor)
       : fallbackColor);
+
+  if (borderStyle === "bevel") {
+    const shadowColor =
+      customization?.bevelBorderShadowColor ||
+      (baseTokens?.borderBottom
+        ? extractColorFromBorder(baseTokens.borderBottom)
+        : mix(finalColor, "#000000", 0.55));
+    return {
+      borderTop: `${borderWidth} solid ${finalColor}`,
+      borderLeft: `${borderWidth} solid ${finalColor}`,
+      borderBottom: `${borderWidth} solid ${shadowColor}`,
+      borderRight: `${borderWidth} solid ${shadowColor}`,
+    };
+  }
 
   const value = `${borderWidth} ${borderStyle} ${finalColor}`;
   return {
@@ -646,7 +677,26 @@ function buildFrameEffect(
   intensity: number,
 ): Record<string, string> | null {
   const effectColor = customization?.frameEffectColor;
+  const effectStyle = customization?.frameEffectStyle ?? "glow";
   const effectIntensity = Math.max(0, Math.min(1, intensity));
+
+  if (effectStyle === "metallic") {
+    const base = effectColor || "#e4e8ef";
+    const rimLight = mix(base, "#ffffff", 0.45);
+    const rimMid = mix(base, "#606670", 0.45);
+    const rimDark = mix(base, "#000000", 0.72);
+    return {
+      boxShadow: [
+        `0 0 0 1px rgba(0,0,0,${(0.95 * effectIntensity).toFixed(2)})`,
+        `inset 0 1px 0 ${alpha(rimLight, 0.95 * effectIntensity)}`,
+        `inset 1px 0 0 ${alpha(rimLight, 0.85 * effectIntensity)}`,
+        `inset 0 -1px 0 ${alpha(rimDark, 0.92 * effectIntensity)}`,
+        `inset -1px 0 0 ${alpha(rimDark, 0.88 * effectIntensity)}`,
+        `inset 0 0 0 2px ${alpha(rimMid, 0.55 * effectIntensity)}`,
+        `0 4px 12px rgba(0,0,0,${(0.75 * effectIntensity).toFixed(2)})`,
+      ].join(", "),
+    };
+  }
 
   if (effectColor) {
     return {
@@ -766,15 +816,30 @@ export function createThemeComponents({
   secondary,
   ternary,
   quaternary,
+  accent: accentProp,
   paper,
   profile = "default",
   panelRadiusOverride,
   controlRadiusOverride,
-  styleCustomization,
+  styleCustomization: rawStyleCustomization,
   successColor: successColorProp,
   appBarGradient: appBarGradientProp,
 }: ThemeComponentFactoryOptions): Components<Theme> {
   const isDark = mode === "dark";
+  const resolvedAccent = accentProp ?? secondary;
+  const hasExplicitAccent = Boolean(accentProp && accentProp !== secondary);
+  const mergedCustomization = applyProfileStyleDefaults(
+    profile,
+    rawStyleCustomization,
+    mode,
+  );
+  const styleCustomization = resolveCustomizationColors(mergedCustomization, {
+    primary,
+    secondary,
+    ternary,
+    quaternary,
+    accent: resolvedAccent,
+  });
 
   let tokens = buildProfileTokens(
     profile,
@@ -806,13 +871,15 @@ export function createThemeComponents({
     styleCustomization?.surfaceDepth !== undefined;
   const hasCustomSurfaceEffectColor =
     hasCustomSurfaceColor || hasCustomSurfaceDepth;
-  const allowProfileSurfaceColorStyling = hasCustomSurfaceEffectColor;
+  const isDystopian = profile === "dystopian";
+  const allowProfileSurfaceColorStyling =
+    hasCustomSurfaceEffectColor || isDystopian;
 
   const hasCustomVignetteStrength =
     styleCustomization?.vignetteStrength !== null &&
     styleCustomization?.vignetteStrength !== undefined;
 
-  if (!hasCustomSurfaceEffectColor) {
+  if (!hasCustomSurfaceEffectColor && !isDystopian) {
     tokens = {
       ...tokens,
       panelSurface: defaultColorTokens.panelSurface,
@@ -903,19 +970,47 @@ export function createThemeComponents({
     : null;
   const hasProfileFrameFx =
     tokens.frameFx !== null && tokens.frameFx !== undefined;
+  const hasCustomFrameEffectStyle =
+    styleCustomization?.frameEffectStyle !== null &&
+    styleCustomization?.frameEffectStyle !== undefined;
   const customFrameEffect =
-    enableFrameEffects && (hasProfileFrameFx || hasCustomFrameEffectColor)
+    enableFrameEffects &&
+    (hasProfileFrameFx ||
+      hasCustomFrameEffectColor ||
+      hasCustomFrameEffectStyle)
       ? buildFrameEffect(
           tokens.frameFx,
           styleCustomization,
           frameEffectIntensity,
         )
       : null;
+  const customDividerColor = styleCustomization?.dividerColor ?? null;
+  const customTextPrimaryColor = styleCustomization?.textPrimaryColor ?? null;
+  const customHeadingColor = styleCustomization?.headingColor ?? null;
+  const enableMetallicScrollbars = Boolean(
+    styleCustomization?.metallicScrollbars,
+  );
+  const enableTableGridBorders = Boolean(styleCustomization?.tableGridBorders);
+  const effectiveFrameStyle = styleCustomization?.frameEffectStyle ?? "glow";
+  const isMetallicDark =
+    isDark && enableFrameEffects && effectiveFrameStyle === "metallic";
+  const metallicLine = mix(secondary, "#ffffff", 0.72);
+  const metallicAccent = hasExplicitAccent
+    ? resolvedAccent
+    : mix(secondary, "#ffffff", 0.35);
+  const metallicInputBg = alpha(mix(quaternary, "#000000", 0.48), 0.76);
   const customTextEffect = enableTextEffects
     ? buildTextEffect(styleCustomization, textEffectIntensity)
     : "none";
 
   return {
+    MuiAlert: {
+      styleOverrides: {
+        root: {
+          backgroundImage: "none",
+        },
+      },
+    },
     MuiTooltip: {
       styleOverrides: {
         tooltip: {
@@ -930,9 +1025,16 @@ export function createThemeComponents({
       styleOverrides: {
         root: {
           backgroundColor: tokens.paperBg,
-          backgroundImage:
-            !enableGradients || profile === "dystopian"
-              ? "none"
+          backgroundImage: !enableGradients
+            ? "none"
+            : tokens.panelSurface?.includes("gradient")
+              ? gradientOpacity < 1
+                ? applyGradientOpacity(
+                    tokens.panelSurface,
+                    gradientOpacity,
+                    isDark,
+                  )
+                : tokens.panelSurface
               : gradientOpacity < 1
                 ? applyGradientOpacity(tokens.paperBg, gradientOpacity, isDark)
                 : tokens.paperBg,
@@ -1001,12 +1103,16 @@ export function createThemeComponents({
           fontWeight: 700,
         },
         outlined: {
-          borderColor: isEffectProfile(profile)
-            ? alpha(quaternary, isDark ? 0.95 : 0.7)
-            : alpha(quaternary, isDark ? 0.9 : 0.6),
-          color: shouldApplyTextEffectColor
-            ? tokens.profileButtonTextColor
-            : "inherit",
+          borderColor: isMetallicDark
+            ? alpha(metallicLine, 0.72)
+            : isEffectProfile(profile)
+              ? alpha(quaternary, isDark ? 0.95 : 0.7)
+              : alpha(quaternary, isDark ? 0.9 : 0.6),
+          color: isMetallicDark
+            ? "#ffffff"
+            : shouldApplyTextEffectColor
+              ? tokens.profileButtonTextColor
+              : "inherit",
           background: !enableGradients
             ? "transparent"
             : tokens.profileOutlinedBg,
@@ -1027,6 +1133,14 @@ export function createThemeComponents({
             enableTextEffects && customTextEffect !== "none"
               ? customTextEffect
               : "none",
+          ...(isMetallicDark
+            ? {
+                "&.Mui-disabled": {
+                  color: alpha("#ffffff", 0.45),
+                  borderColor: alpha(metallicLine, 0.28),
+                },
+              }
+            : {}),
           "&:hover": {
             borderColor: isDark ? alpha(secondary, 0.95) : quaternary,
             backgroundColor: isDark
@@ -1103,6 +1217,14 @@ export function createThemeComponents({
               : "none",
           ...(customBevelBorders ?? {}),
           ...(customFrameEffect ?? {}),
+          ...(isMetallicDark
+            ? {
+                "&.Mui-disabled": {
+                  color: alpha("#ffffff", 0.5),
+                  opacity: 0.72,
+                },
+              }
+            : {}),
           "&:hover": {
             background:
               profile === "flat"
@@ -1117,32 +1239,50 @@ export function createThemeComponents({
     MuiOutlinedInput: {
       styleOverrides: {
         root: {
-          backgroundColor: isDark ? alpha(ternary, 0.65) : alpha(ternary, 0.7),
+          backgroundColor: isMetallicDark
+            ? metallicInputBg
+            : isDark
+              ? alpha(ternary, 0.65)
+              : alpha(ternary, 0.7),
           borderRadius: controlRadius,
           color: isDark ? "#edf2f8" : "#243446",
           "&:hover": { color: isDark ? "#edf2f8" : "#243446" },
           "&.Mui-focused": { color: isDark ? "#edf2f8" : "#243446" },
           "&.Mui-disabled": {
-            backgroundColor: isDark
-              ? alpha(ternary, 0.65)
-              : alpha(ternary, 0.7),
+            backgroundColor: isMetallicDark
+              ? alpha(mix(quaternary, "#000000", 0.48), 0.55)
+              : isDark
+                ? alpha(ternary, 0.65)
+                : alpha(ternary, 0.7),
             color: isDark ? "#edf2f8" : "#243446",
             WebkitTextFillColor: isDark ? "#edf2f8" : "#243446",
             opacity: 1,
             cursor: "default",
-            "& fieldset": { borderColor: alpha(quaternary, 0.6) },
+            "& fieldset": {
+              borderColor: isMetallicDark
+                ? alpha(metallicLine, 0.3)
+                : alpha(quaternary, 0.6),
+            },
           },
           "&.MuiInputBase-multiline": {
             borderRadius: multilineRadius,
           },
           "& fieldset": {
-            borderColor: alpha(quaternary, 0.6),
+            borderColor: isMetallicDark
+              ? alpha(metallicLine, 0.45)
+              : alpha(quaternary, 0.6),
           },
           "&:hover fieldset": {
-            borderColor: alpha(secondary, isDark ? 0.92 : 0.85),
+            borderColor: isMetallicDark
+              ? alpha(metallicLine, 0.82)
+              : alpha(secondary, isDark ? 0.92 : 0.85),
           },
           "&.Mui-focused fieldset": {
-            borderColor: alpha(secondary, isDark ? 1 : 0.95),
+            borderColor: hasExplicitAccent
+              ? resolvedAccent
+              : isMetallicDark
+                ? "#ffffff"
+                : alpha(secondary, isDark ? 1 : 0.95),
           },
         },
         input: {
@@ -1379,17 +1519,40 @@ export function createThemeComponents({
               : "none",
           zIndex: 1,
           "&.Mui-selected": {
-            color: isDark ? secondary : primary,
+            color: hasExplicitAccent
+              ? resolvedAccent
+              : isDark
+                ? secondary
+                : primary,
           },
         },
       },
     },
+    ...(hasExplicitAccent
+      ? {
+          MuiLink: {
+            styleOverrides: {
+              root: {
+                color: resolvedAccent,
+                textDecorationColor: alpha(resolvedAccent, 0.5),
+                "&:hover": {
+                  textDecorationColor: resolvedAccent,
+                },
+              },
+            },
+          },
+        }
+      : {}),
     MuiBottomNavigationAction: {
       styleOverrides: {
         root: {
           color: isDark ? alpha("#ffffff", 0.6) : alpha(quaternary, 0.8),
           "&.Mui-selected": {
-            color: isDark ? secondary : primary,
+            color: hasExplicitAccent
+              ? resolvedAccent
+              : isDark
+                ? secondary
+                : primary,
           },
         },
       },
@@ -1406,6 +1569,14 @@ export function createThemeComponents({
     },
     MuiCssBaseline: {
       styleOverrides: {
+        ":root": {
+          colorScheme: isDark ? "dark" : "light",
+          "--theme-primary": primary,
+          "--theme-secondary": secondary,
+          "--theme-ternary": ternary,
+          "--theme-quaternary": quaternary,
+          "--theme-accent": resolvedAccent,
+        },
         "::selection": {
           backgroundColor: isDark
             ? alpha(secondary, 0.52)
@@ -1418,6 +1589,30 @@ export function createThemeComponents({
             : alpha(primary, 0.24),
           color: isDark ? "#ffffff" : "#111111",
         },
+        ...(enableMetallicScrollbars
+          ? {
+              "*": {
+                scrollbarWidth: "thin",
+                scrollbarColor: `${mix(secondary, "#ffffff", 0.55)} ${mix(quaternary, "#000000", 0.48)}`,
+              },
+              "::-webkit-scrollbar": {
+                width: "10px",
+                height: "10px",
+              },
+              "::-webkit-scrollbar-track": {
+                background: mix(quaternary, "#000000", 0.48),
+                borderLeft: `1px solid ${alpha("#000000", 0.75)}`,
+              },
+              "::-webkit-scrollbar-thumb": {
+                background: `linear-gradient(90deg, ${mix(secondary, "#ffffff", 0.65)} 0%, ${mix(secondary, "#9a9fa8", 0.45)} 50%, ${mix(quaternary, "#000000", 0.35)} 100%)`,
+                border: "1px solid rgba(0,0,0,0.85)",
+                borderRadius: "2px",
+              },
+              "::-webkit-scrollbar-thumb:hover": {
+                background: `linear-gradient(90deg, #ffffff 0%, ${mix(secondary, "#ffffff", 0.6)} 50%, ${secondary} 100%)`,
+              },
+            }
+          : {}),
       },
     },
     MuiDialog: {
@@ -1482,30 +1677,70 @@ export function createThemeComponents({
     MuiDivider: {
       styleOverrides: {
         root: {
-          borderColor: alpha(quaternary, isDark ? 0.62 : 0.45),
+          borderColor:
+            customDividerColor ??
+            (isMetallicDark
+              ? alpha(metallicLine, 0.65)
+              : alpha(quaternary, isDark ? 0.62 : 0.45)),
         },
       },
     },
+    ...(enableTableGridBorders
+      ? {
+          MuiTable: {
+            styleOverrides: {
+              root: {
+                border: `1px solid ${customDividerColor ?? (isDark ? alpha(metallicLine, 0.75) : alpha(quaternary, 0.45))}`,
+                borderCollapse: "collapse",
+              },
+            },
+          },
+        }
+      : {}),
     MuiTableCell: {
       styleOverrides: {
         root: {
-          color: isDark ? "#d1e2f4" : "#2f3f50",
-          borderBottom: `1px solid ${alpha(quaternary, isDark ? 0.48 : 0.25)}`,
+          color:
+            customTextPrimaryColor ??
+            (isMetallicDark ? "#ffffff" : isDark ? "#d1e2f4" : "#2f3f50"),
+          borderBottom: `1px solid ${customDividerColor ?? (enableTableGridBorders ? (isDark ? alpha(metallicLine, 0.5) : alpha(quaternary, 0.35)) : alpha(quaternary, isDark ? 0.48 : 0.25))}`,
+          ...(enableTableGridBorders
+            ? {
+                "&:not(:last-of-type)": {
+                  borderRight: `1px solid ${customDividerColor ?? (isDark ? alpha(metallicLine, 0.42) : alpha(quaternary, 0.3))}`,
+                },
+              }
+            : {}),
         },
         head: {
-          color: isDark ? "#e3f0fc" : primary,
+          color:
+            customHeadingColor ??
+            (isMetallicDark ? metallicAccent : isDark ? "#e3f0fc" : primary),
+          ...(enableTableGridBorders
+            ? {
+                borderBottom: `1px solid ${customDividerColor ?? (isDark ? alpha(metallicLine, 0.8) : alpha(quaternary, 0.5))}`,
+              }
+            : {}),
         },
         body: {
-          color: isDark ? "#d1e2f4" : "#2f3f50",
+          color:
+            customTextPrimaryColor ??
+            (isMetallicDark ? "#ffffff" : isDark ? "#d1e2f4" : "#2f3f50"),
         },
       },
     },
     MuiCheckbox: {
       styleOverrides: {
         root: {
-          color: secondary,
-          "&.Mui-checked": { color: secondary },
-          "&.Mui-disabled": { color: alpha(quaternary, 0.2) },
+          color: isMetallicDark ? alpha(metallicLine, 0.78) : secondary,
+          "&.Mui-checked": {
+            color: isMetallicDark ? metallicAccent : secondary,
+          },
+          "&.Mui-disabled": {
+            color: isMetallicDark
+              ? alpha(metallicLine, 0.3)
+              : alpha(quaternary, 0.2),
+          },
           "&:hover": { backgroundColor: alpha(primary, 0.12) },
           ...(() => {
             const sc = successColorProp ?? null;
@@ -1525,48 +1760,76 @@ export function createThemeComponents({
       styleOverrides: {
         switchBase: {
           "&.Mui-checked": {
-            color: secondary,
+            color: isMetallicDark ? metallicAccent : secondary,
+            "& .MuiSwitch-thumb": isMetallicDark
+              ? { backgroundColor: metallicAccent }
+              : {},
             "& + .MuiSwitch-track": {
-              backgroundColor: quaternary,
+              backgroundColor: isMetallicDark
+                ? alpha(secondary, 0.58)
+                : quaternary,
+              borderColor: isMetallicDark
+                ? alpha(metallicAccent, 0.8)
+                : undefined,
             },
           },
         },
         thumb: {
-          backgroundColor: isDark ? primary : quaternary,
+          backgroundColor: isMetallicDark
+            ? mix(secondary, "#ffffff", 0.78)
+            : isDark
+              ? primary
+              : quaternary,
         },
         track: {
-          backgroundColor: isDark ? alpha(paper, 0.9) : alpha(secondary, 0.45),
+          backgroundColor: isMetallicDark
+            ? metallicInputBg
+            : isDark
+              ? alpha(paper, 0.9)
+              : alpha(secondary, 0.45),
           transition: "background-color 0.3s",
-          border: `1px solid ${alpha(quaternary, 0.72)}`,
+          border: `1px solid ${isMetallicDark ? alpha(metallicLine, 0.6) : alpha(quaternary, 0.72)}`,
         },
       },
     },
     MuiSlider: {
       styleOverrides: {
         root: {
-          color: secondary,
+          color: hasExplicitAccent ? resolvedAccent : secondary,
           "&.Mui-disabled": { color: alpha(quaternary, 0.2) },
         },
         thumb: {
-          backgroundColor: secondary,
-          "&:hover, &.Mui-focusVisible": { backgroundColor: quaternary },
+          backgroundColor: hasExplicitAccent ? resolvedAccent : secondary,
+          "&:hover, &.Mui-focusVisible": {
+            backgroundColor: hasExplicitAccent
+              ? mix(resolvedAccent, "#ffffff", 0.2)
+              : quaternary,
+          },
           "&.Mui-disabled": { backgroundColor: alpha(quaternary, 0.2) },
         },
         track: {
-          backgroundColor: secondary,
+          backgroundColor: hasExplicitAccent ? resolvedAccent : secondary,
           "&.Mui-disabled": { backgroundColor: alpha(quaternary, 0.2) },
         },
         rail: { backgroundColor: quaternary },
         mark: { backgroundColor: quaternary },
-        markActive: { backgroundColor: secondary },
+        markActive: {
+          backgroundColor: hasExplicitAccent ? resolvedAccent : secondary,
+        },
       },
     },
     MuiRadio: {
       styleOverrides: {
         root: {
-          color: secondary,
-          "&.Mui-checked": { color: secondary },
-          "&.Mui-disabled": { color: alpha(quaternary, 0.2) },
+          color: isMetallicDark ? alpha(metallicLine, 0.78) : secondary,
+          "&.Mui-checked": {
+            color: isMetallicDark ? metallicAccent : secondary,
+          },
+          "&.Mui-disabled": {
+            color: isMetallicDark
+              ? alpha(metallicLine, 0.3)
+              : alpha(quaternary, 0.2),
+          },
           "&:hover": { backgroundColor: alpha(primary, 0.12) },
         },
       },
@@ -1574,12 +1837,14 @@ export function createThemeComponents({
     MuiFormLabel: {
       styleOverrides: {
         root: {
-          color: shouldApplyTextEffectColor
-            ? (tokens.textColor ??
-              (isDark ? alpha(secondary, 0.86) : quaternary))
-            : isDark
-              ? alpha(secondary, 0.86)
-              : quaternary,
+          color: isMetallicDark
+            ? mix(secondary, "#ffffff", 0.62)
+            : shouldApplyTextEffectColor
+              ? (tokens.textColor ??
+                (isDark ? alpha(secondary, 0.86) : quaternary))
+              : isDark
+                ? alpha(secondary, 0.86)
+                : quaternary,
           "&.Mui-focused": {
             color: isDark ? "#ffffff" : primary,
           },

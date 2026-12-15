@@ -7,6 +7,7 @@ import { ThemeProvider, createTheme } from "@mui/material/styles";
 import Home from "./routes/Home";
 import { createThemeComponents } from "./themes/themeComponentFactory";
 import { resolveThemePalette } from "./themes/resolveThemePalette";
+import { resolveCustomizationColor } from "./themes/themeCustomization";
 import {
   THEMES_REGISTRY,
   THEME_DEFAULT_PROFILE_MAP,
@@ -76,19 +77,55 @@ export const App = () => {
         ? THEME_DEFAULT_PROFILE_MAP[selectedTheme] || "flat"
         : STYLE_PROFILE_MAP[selectedStyleProfile] || "flat";
 
+    const dividerColor = resolveCustomizationColor(
+      customization.dividerColor,
+      resolvedPalette,
+    );
+    const textPrimaryColor = resolveCustomizationColor(
+      customization.textPrimaryColor,
+      resolvedPalette,
+    );
+    const headingColor = resolveCustomizationColor(
+      customization.headingColor,
+      resolvedPalette,
+    );
+
     return createTheme(baseTheme, {
       palette: {
         primary: { main: resolvedPalette.primary },
         secondary: { main: resolvedPalette.secondary },
         ternary: { main: resolvedPalette.ternary },
         quaternary: { main: resolvedPalette.quaternary },
+        accent: { main: resolvedPalette.accent },
+        ...(dividerColor ? { divider: dividerColor } : {}),
+        ...(textPrimaryColor ? { text: { primary: textPrimaryColor } } : {}),
       },
+      ...(textPrimaryColor || headingColor
+        ? {
+            typography: {
+              ...(textPrimaryColor
+                ? { body1: { color: textPrimaryColor } }
+                : {}),
+              ...(headingColor
+                ? {
+                    h1: { color: headingColor },
+                    h2: { color: headingColor },
+                    h3: { color: headingColor },
+                    h4: { color: headingColor },
+                    h5: { color: headingColor },
+                    h6: { color: headingColor },
+                  }
+                : {}),
+            },
+          }
+        : {}),
       components: createThemeComponents({
         mode: isDarkMode ? "dark" : "light",
         primary: resolvedPalette.primary,
         secondary: resolvedPalette.secondary,
         ternary: resolvedPalette.ternary,
         quaternary: resolvedPalette.quaternary,
+        accent: resolvedPalette.accent,
         paper: resolvedPalette.paper,
         profile: profileKey,
         panelRadiusOverride: customization.panelRadius,

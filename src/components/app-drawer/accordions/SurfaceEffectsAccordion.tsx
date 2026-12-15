@@ -17,7 +17,7 @@ export const SurfaceEffectsAccordion = React.memo(
   function SurfaceEffectsAccordion({
     getProfileHighlightSx,
     getAccordionSummarySx,
-    isAccordionActive: _isAccordionActive,
+    isAccordionActive,
     tempSliderValues,
     createSliderHandler,
   }: AccordionProps) {
@@ -113,6 +113,14 @@ export const SurfaceEffectsAccordion = React.memo(
               enabled={customization.appBarGradient}
               onChange={(val) => setCustomization({ appBarGradient: val })}
               onReset={() => setCustomization({ appBarGradient: null })}
+            />
+
+            <EnableToggle
+              label="Metallic Scrollbars"
+              enabled={customization.metallicScrollbars}
+              defaultEnabled={isAccordionActive("frameEffects")}
+              onChange={(val) => setCustomization({ metallicScrollbars: val })}
+              onReset={() => setCustomization({ metallicScrollbars: null })}
             />
           </Stack>
         </AccordionDetails>

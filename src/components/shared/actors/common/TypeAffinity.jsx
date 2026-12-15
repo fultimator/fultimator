@@ -15,6 +15,11 @@ import {
 } from "/src/components/icons";
 import { useTranslate } from "/src/translation/translate";
 // import { typeList } from "../../typeConstants";
+const affinityTextColor = (theme) =>
+  theme.palette.mode === "dark"
+    ? theme.palette.error.main
+    : theme.palette.red.main;
+
 const AFFINITY_OPTIONS = [
   { value: "", labelKey: "None", fallback: "None" },
   { value: "rs", labelKey: "Resistance", fallback: "Resistance" },
@@ -109,7 +114,7 @@ export function TypeAffinity({
           {normalizedAffinity && (
             <Typography
               sx={{
-                color: "red.main",
+                color: affinityTextColor,
                 fontWeight: "bold",
                 fontFamily: "Antonio",
                 textTransform: "uppercase",
@@ -162,7 +167,7 @@ export function TypeAffinity({
             textTransform: "uppercase",
             fontSize: "1.05rem",
             lineHeight: 1,
-            color: "red.main",
+            color: affinityTextColor,
             opacity: value ? 1 : 0.72,
             "&:hover": {
               backgroundColor: "transparent",
@@ -173,7 +178,7 @@ export function TypeAffinity({
           <Typography
             component="span"
             sx={{
-              color: "red.main",
+              color: affinityTextColor,
               fontWeight: "bold",
               fontFamily: "Antonio",
               textTransform: "uppercase",

@@ -1,7 +1,9 @@
 import React from "react";
 import { Box, Grid, Typography } from "@mui/material";
+import { alpha } from "@mui/material/styles";
 import { useTranslate } from "/src/translation/translate";
 import { useCustomTheme } from "/src/hooks/useCustomTheme";
+import { useThemeStore } from "/src/store/themeStore";
 import Diamond from "/src/components/Diamond";
 import DefenseAffinityRow from "/src/components/shared/actors/common/DefenseAffinityRow";
 import {
@@ -60,6 +62,11 @@ export function NpcStudyStats({ npc }) {
 export function NpcStats({ npc }) {
   const { t } = useTranslate();
   const theme = useCustomTheme();
+  const actorSheetEffectsEnabled = useThemeStore(
+    (s) => s.customization.actorSheetEffectsEnabled,
+  );
+  const useThemedDark =
+    theme.mode === "dark" && actorSheetEffectsEnabled !== false;
 
   const { affinityGrants } = resolveActorEffects(npc);
   const allKeys = new Set([
@@ -72,13 +79,23 @@ export function NpcStats({ npc }) {
       affinityGrants[el] ?? npc.affinities?.[el] ?? "",
     ]),
   );
-  const lineColor = "#7d6482";
+  const lineColor = useThemedDark ? alpha(theme.secondary, 0.65) : "#7d6482";
   const line = `1px solid ${lineColor}`;
   const alignedColWidth =
     "clamp(56px, min(12.6cqw, calc((100cqw - 430px) / 4)), 150px)";
-  const borderImage = `linear-gradient(45deg, #b9a9be, ${theme.transparent}) 1`;
-  const panelBg = theme.mode === "dark" ? "#1D1F20" : "#f4f2f8";
-  const panelBorder = theme.mode === "dark" ? "#42484B" : "#ffffff";
+  const borderImage = useThemedDark
+    ? `linear-gradient(45deg, ${alpha(theme.secondary, 0.65)}, ${theme.transparent}) 1`
+    : `linear-gradient(45deg, #b9a9be, ${theme.transparent}) 1`;
+  const panelBg = useThemedDark
+    ? theme.ternary
+    : theme.mode === "dark"
+      ? "#1D1F20"
+      : "#f4f2f8";
+  const panelBorder = useThemedDark
+    ? alpha(theme.secondary, 0.4)
+    : theme.mode === "dark"
+      ? "#42484B"
+      : "#ffffff";
 
   return (
     <Typography

@@ -182,6 +182,7 @@ export const CustomizerPanel: React.FC = () => {
             { key: "secondaryColor" as const, label: "Secondary" },
             { key: "ternaryColor" as const, label: "Ternary" },
             { key: "quaternaryColor" as const, label: "Quaternary" },
+            { key: "accentColor" as const, label: "Accent" },
           ].map(({ key, label }) => (
             <ColorPickerRow
               key={key}

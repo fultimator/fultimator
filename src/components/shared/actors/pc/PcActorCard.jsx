@@ -169,6 +169,7 @@ export default function PcActorCard({
   };
 
   const noEffects = actorSheetEffectsEnabled === false;
+  const isDark = theme.palette.mode === "dark";
 
   return (
     <Box sx={{ containerType: "inline-size" }}>
@@ -182,9 +183,16 @@ export default function PcActorCard({
           mb: 1.5,
           ...(noEffects
             ? {
-                background: theme.palette.background.paper,
+                backgroundColor: isDark ? "#1e1e1e" : "#ffffff",
+                backgroundImage: "none",
                 boxShadow: "none",
-                border: "none",
+                border: isDark ? "1px solid #333333" : "1px solid #d0d0d0",
+                borderRadius: "4px",
+                "& .MuiPaper-root, & .MuiCard-root": {
+                  backgroundImage: "none",
+                  boxShadow: "none",
+                },
+                "& .MuiTypography-root": { textShadow: "none" },
               }
             : {}),
         }}

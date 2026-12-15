@@ -39,11 +39,17 @@ export type ThemeValue =
 export type StyleProfileValue =
   "ThemeDefault" | "Flat" | "Regalia" | "Dystopian" | "Noir";
 
+export interface ModeCustomizations {
+  light: ThemeCustomization;
+  dark: ThemeCustomization;
+}
+
 interface ThemeStore {
   selectedTheme: ThemeValue;
   selectedStyleProfile: StyleProfileValue;
   isDarkMode: boolean;
   customization: ThemeCustomization;
+  customizationByMode: ModeCustomizations;
   drawerOpen: boolean;
   unsavedChanges: boolean;
 
@@ -93,23 +99,61 @@ function readLegacyThemePrefs(): {
 
 const legacyThemePrefs = readLegacyThemePrefs();
 
+const DEFAULT_MODE_CUSTOMIZATIONS: ModeCustomizations = {
+  light: { ...DEFAULT_CUSTOMIZATION },
+  dark: { ...DEFAULT_CUSTOMIZATION },
+};
+
 export const useThemeStore = create<ThemeStore>()(
   persist(
     (set) => ({
       selectedTheme: legacyThemePrefs.selectedTheme,
       selectedStyleProfile: "ThemeDefault",
       isDarkMode: legacyThemePrefs.isDarkMode,
-      customization: DEFAULT_CUSTOMIZATION,
+      customization: { ...DEFAULT_CUSTOMIZATION },
+      customizationByMode: {
+        light: { ...DEFAULT_CUSTOMIZATION },
+        dark: { ...DEFAULT_CUSTOMIZATION },
+      },
       drawerOpen: false,
       unsavedChanges: false,
 
       setTheme: (theme) => set({ selectedTheme: theme }),
       setStyleProfile: (profile) => set({ selectedStyleProfile: profile }),
-      toggleDarkMode: () => set((s) => ({ isDarkMode: !s.isDarkMode })),
+      toggleDarkMode: () =>
+        set((s) => {
+          const nextDark = !s.isDarkMode;
+          const nextMode = nextDark ? "dark" : "light";
+          return {
+            isDarkMode: nextDark,
+            customization: s.customizationByMode[nextMode],
+          };
+        }),
 
       setCustomization: (patch) =>
-        set((s) => ({ customization: { ...s.customization, ...patch } })),
-      resetCustomization: () => set({ customization: DEFAULT_CUSTOMIZATION }),
+        set((s) => {
+          const mode = s.isDarkMode ? "dark" : "light";
+          const next = { ...s.customization, ...patch };
+          return {
+            customization: next,
+            customizationByMode: {
+              ...s.customizationByMode,
+              [mode]: next,
+            },
+          };
+        }),
+      resetCustomization: () =>
+        set((s) => {
+          const mode = s.isDarkMode ? "dark" : "light";
+          const fresh = { ...DEFAULT_CUSTOMIZATION };
+          return {
+            customization: fresh,
+            customizationByMode: {
+              ...s.customizationByMode,
+              [mode]: fresh,
+            },
+          };
+        }),
 
       toggleDrawer: () => set((s) => ({ drawerOpen: !s.drawerOpen })),
       setDrawerOpen: (open) => set({ drawerOpen: open }),
@@ -122,7 +166,46 @@ export const useThemeStore = create<ThemeStore>()(
         selectedStyleProfile: state.selectedStyleProfile,
         isDarkMode: state.isDarkMode,
         customization: state.customization,
+        customizationByMode: state.customizationByMode,
       }),
+      merge: (persistedState, currentState) => {
+        const persisted = (persistedState ?? {}) as Partial<ThemeStore>;
+        const isDark = persisted.isDarkMode ?? currentState.isDarkMode;
+        const activeMode = isDark ? "dark" : "light";
+        let byMode: ModeCustomizations;
+        if (persisted.customizationByMode) {
+          byMode = {
+            light: {
+              ...DEFAULT_CUSTOMIZATION,
+              ...persisted.customizationByMode.light,
+            },
+            dark: {
+              ...DEFAULT_CUSTOMIZATION,
+              ...persisted.customizationByMode.dark,
+            },
+          };
+        } else if (persisted.customization) {
+          byMode = {
+            ...DEFAULT_MODE_CUSTOMIZATIONS,
+            [activeMode]: {
+              ...DEFAULT_CUSTOMIZATION,
+              ...persisted.customization,
+            },
+          };
+        } else {
+          byMode = {
+            light: { ...DEFAULT_CUSTOMIZATION },
+            dark: { ...DEFAULT_CUSTOMIZATION },
+          };
+        }
+        return {
+          ...currentState,
+          ...persisted,
+          isDarkMode: isDark,
+          customizationByMode: byMode,
+          customization: byMode[activeMode],
+        };
+      },
     },
   ),
 );

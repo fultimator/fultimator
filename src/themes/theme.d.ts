@@ -5,6 +5,7 @@ declare module "@mui/material/styles" {
   interface Palette {
     ternary: PaletteColor;
     quaternary: PaletteColor;
+    accent?: PaletteColor;
     red: PaletteColor;
     cyan: PaletteColor;
     black: PaletteColor;
@@ -16,6 +17,7 @@ declare module "@mui/material/styles" {
   interface PaletteOptions {
     ternary?: PaletteColorOptions;
     quaternary?: PaletteColorOptions;
+    accent?: PaletteColorOptions;
     red?: PaletteColorOptions;
     cyan?: PaletteColorOptions;
     black?: PaletteColorOptions;

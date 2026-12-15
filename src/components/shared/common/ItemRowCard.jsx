@@ -78,6 +78,9 @@ export default function ItemRowCard({
       sx={{
         borderRadius: 1,
         backgroundImage: "none",
+        border: "1px solid",
+        borderColor: "divider",
+        boxShadow: "none",
         overflow: "hidden",
         display: "flex",
         flexDirection: "column",
@@ -116,7 +119,6 @@ export default function ItemRowCard({
               gap: 0.25,
               flexShrink: 0,
               minWidth: "fit-content",
-              borderRadius: "inherit",
               "& .MuiIconButton-root": actionButtonSx,
               "& .MuiSvgIcon-root": actionIconSx,
             }}

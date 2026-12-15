@@ -15,6 +15,11 @@ import {
 } from "../../hooks/useDrawerActions";
 import { useThemeStore } from "../../store/themeStore";
 import {
+  STYLE_PROFILE_MAP,
+  THEME_DEFAULT_PROFILE_MAP,
+} from "../../themes/themeRegistry";
+import { applyProfileStyleDefaults } from "../../themes/themeCustomization";
+import {
   BottomNavigation,
   BottomNavigationAction,
   Grid,
@@ -185,6 +190,24 @@ export default function NpcEdit() {
   }, [isUpdated]);
 
   const appDrawerOpen = useThemeStore((s) => s.drawerOpen);
+  const isDarkMode = useThemeStore((s) => s.isDarkMode);
+  const selectedTheme = useThemeStore((s) => s.selectedTheme);
+  const selectedStyleProfile = useThemeStore((s) => s.selectedStyleProfile);
+  const themeCustomization = useThemeStore((s) => s.customization);
+  const resolvedProfile =
+    selectedStyleProfile === "ThemeDefault"
+      ? THEME_DEFAULT_PROFILE_MAP[selectedTheme] || "flat"
+      : STYLE_PROFILE_MAP[selectedStyleProfile] || "flat";
+  const effThemeStyle = applyProfileStyleDefaults(
+    resolvedProfile,
+    themeCustomization,
+    isDarkMode ? "dark" : "light",
+  );
+  const hasCustomPaperFrame =
+    isDarkMode &&
+    Boolean(effThemeStyle.frameEffectsEnabled) &&
+    effThemeStyle.frameEffectStyle === "metallic" &&
+    Boolean(effThemeStyle.bevelBordersEnabled);
   const bottomNavRef = useDrawerBottomInset();
   const [savedSnackbarOpen, setSavedSnackbarOpen] = useState(false);
   const [saveErrorSnackbarOpen, setSaveErrorSnackbarOpen] = useState(false);
@@ -675,9 +698,13 @@ export default function NpcEdit() {
                     elevation={3}
                     sx={{
                       p: "15px",
-                      borderRadius: "8px",
-                      border: "2px solid",
-                      borderColor: secondary,
+                      ...(hasCustomPaperFrame
+                        ? {}
+                        : {
+                            borderRadius: "8px",
+                            border: "2px solid",
+                            borderColor: secondary,
+                          }),
                     }}
                   >
                     <Probs />

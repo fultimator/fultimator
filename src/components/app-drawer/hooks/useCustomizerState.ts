@@ -3,9 +3,13 @@ import type { SyntheticEvent, ChangeEvent } from "react";
 import type { Theme } from "@mui/material";
 import { useThemeStore } from "../../../store/themeStore";
 import type { ThemeCustomization } from "../../../themes/themeCustomization";
-import { sanitizeImportedCustomization } from "../../../themes/themeCustomization";
+import {
+  PROFILE_STYLE_DEFAULTS,
+  sanitizeImportedCustomization,
+} from "../../../themes/themeCustomization";
 import {
   THEMES_REGISTRY,
+  THEME_DEFAULT_PROFILE_MAP,
   STYLE_PROFILE_MAP,
 } from "../../../themes/themeRegistry";
 import { useCompendiumPacks } from "../../../hooks/useCompendiumPacks";
@@ -66,6 +70,10 @@ export function useCustomizerState() {
       ternary: customization.ternaryColor ?? baseTheme.palette.ternary.main,
       quaternary:
         customization.quaternaryColor ?? baseTheme.palette.quaternary.main,
+      accent:
+        customization.accentColor ??
+        baseTheme.palette.accent?.main ??
+        baseTheme.palette.secondary.main,
     }),
     [customization, baseTheme.palette],
   );
@@ -74,8 +82,6 @@ export function useCustomizerState() {
     () => Object.values(customization).some((value) => value !== null),
     [customization],
   );
-
-  const isNoirStyle = selectedStyleProfile === "Noir";
 
   const handleColorChange = (
     field: keyof typeof customization,
@@ -163,24 +169,35 @@ export function useCustomizerState() {
     event.target.value = "";
   };
 
+  const effectiveProfileKey =
+    selectedStyleProfile === "ThemeDefault"
+      ? THEME_DEFAULT_PROFILE_MAP[selectedTheme] || "flat"
+      : STYLE_PROFILE_MAP[selectedStyleProfile] || "flat";
+  const modeKey: "light" | "dark" = isDarkMode ? "dark" : "light";
+
   const isAccordionActive = useMemo(() => {
+    const profileDefaults =
+      PROFILE_STYLE_DEFAULTS[effectiveProfileKey]?.[modeKey] ?? {};
     return (accordionName: string): boolean => {
       switch (accordionName) {
         case "borders":
-          return ["Dystopian", "Regalia"].includes(selectedStyleProfile);
+          return Boolean(profileDefaults.bevelBordersEnabled);
         case "gradients":
-          return !isNoirStyle;
+          return profileDefaults.gradientsEnabled !== false;
         case "frameEffects":
-          return ["Dystopian"].includes(selectedStyleProfile);
+          return Boolean(profileDefaults.frameEffectsEnabled);
         case "textEffects":
-          return ["Dystopian"].includes(selectedStyleProfile);
+          return Boolean(profileDefaults.textEffectsEnabled);
         case "surface":
-          return ["Noir", "Dystopian"].includes(selectedStyleProfile);
+          return (
+            effectiveProfileKey === "noir" ||
+            effectiveProfileKey === "dystopian"
+          );
         default:
           return false;
       }
     };
-  }, [selectedStyleProfile, isNoirStyle]);
+  }, [effectiveProfileKey, modeKey]);
 
   const getProfileHighlightSx = useMemo(
     () => (profiles: string[]) => {

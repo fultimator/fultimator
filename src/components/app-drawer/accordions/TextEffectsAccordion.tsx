@@ -3,6 +3,7 @@ import {
   Accordion,
   AccordionSummary,
   AccordionDetails,
+  Divider,
   Typography,
   Stack,
   FormControl,
@@ -37,6 +38,26 @@ export const TextEffectsAccordion = React.memo(function TextEffectsAccordion({
       </AccordionSummary>
       <AccordionDetails sx={{ px: 2, py: 1.5 }}>
         <Stack spacing={1.5}>
+          <Typography variant="caption" sx={{ display: "block", mb: 0.5 }}>
+            Primary Text Color
+          </Typography>
+          <BevelColorPicker
+            value={customization.textPrimaryColor}
+            onChange={(val) => setCustomization({ textPrimaryColor: val })}
+            onReset={() => setCustomization({ textPrimaryColor: null })}
+          />
+
+          <Typography variant="caption" sx={{ display: "block", mb: 0.5 }}>
+            Heading Color
+          </Typography>
+          <BevelColorPicker
+            value={customization.headingColor}
+            onChange={(val) => setCustomization({ headingColor: val })}
+            onReset={() => setCustomization({ headingColor: null })}
+          />
+
+          <Divider sx={{ my: 1 }} />
+
           <EnableToggle
             label="Enable"
             enabled={customization.textEffectsEnabled}
@@ -72,6 +93,9 @@ export const TextEffectsAccordion = React.memo(function TextEffectsAccordion({
               </Typography>
               <BevelColorPicker
                 value={customization.textEffectColor}
+                defaultValue={
+                  isAccordionActive("textEffects") ? "#000000" : null
+                }
                 onChange={(val) => setCustomization({ textEffectColor: val })}
                 onReset={() => setCustomization({ textEffectColor: null })}
               />
