@@ -25,6 +25,7 @@ interface ThemeComponentFactoryOptions {
   styleCustomization?: ThemeCustomization | null;
   successColor?: string | null;
   appBarGradient?: boolean | null;
+  fuCssVars?: Record<string, string>;
 }
 
 interface ProfileTokens {
@@ -824,6 +825,7 @@ export function createThemeComponents({
   styleCustomization: rawStyleCustomization,
   successColor: successColorProp,
   appBarGradient: appBarGradientProp,
+  fuCssVars,
 }: ThemeComponentFactoryOptions): Components<Theme> {
   const isDark = mode === "dark";
   const resolvedAccent = accentProp ?? secondary;
@@ -1576,6 +1578,7 @@ export function createThemeComponents({
           "--theme-ternary": ternary,
           "--theme-quaternary": quaternary,
           "--theme-accent": resolvedAccent,
+          ...(fuCssVars ?? {}),
         },
         "::selection": {
           backgroundColor: isDark

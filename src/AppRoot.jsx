@@ -2,11 +2,13 @@ import React, { Suspense } from "react";
 import { BrowserRouter, MemoryRouter, Routes, Route } from "react-router";
 import { IS_ELECTRON } from "./platform";
 import CssBaseline from "@mui/material/CssBaseline";
-import { ThemeProvider, createTheme } from "@mui/material/styles";
+import { ThemeProvider } from "@mui/material/styles";
 
 import Home from "./routes/Home";
+import { buildCssVarTheme } from "./themes/createColorScheme";
 import { createThemeComponents } from "./themes/themeComponentFactory";
 import { resolveThemePalette } from "./themes/resolveThemePalette";
+import { resolveThemeVars } from "./themes/resolveThemeVars";
 import { resolveCustomizationColor } from "./themes/themeCustomization";
 import {
   THEMES_REGISTRY,
@@ -90,7 +92,28 @@ export const App = () => {
       resolvedPalette,
     );
 
-    return createTheme(baseTheme, {
+    const mode = isDarkMode ? "dark" : "light";
+    const themeVars = resolveThemeVars({
+      mode,
+      profile: profileKey,
+      palette: {
+        primary: resolvedPalette.primary,
+        secondary: resolvedPalette.secondary,
+        ternary: resolvedPalette.ternary,
+        quaternary: resolvedPalette.quaternary,
+        accent: resolvedPalette.accent,
+        canvas: baseTheme.palette.background.default,
+        paper: resolvedPalette.paper,
+        textPrimary: baseTheme.palette.text.primary,
+        textSecondary: baseTheme.palette.text.secondary,
+        divider: baseTheme.palette.divider,
+      },
+      customization,
+    });
+
+    return buildCssVarTheme(baseTheme, {
+      fuPanelRadius: themeVars.panelRadius,
+      fuControlRadius: themeVars.controlRadius,
       palette: {
         primary: { main: resolvedPalette.primary },
         secondary: { main: resolvedPalette.secondary },
@@ -120,7 +143,7 @@ export const App = () => {
           }
         : {}),
       components: createThemeComponents({
-        mode: isDarkMode ? "dark" : "light",
+        mode,
         primary: resolvedPalette.primary,
         secondary: resolvedPalette.secondary,
         ternary: resolvedPalette.ternary,
@@ -131,6 +154,8 @@ export const App = () => {
         panelRadiusOverride: customization.panelRadius,
         controlRadiusOverride: customization.controlRadius,
         styleCustomization: customization,
+        successColor: baseTheme.palette.success?.main ?? null,
+        fuCssVars: themeVars.cssVars,
       }),
     });
   }, [selectedTheme, selectedStyleProfile, isDarkMode, customization]);

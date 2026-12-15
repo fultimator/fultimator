@@ -1,185 +1,38 @@
-import { createTheme } from "@mui/material/styles";
-import { PaletteOptions } from "@mui/material/styles";
-import { createThemeComponents } from "./themeComponentFactory";
+import { createColorScheme } from "./createColorScheme";
 
-// Light Mode Theme
-const lightHigh = createTheme({
-  palette: {
-    mode: "light",
-    primary: {
-      main: "#861628",
-    },
-    secondary: {
-      main: "#cd9c9f",
-    },
-    ternary: {
-      main: "#fdeae1",
-    },
-    quaternary: {
-      main: "#a24b4d",
-    },
-    background: {
-      default: "#fef3ee",
-      paper: "#ffffff",
-    },
-    red: {
-      main: "#d1232a",
-    },
-    cyan: {
-      main: "#00aeef",
-    },
-    black: {
-      main: "#000000",
-    },
-    white: {
-      main: "#ffffff",
-    },
-    purple: {
-      main: "#794a75",
-    },
-    error: {
-      main: "#d1232a",
-    },
-  } as PaletteOptions,
-  typography: {
-    fontFamily: ["PFU Sans Narrow", "sans-serif"].join(","),
-    body1: {
-      lineHeight: 1.45,
-      color: "#333333",
-    },
-    body2: {
-      lineHeight: 1.45,
-      color: "#555555",
-    },
-    h1: {
-      fontFamily: ["Antonio", "sans-serif"].join(","),
-      fontSize: "2em",
-      lineHeight: 1.618,
-    },
-    h2: {
-      fontFamily: ["Antonio", "sans-serif"].join(","),
-      fontSize: "1.5em",
-      lineHeight: 1.618,
-    },
-    h3: {
-      fontFamily: ["Antonio", "sans-serif"].join(","),
-      fontSize: "1.17em",
-      lineHeight: 1.618,
-    },
-    h4: {
-      fontFamily: ["Antonio", "sans-serif"].join(","),
-      fontSize: "1em",
-      lineHeight: 1.618,
-    },
-    h5: {
-      fontFamily: ["Antonio", "sans-serif"].join(","),
-      fontSize: "0.83em",
-      lineHeight: 1.618,
-    },
-    h6: {
-      fontFamily: ["Antonio", "sans-serif"].join(","),
-      fontSize: "0.75em",
-      lineHeight: 1.618,
+const { light: lightHigh, dark: darkHigh } = createColorScheme({
+  light: {
+    palette: {
+      primary: "#861628",
+      secondary: "#cd9c9f",
+      ternary: "#fdeae1",
+      quaternary: "#a24b4d",
+      background: {
+        default: "#fef3ee",
+        paper: "#ffffff",
+      },
+      text: {
+        primary: "#333333",
+        secondary: "#555555",
+      },
     },
   },
-  components: createThemeComponents({
-    mode: "light",
-    primary: "#861628",
-    secondary: "#cd9c9f",
-    ternary: "#fdeae1",
-    quaternary: "#a24b4d",
-    paper: "#ffffff",
-  }),
-});
-
-// Dark Mode Theme
-const darkHigh = createTheme({
-  palette: {
-    mode: "dark",
-    primary: {
-      main: "#6B1220",
-    },
-    secondary: {
-      main: "#725759",
-    },
-    ternary: {
-      main: "#421804",
-    },
-    quaternary: {
-      main: "#a24b4d",
-    },
-    background: {
-      default: "#1a1a1a",
-      paper: "#1e1e1e",
-    },
-    red: {
-      main: "#d1232a",
-    },
-    cyan: {
-      main: "#00aeef",
-    },
-    black: {
-      main: "#000000",
-    },
-    white: {
-      main: "#ffffff",
-    },
-    purple: {
-      main: "#794a75",
-    },
-    error: {
-      main: "#d1232a",
-    },
-  } as PaletteOptions,
-  typography: {
-    fontFamily: ["PFU Sans Narrow", "sans-serif"].join(","),
-    body1: {
-      lineHeight: 1.45,
-      color: "#e0e0e0",
-    },
-    body2: {
-      lineHeight: 1.45,
-      color: "#b0b0b0",
-    },
-    h1: {
-      fontFamily: ["Antonio", "sans-serif"].join(","),
-      fontSize: "2em",
-      lineHeight: 1.618,
-    },
-    h2: {
-      fontFamily: ["Antonio", "sans-serif"].join(","),
-      fontSize: "1.5em",
-      lineHeight: 1.618,
-    },
-    h3: {
-      fontFamily: ["Antonio", "sans-serif"].join(","),
-      fontSize: "1.17em",
-      lineHeight: 1.618,
-    },
-    h4: {
-      fontFamily: ["Antonio", "sans-serif"].join(","),
-      fontSize: "1em",
-      lineHeight: 1.618,
-    },
-    h5: {
-      fontFamily: ["Antonio", "sans-serif"].join(","),
-      fontSize: "0.83em",
-      lineHeight: 1.618,
-    },
-    h6: {
-      fontFamily: ["Antonio", "sans-serif"].join(","),
-      fontSize: "0.75em",
-      lineHeight: 1.618,
+  dark: {
+    palette: {
+      primary: "#6B1220",
+      secondary: "#725759",
+      ternary: "#421804",
+      quaternary: "#a24b4d",
+      background: {
+        default: "#1a1a1a",
+        paper: "#1e1e1e",
+      },
+      text: {
+        primary: "#e0e0e0",
+        secondary: "#b0b0b0",
+      },
     },
   },
-  components: createThemeComponents({
-    mode: "dark",
-    primary: "#6B1220",
-    secondary: "#725759",
-    ternary: "#421804",
-    quaternary: "#a24b4d",
-    paper: "#1e1e1e",
-  }),
 });
 
 export { lightHigh, darkHigh };

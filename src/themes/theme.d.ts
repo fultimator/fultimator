@@ -1,7 +1,16 @@
 import { PaletteColor, PaletteColorOptions } from "@mui/material/styles";
 
-// Extend the Palette and PaletteOptions interfaces
 declare module "@mui/material/styles" {
+  interface Theme {
+    fuPanelRadius?: number;
+    fuControlRadius?: number;
+  }
+
+  interface ThemeOptions {
+    fuPanelRadius?: number;
+    fuControlRadius?: number;
+  }
+
   interface Palette {
     ternary: PaletteColor;
     quaternary: PaletteColor;

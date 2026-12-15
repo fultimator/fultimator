@@ -32,7 +32,7 @@ export const useCustomTheme = (): CustomTheme => {
   const paperOverrides = (
     theme.components?.MuiPaper as Components<Theme>["MuiPaper"]
   )?.styleOverrides?.root;
-  const panelRadius =
+  const fallbackPanelRadius =
     typeof paperOverrides === "object" &&
     paperOverrides !== null &&
     !Array.isArray(paperOverrides) &&
@@ -41,6 +41,7 @@ export const useCustomTheme = (): CustomTheme => {
       "number"
       ? ((paperOverrides as { borderRadius: number }).borderRadius ?? 4)
       : 4;
+  const panelRadius = theme.fuPanelRadius ?? fallbackPanelRadius;
 
   return {
     primary: theme.palette.primary.main,
