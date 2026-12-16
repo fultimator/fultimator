@@ -32,37 +32,21 @@ export function useCustomizerState() {
   const [resetConfirmOpen, setResetConfirmOpen] = useState(false);
   const [snackbar, setSnackbar] = useState<string | null>(null);
   const [saveThemeOpen, setSaveThemeOpen] = useState(false);
-  const [tempSliderValues, setTempSliderValues] = useState<
-    Record<string, number>
-  >({});
+  const tempSliderValues = useMemo<Record<string, number>>(() => ({}), []);
 
-  const createSliderHandler = (key: keyof ThemeCustomization) => {
-    const isThemeRebuildKey = key === "panelRadius" || key === "controlRadius";
-    return {
-      onChange: (_: Event, value: number | number[]) => {
-        const finalValue = Array.isArray(value) ? value[0] : value;
-        if (isThemeRebuildKey) {
-          setTempSliderValues((prev) => ({ ...prev, [key]: finalValue }));
-        } else {
-          setCustomization({ [key]: finalValue });
-        }
-      },
-      onChangeCommitted: (
-        _: SyntheticEvent | Event,
-        value: number | number[],
-      ) => {
-        const finalValue = Array.isArray(value) ? value[0] : value;
-        setCustomization({ [key]: finalValue });
-        if (isThemeRebuildKey) {
-          setTempSliderValues((prev) => {
-            const next = { ...prev };
-            delete next[key as string];
-            return next;
-          });
-        }
-      },
-    };
-  };
+  const createSliderHandler = (key: keyof ThemeCustomization) => ({
+    onChange: (_: Event, value: number | number[]) => {
+      const finalValue = Array.isArray(value) ? value[0] : value;
+      setCustomization({ [key]: finalValue });
+    },
+    onChangeCommitted: (
+      _: SyntheticEvent | Event,
+      value: number | number[],
+    ) => {
+      const finalValue = Array.isArray(value) ? value[0] : value;
+      setCustomization({ [key]: finalValue });
+    },
+  });
 
   const baseTheme = useMemo(
     () =>

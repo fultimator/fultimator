@@ -11,6 +11,10 @@ import {
 } from "@mui/material";
 import { useTheme } from "@mui/material/styles";
 import { HexColorPicker } from "react-colorful";
+import { useShallow } from "zustand/react/shallow";
+import { useThemeStore } from "../../../store/themeStore";
+import { THEMES_REGISTRY } from "../../../themes/themeRegistry";
+import { resolveThemePalette } from "../../../themes/resolveThemePalette";
 import { Clear as ClearIcon, Check as CheckIcon } from "@mui/icons-material";
 import SettingRow from "../../common/SettingRow";
 import {
@@ -93,12 +97,23 @@ export const BevelColorPicker = React.memo(function BevelColorPicker({
   onReset,
 }: BevelColorPickerProps) {
   const theme = useTheme();
+  const { selectedTheme, isDarkMode, customization } = useThemeStore(
+    useShallow((s) => ({
+      selectedTheme: s.selectedTheme,
+      isDarkMode: s.isDarkMode,
+      customization: s.customization,
+    })),
+  );
+  const baseScheme =
+    THEMES_REGISTRY[selectedTheme]?.[isDarkMode ? "dark" : "light"] ||
+    THEMES_REGISTRY.Fabula.light;
+  const resolvedPalette = resolveThemePalette(baseScheme, customization);
   const paletteRefs = {
-    primary: theme.palette.primary.main,
-    secondary: theme.palette.secondary.main,
-    ternary: theme.palette.ternary?.main ?? theme.palette.primary.main,
-    quaternary: theme.palette.quaternary?.main ?? theme.palette.primary.dark,
-    accent: theme.palette.accent?.main ?? theme.palette.secondary.main,
+    primary: resolvedPalette.primary,
+    secondary: resolvedPalette.secondary,
+    ternary: resolvedPalette.ternary,
+    quaternary: resolvedPalette.quaternary,
+    accent: resolvedPalette.accent,
   };
   const effectiveValue = value ?? defaultValue;
   const resolvedValue = resolveCustomizationColor(effectiveValue, paletteRefs);

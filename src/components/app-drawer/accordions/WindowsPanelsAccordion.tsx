@@ -12,6 +12,7 @@ import {
   Typography,
 } from "@mui/material";
 import { ExpandMore as ExpandMoreIcon } from "@mui/icons-material";
+import { useShallow } from "zustand/react/shallow";
 import { useThemeStore } from "../../../store/themeStore";
 import { BevelColorPicker } from "../pickers/ColorPicker";
 import { EnableToggle, SliderControl } from "../controls";
@@ -24,7 +25,25 @@ export const WindowsPanelsAccordion = React.memo(
     tempSliderValues,
     createSliderHandler,
   }: AccordionProps) {
-    const { customization, setCustomization } = useThemeStore();
+    const { setCustomization, ...customization } = useThemeStore(
+      useShallow((s) => ({
+        panelRadius: s.customization.panelRadius,
+        gradientsEnabled: s.customization.gradientsEnabled,
+        gradientDirection: s.customization.gradientDirection,
+        gradientOpacity: s.customization.gradientOpacity,
+        vignetteStrength: s.customization.vignetteStrength,
+        bevelBordersEnabled: s.customization.bevelBordersEnabled,
+        bevelBorderStyle: s.customization.bevelBorderStyle,
+        bevelBorderWidth: s.customization.bevelBorderWidth,
+        bevelBorderColor: s.customization.bevelBorderColor,
+        bevelBorderShadowColor: s.customization.bevelBorderShadowColor,
+        frameEffectsEnabled: s.customization.frameEffectsEnabled,
+        frameEffectStyle: s.customization.frameEffectStyle,
+        frameEffectColor: s.customization.frameEffectColor,
+        frameEffectIntensity: s.customization.frameEffectIntensity,
+        setCustomization: s.setCustomization,
+      })),
+    );
 
     const defaultGradientsOn = profileDefaults.gradientsEnabled !== false;
     const gradientsOn = customization.gradientsEnabled ?? defaultGradientsOn;

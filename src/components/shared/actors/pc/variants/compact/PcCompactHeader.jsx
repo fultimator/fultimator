@@ -585,8 +585,8 @@ export default function PcCompactHeader({
                 inset: 0,
                 background:
                   custom.mode === "dark"
-                    ? `linear-gradient(165deg, ${custom.primary}33 0%, ${custom.ternary}66 100%)`
-                    : `linear-gradient(165deg, ${custom.primary}22 0%, ${custom.secondary}44 100%)`,
+                    ? `linear-gradient(165deg, color-mix(in srgb, ${custom.primary} 20%, transparent) 0%, color-mix(in srgb, ${custom.ternary} 40%, transparent) 100%)`
+                    : `linear-gradient(165deg, color-mix(in srgb, ${custom.primary} 13%, transparent) 0%, color-mix(in srgb, ${custom.secondary} 27%, transparent) 100%)`,
               }}
             />
             <img

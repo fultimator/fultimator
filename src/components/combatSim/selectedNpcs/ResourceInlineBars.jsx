@@ -1,6 +1,6 @@
 import React from "react";
 import { Box, LinearProgress } from "@mui/material";
-import { alpha } from "@mui/material/styles";
+import { alpha } from "../../../themes/colorUtils";
 
 function MiniBar({ value, color, track }) {
   return (

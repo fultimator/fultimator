@@ -27,6 +27,7 @@ import {
   Restore as RestoreIcon,
 } from "@mui/icons-material";
 import { useNavigate } from "react-router";
+import { useShallow } from "zustand/react/shallow";
 import { useThemeStore } from "../../../store/themeStore";
 import { globalConfirm } from "../../../utility/globalConfirm";
 import {
@@ -67,7 +68,14 @@ export const CustomizerPanel: React.FC = () => {
     setCustomization,
     actorSheetEffectsEnabled,
     setActorSheetEffectsEnabled,
-  } = useThemeStore();
+  } = useThemeStore(
+    useShallow((s) => ({
+      unsavedChanges: s.unsavedChanges,
+      setCustomization: s.setCustomization,
+      actorSheetEffectsEnabled: s.actorSheetEffectsEnabled,
+      setActorSheetEffectsEnabled: s.setActorSheetEffectsEnabled,
+    })),
+  );
 
   const handleGoToDebugMenu = async () => {
     if (unsavedChanges) {

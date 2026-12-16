@@ -25,7 +25,8 @@ import {
   Alert,
   CircularProgress,
 } from "@mui/material";
-import { lighten, useTheme } from "@mui/material/styles";
+import { useTheme } from "@mui/material/styles";
+import { lighten } from "../../themes/colorUtils";
 import MenuIcon from "@mui/icons-material/Menu";
 import CloseIcon from "@mui/icons-material/Close";
 import ShareIcon from "@mui/icons-material/Share";

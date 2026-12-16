@@ -1,6 +1,7 @@
 import React from "react";
 import { Box, Stack, Typography } from "@mui/material";
-import { useTheme, alpha } from "@mui/material/styles";
+import { useTheme } from "@mui/material/styles";
+import { alpha } from "../../../../../themes/colorUtils";
 import { DieIcon } from "./DieIcon";
 import { MdTune } from "react-icons/md";
 import type { CheckResult } from "../types";

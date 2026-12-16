@@ -80,7 +80,9 @@ function VehicleAccordion({
               fontWeight: 800,
               fontSize: "0.95rem",
               textTransform: "uppercase",
-              color: vehicle.customName ? theme.white : `${theme.white}66`,
+              color: vehicle.customName
+                ? theme.white
+                : `color-mix(in srgb, ${theme.white} 40%, transparent)`,
             }}
           >
             {vehicle.customName || `${t("pilot_vehicle")} ${vehicleIndex + 1}`}

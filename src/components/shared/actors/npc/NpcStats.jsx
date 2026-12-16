@@ -1,6 +1,6 @@
 import React from "react";
 import { Box, Grid, Typography } from "@mui/material";
-import { alpha } from "@mui/material/styles";
+import { alpha } from "../../../../themes/colorUtils";
 import { useTranslate } from "/src/translation/translate";
 import { useCustomTheme } from "/src/hooks/useCustomTheme";
 import { useThemeStore } from "/src/store/themeStore";

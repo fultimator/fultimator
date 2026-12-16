@@ -1,6 +1,7 @@
 import React from "react";
 import { Box, Chip, Stack, Typography } from "@mui/material";
-import { useTheme, alpha } from "@mui/material/styles";
+import { useTheme } from "@mui/material/styles";
+import { alpha } from "../../../../../themes/colorUtils";
 import { DieIcon } from "./DieIcon";
 import { ATTR_LABEL } from "./primitives-utils";
 import { t } from "../../../../../translation/translate";

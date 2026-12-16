@@ -11,6 +11,7 @@ import {
   Typography,
 } from "@mui/material";
 import { ExpandMore as ExpandMoreIcon } from "@mui/icons-material";
+import { useShallow } from "zustand/react/shallow";
 import { useThemeStore } from "../../../store/themeStore";
 import { BevelColorPicker } from "../pickers/ColorPicker";
 import { EnableToggle, SliderControl } from "../controls";
@@ -22,7 +23,15 @@ export const TypographyAccordion = React.memo(function TypographyAccordion({
   tempSliderValues,
   createSliderHandler,
 }: AccordionProps) {
-  const { customization, setCustomization } = useThemeStore();
+  const { setCustomization, ...customization } = useThemeStore(
+    useShallow((s) => ({
+      textEffectsEnabled: s.customization.textEffectsEnabled,
+      textEffectType: s.customization.textEffectType,
+      textEffectColor: s.customization.textEffectColor,
+      textEffectIntensity: s.customization.textEffectIntensity,
+      setCustomization: s.setCustomization,
+    })),
+  );
 
   const defaultTextFxOn = Boolean(profileDefaults.textEffectsEnabled);
   const textFxOn = customization.textEffectsEnabled ?? defaultTextFxOn;

@@ -23,7 +23,13 @@ export interface ResolveThemeVarsInput {
     textPrimary: string;
     textSecondary: string;
     divider?: string;
+    error?: string;
     success?: string;
+    red?: string;
+    cyan?: string;
+    black?: string;
+    white?: string;
+    purple?: string;
   };
   customization?: ThemeCustomization | null;
 }
@@ -413,6 +419,14 @@ export function resolveThemeVars({
         : "0.75";
 
   const metallicScrollbars = Boolean(eff.metallicScrollbars);
+  const resolvedTextPrimary =
+    eff.textPrimaryColor ??
+    (isDark && profile === "dystopian" ? "#ffffff" : palette.textPrimary);
+  const resolvedTextSecondary =
+    eff.textSecondaryColor ??
+    (isDark && profile === "dystopian"
+      ? "rgba(255, 255, 255, 0.82)"
+      : palette.textSecondary);
 
   return {
     panelRadius,
@@ -432,11 +446,18 @@ export function resolveThemeVars({
       "--fu-accent": palette.accent,
       "--fu-canvas": palette.canvas,
       "--fu-paper": palette.paper,
+      "--fu-error": palette.error ?? "#d1232a",
+      "--fu-success": palette.success ?? (isDark ? "#66bb6a" : "#2e7d32"),
+      "--fu-red": palette.red ?? "#d1232a",
+      "--fu-cyan": palette.cyan ?? "#00aeef",
+      "--fu-black": palette.black ?? "#000000",
+      "--fu-white": palette.white ?? "#ffffff",
+      "--fu-purple": palette.purple ?? "#794a75",
       "--fu-surface-start": surfaceStart,
       "--fu-surface-end": surfaceEnd,
-      "--fu-text-primary": eff.textPrimaryColor ?? palette.textPrimary,
-      "--fu-text-secondary": palette.textSecondary,
-      "--fu-heading-color": eff.headingColor ?? palette.textPrimary,
+      "--fu-text-primary": resolvedTextPrimary,
+      "--fu-text-secondary": resolvedTextSecondary,
+      "--fu-heading-color": eff.headingColor ?? resolvedTextPrimary,
       "--fu-divider": divider,
       "--fu-panel-radius": `${panelRadius}px`,
       "--fu-control-radius": `${controlRadius}px`,

@@ -11,7 +11,7 @@ import { useCustomTheme } from "../hooks/useCustomTheme";
 import { useTagSuggestions } from "../hooks/useTagSuggestions";
 import { useTranslate } from "../translation/translate";
 import AddIcon from "@mui/icons-material/Add";
-import { alpha } from "@mui/material/styles";
+import { alpha } from "../themes/colorUtils";
 
 const MAX_TAGS = 5;
 const MAX_TAG_LENGTH = 50;

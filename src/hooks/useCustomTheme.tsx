@@ -1,5 +1,11 @@
 import { useTheme } from "@mui/material/styles";
-import type { Components, Theme } from "@mui/material/styles";
+import type { Theme } from "@mui/material/styles";
+import { useThemeStore } from "../store/themeStore";
+import {
+  STYLE_PROFILE_MAP,
+  THEME_DEFAULT_PROFILE_MAP,
+} from "../themes/themeRegistry";
+import { PROFILE_STYLE_DEFAULTS } from "../themes/themeCustomization";
 
 // Define a CustomTheme interface to include all theme properties you need
 interface CustomTheme {
@@ -28,20 +34,16 @@ interface CustomTheme {
 // Custom hook to access theme variables
 export const useCustomTheme = (): CustomTheme => {
   const theme = useTheme<Theme>();
-
-  const paperOverrides = (
-    theme.components?.MuiPaper as Components<Theme>["MuiPaper"]
-  )?.styleOverrides?.root;
-  const fallbackPanelRadius =
-    typeof paperOverrides === "object" &&
-    paperOverrides !== null &&
-    !Array.isArray(paperOverrides) &&
-    "borderRadius" in paperOverrides &&
-    typeof (paperOverrides as { borderRadius?: unknown }).borderRadius ===
-      "number"
-      ? ((paperOverrides as { borderRadius: number }).borderRadius ?? 4)
-      : 4;
-  const panelRadius = theme.fuPanelRadius ?? fallbackPanelRadius;
+  const customPanelRadius = useThemeStore((s) => s.customization.panelRadius);
+  const selectedTheme = useThemeStore((s) => s.selectedTheme);
+  const selectedStyleProfile = useThemeStore((s) => s.selectedStyleProfile);
+  const profileKey =
+    selectedStyleProfile === "ThemeDefault"
+      ? THEME_DEFAULT_PROFILE_MAP[selectedTheme] || "flat"
+      : STYLE_PROFILE_MAP[selectedStyleProfile] || "flat";
+  const profilePanelRadius =
+    PROFILE_STYLE_DEFAULTS[profileKey]?.[theme.palette.mode]?.panelRadius;
+  const panelRadius = customPanelRadius ?? profilePanelRadius ?? 4;
 
   return {
     primary: theme.palette.primary.main,

@@ -135,60 +135,53 @@ export function createColorScheme(config: {
 export function buildCssVarTheme(
   baseTheme: Theme,
   overrides: {
-    palette?: PaletteOptions;
-    typography?: TypographyVariantsOptions;
     components?: Theme["components"];
     fuPanelRadius?: number;
     fuControlRadius?: number;
-  },
+  } = {},
 ): Theme {
   const { palette: basePalette, typography: baseTypography } = baseTheme;
-  const mergedPalette: PaletteOptions = {
+
+  const palette: PaletteOptions = {
     mode: basePalette.mode,
-    primary: { main: basePalette.primary.main },
-    secondary: { main: basePalette.secondary.main },
-    ternary: { main: basePalette.ternary.main },
-    quaternary: { main: basePalette.quaternary.main },
-    ...(basePalette.accent
-      ? { accent: { main: basePalette.accent.main } }
-      : {}),
+    primary: { main: "var(--fu-primary)" },
+    secondary: { main: "var(--fu-secondary)" },
+    ternary: { main: "var(--fu-ternary)" },
+    quaternary: { main: "var(--fu-quaternary)" },
+    accent: { main: "var(--fu-accent)" },
     background: {
-      default: basePalette.background.default,
-      paper: basePalette.background.paper,
+      default: "var(--fu-canvas)",
+      paper: "var(--fu-paper)",
     },
-    divider: basePalette.divider,
-    ...(basePalette.success
-      ? { success: { main: basePalette.success.main } }
-      : {}),
-    red: { main: basePalette.red.main },
-    cyan: { main: basePalette.cyan.main },
-    black: { main: basePalette.black.main },
-    white: { main: basePalette.white.main },
-    purple: { main: basePalette.purple.main },
-    error: { main: basePalette.error.main },
-    ...overrides.palette,
     text: {
-      primary: basePalette.text.primary,
-      secondary: basePalette.text.secondary,
-      ...overrides.palette?.text,
+      primary: "var(--fu-text-primary)",
+      secondary: "var(--fu-text-secondary)",
     },
+    divider: "var(--fu-divider)",
+    error: { main: "var(--fu-error)" },
+    success: { main: "var(--fu-success)" },
+    red: { main: "var(--fu-red)" },
+    cyan: { main: "var(--fu-cyan)" },
+    black: { main: "var(--fu-black)" },
+    white: { main: "var(--fu-white)" },
+    purple: { main: "var(--fu-purple)" },
   };
 
   return createTheme({
-    cssVariables: true,
+    cssVariables: { nativeColor: true },
     fuPanelRadius: overrides.fuPanelRadius,
     fuControlRadius: overrides.fuControlRadius,
-    palette: mergedPalette,
+    palette,
     typography: {
       fontFamily: baseTypography.fontFamily,
-      body1: { ...baseTypography.body1, ...overrides.typography?.body1 },
-      body2: { ...baseTypography.body2, ...overrides.typography?.body2 },
-      h1: { ...baseTypography.h1, ...overrides.typography?.h1 },
-      h2: { ...baseTypography.h2, ...overrides.typography?.h2 },
-      h3: { ...baseTypography.h3, ...overrides.typography?.h3 },
-      h4: { ...baseTypography.h4, ...overrides.typography?.h4 },
-      h5: { ...baseTypography.h5, ...overrides.typography?.h5 },
-      h6: { ...baseTypography.h6, ...overrides.typography?.h6 },
+      body1: { ...baseTypography.body1, color: "var(--fu-text-primary)" },
+      body2: { ...baseTypography.body2, color: "var(--fu-text-secondary)" },
+      h1: { ...baseTypography.h1, color: "var(--fu-heading-color)" },
+      h2: { ...baseTypography.h2, color: "var(--fu-heading-color)" },
+      h3: { ...baseTypography.h3, color: "var(--fu-heading-color)" },
+      h4: { ...baseTypography.h4, color: "var(--fu-heading-color)" },
+      h5: { ...baseTypography.h5, color: "var(--fu-heading-color)" },
+      h6: { ...baseTypography.h6, color: "var(--fu-heading-color)" },
     },
     ...(overrides.components ? { components: overrides.components } : {}),
   });

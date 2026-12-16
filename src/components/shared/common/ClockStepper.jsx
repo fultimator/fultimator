@@ -1,5 +1,5 @@
 import { Box, Button, IconButton, Tooltip } from "@mui/material";
-import { alpha } from "@mui/material/styles";
+import { alpha } from "../../../themes/colorUtils";
 import { Add, Remove, RestartAlt } from "@mui/icons-material";
 import { useTranslate } from "/src/translation/translate";
 import { useCustomTheme } from "/src/hooks/useCustomTheme";

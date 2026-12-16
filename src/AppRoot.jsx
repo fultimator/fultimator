@@ -12,7 +12,6 @@ import {
   applyThemeVarsToRoot,
   resolveThemeVars,
 } from "./themes/resolveThemeVars";
-import { resolveCustomizationColor } from "./themes/themeCustomization";
 import {
   THEMES_REGISTRY,
   THEME_DEFAULT_PROFILE_MAP,
@@ -101,7 +100,13 @@ const ThemeVarsSync = () => {
         textPrimary: resolvedPalette.textPrimary,
         textSecondary: resolvedPalette.textSecondary,
         divider: baseTheme.palette.divider,
+        error: resolvedPalette.error,
         success: resolvedPalette.success,
+        red: baseTheme.palette.red?.main,
+        cyan: baseTheme.palette.cyan?.main,
+        black: baseTheme.palette.black?.main,
+        white: baseTheme.palette.white?.main,
+        purple: baseTheme.palette.purple?.main,
       },
       customization,
     });
@@ -115,185 +120,26 @@ const ThemeVarsSync = () => {
 };
 
 export const App = () => {
-  const {
-    selectedTheme,
-    selectedStyleProfile,
-    isDarkMode,
-    primaryColor,
-    secondaryColor,
-    ternaryColor,
-    quaternaryColor,
-    accentColor,
-    canvasColor,
-    paperColor,
-    textPrimaryColor: rawTextPrimaryColor,
-    textSecondaryColor: rawTextSecondaryColor,
-    headingColor: rawHeadingColor,
-    dividerColor: rawDividerColor,
-    errorColor,
-    successColor,
-    panelRadius,
-    controlRadius,
-  } = useThemeStore(
+  const { isDarkMode, isMidnightBlue } = useThemeStore(
     useShallow((s) => ({
-      selectedTheme: s.selectedTheme,
-      selectedStyleProfile: s.selectedStyleProfile,
       isDarkMode: s.isDarkMode,
-      primaryColor: s.customization.primaryColor,
-      secondaryColor: s.customization.secondaryColor,
-      ternaryColor: s.customization.ternaryColor,
-      quaternaryColor: s.customization.quaternaryColor,
-      accentColor: s.customization.accentColor,
-      canvasColor: s.customization.canvasColor,
-      paperColor: s.customization.paperColor,
-      textPrimaryColor: s.customization.textPrimaryColor,
-      textSecondaryColor: s.customization.textSecondaryColor,
-      headingColor: s.customization.headingColor,
-      dividerColor: s.customization.dividerColor,
-      errorColor: s.customization.errorColor,
-      successColor: s.customization.successColor,
-      panelRadius: s.customization.panelRadius,
-      controlRadius: s.customization.controlRadius,
+      isMidnightBlue: s.selectedTheme === "MidnightBlue",
     })),
   );
 
-  const baseTheme = React.useMemo(
-    () =>
-      THEMES_REGISTRY[selectedTheme]
-        ? isDarkMode
-          ? THEMES_REGISTRY[selectedTheme].dark
-          : THEMES_REGISTRY[selectedTheme].light
-        : THEMES_REGISTRY.Fabula.light,
-    [selectedTheme, isDarkMode],
-  );
-
-  const profileKey =
-    selectedStyleProfile === "ThemeDefault"
-      ? THEME_DEFAULT_PROFILE_MAP[selectedTheme] || "flat"
-      : STYLE_PROFILE_MAP[selectedStyleProfile] || "flat";
-
   const currentTheme = React.useMemo(() => {
-    const paletteSlice = {
-      primaryColor,
-      secondaryColor,
-      ternaryColor,
-      quaternaryColor,
-      accentColor,
-      canvasColor,
-      paperColor,
-      textPrimaryColor: rawTextPrimaryColor,
-      textSecondaryColor: rawTextSecondaryColor,
-      headingColor: rawHeadingColor,
-      dividerColor: rawDividerColor,
-      errorColor,
-      successColor,
-      panelRadius,
-      controlRadius,
-    };
-    const resolvedPalette = resolveThemePalette(baseTheme, paletteSlice);
-    const dividerColor = resolveCustomizationColor(
-      rawDividerColor,
-      resolvedPalette,
-    );
-    const textPrimaryColor = resolveCustomizationColor(
-      rawTextPrimaryColor,
-      resolvedPalette,
-    );
-    const textSecondaryColor = resolveCustomizationColor(
-      rawTextSecondaryColor,
-      resolvedPalette,
-    );
-    const headingColor = resolveCustomizationColor(
-      rawHeadingColor,
-      resolvedPalette,
-    );
-    const radiusVars = resolveThemeVars({
-      mode: isDarkMode ? "dark" : "light",
-      profile: profileKey,
-      palette: {
-        primary: resolvedPalette.primary,
-        secondary: resolvedPalette.secondary,
-        ternary: resolvedPalette.ternary,
-        quaternary: resolvedPalette.quaternary,
-        accent: resolvedPalette.accent,
-        canvas: resolvedPalette.canvas,
-        paper: resolvedPalette.paper,
-        textPrimary: resolvedPalette.textPrimary,
-        textSecondary: resolvedPalette.textSecondary,
-      },
-      customization: paletteSlice,
-    });
+    const templateTheme = isMidnightBlue
+      ? isDarkMode
+        ? THEMES_REGISTRY.MidnightBlue.dark
+        : THEMES_REGISTRY.MidnightBlue.light
+      : isDarkMode
+        ? THEMES_REGISTRY.Fabula.dark
+        : THEMES_REGISTRY.Fabula.light;
 
-    const effectiveTextPrimary =
-      textPrimaryColor ??
-      (isDarkMode && profileKey === "dystopian"
-        ? "#ffffff"
-        : resolvedPalette.textPrimary);
-    const effectiveTextSecondary =
-      textSecondaryColor ??
-      (isDarkMode && profileKey === "dystopian"
-        ? "rgba(255, 255, 255, 0.82)"
-        : resolvedPalette.textSecondary);
-
-    return buildCssVarTheme(baseTheme, {
-      fuPanelRadius: radiusVars.panelRadius,
-      fuControlRadius: radiusVars.controlRadius,
-      palette: {
-        primary: { main: resolvedPalette.primary },
-        secondary: { main: resolvedPalette.secondary },
-        ternary: { main: resolvedPalette.ternary },
-        quaternary: { main: resolvedPalette.quaternary },
-        accent: { main: resolvedPalette.accent },
-        background: {
-          default: resolvedPalette.canvas,
-          paper: resolvedPalette.paper,
-        },
-        error: { main: resolvedPalette.error },
-        ...(resolvedPalette.success
-          ? { success: { main: resolvedPalette.success } }
-          : {}),
-        ...(dividerColor ? { divider: dividerColor } : {}),
-        text: {
-          primary: effectiveTextPrimary,
-          secondary: effectiveTextSecondary,
-        },
-      },
-      typography: {
-        body1: { color: effectiveTextPrimary },
-        body2: { color: effectiveTextSecondary },
-        ...(headingColor
-          ? {
-              h1: { color: headingColor },
-              h2: { color: headingColor },
-              h3: { color: headingColor },
-              h4: { color: headingColor },
-              h5: { color: headingColor },
-              h6: { color: headingColor },
-            }
-          : {}),
-      },
+    return buildCssVarTheme(templateTheme, {
       components: STATIC_THEME_COMPONENTS,
     });
-  }, [
-    baseTheme,
-    isDarkMode,
-    profileKey,
-    primaryColor,
-    secondaryColor,
-    ternaryColor,
-    quaternaryColor,
-    accentColor,
-    canvasColor,
-    paperColor,
-    rawTextPrimaryColor,
-    rawTextSecondaryColor,
-    rawHeadingColor,
-    rawDividerColor,
-    errorColor,
-    successColor,
-    panelRadius,
-    controlRadius,
-  ]);
+  }, [isDarkMode, isMidnightBlue]);
 
   return (
     <React.StrictMode>

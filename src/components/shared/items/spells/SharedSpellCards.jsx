@@ -1,5 +1,6 @@
 import React from "react";
-import { Box, Chip, darken, Grid, Stack, Typography } from "@mui/material";
+import { Box, Chip, Grid, Stack, Typography } from "@mui/material";
+import { darken } from "../../../../themes/colorUtils";
 import { affinityIconSrc } from "/src/libs/player/wellsprings";
 
 const WELLSPRING_ICON = {

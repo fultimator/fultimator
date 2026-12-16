@@ -8,6 +8,7 @@ import {
   Typography,
 } from "@mui/material";
 import { ExpandMore as ExpandMoreIcon } from "@mui/icons-material";
+import { useShallow } from "zustand/react/shallow";
 import { useThemeStore } from "../../../store/themeStore";
 import { EnableToggle, SliderControl } from "../controls";
 import type { AccordionProps } from "./types";
@@ -20,7 +21,14 @@ export const ButtonsControlsAccordion = React.memo(
     tempSliderValues,
     createSliderHandler,
   }: AccordionProps) {
-    const { customization, setCustomization } = useThemeStore();
+    const { setCustomization, ...customization } = useThemeStore(
+      useShallow((s) => ({
+        controlRadius: s.customization.controlRadius,
+        buttonUppercase: s.customization.buttonUppercase,
+        buttonLetterSpacing: s.customization.buttonLetterSpacing,
+        setCustomization: s.setCustomization,
+      })),
+    );
 
     return (
       <Accordion>

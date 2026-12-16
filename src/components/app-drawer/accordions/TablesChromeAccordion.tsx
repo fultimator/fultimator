@@ -8,6 +8,7 @@ import {
   Typography,
 } from "@mui/material";
 import { ExpandMore as ExpandMoreIcon } from "@mui/icons-material";
+import { useShallow } from "zustand/react/shallow";
 import { useThemeStore } from "../../../store/themeStore";
 import { EnableToggle, SliderControl } from "../controls";
 import type { AccordionProps } from "./types";
@@ -19,7 +20,15 @@ export const TablesChromeAccordion = React.memo(function TablesChromeAccordion({
   tempSliderValues,
   createSliderHandler,
 }: AccordionProps) {
-  const { customization, setCustomization } = useThemeStore();
+  const { setCustomization, ...customization } = useThemeStore(
+    useShallow((s) => ({
+      tableGridBorders: s.customization.tableGridBorders,
+      appBarGradient: s.customization.appBarGradient,
+      metallicScrollbars: s.customization.metallicScrollbars,
+      backdropOpacity: s.customization.backdropOpacity,
+      setCustomization: s.setCustomization,
+    })),
+  );
 
   return (
     <Accordion>

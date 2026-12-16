@@ -70,7 +70,7 @@ function SpellTypeItemRow({ entry, customTheme, t }) {
             sx={{
               fontSize: "0.6rem",
               height: 16,
-              backgroundColor: `${customTheme.primary}22`,
+              backgroundColor: `color-mix(in srgb, ${customTheme.primary} 13%, transparent)`,
               color: customTheme.primary,
               fontWeight: "bold",
             }}
@@ -453,7 +453,7 @@ function PilotModulesAccordion({ customTheme, t }) {
         sx={{
           minHeight: 38,
           px: 2,
-          backgroundColor: `${customTheme.primary}0f`,
+          backgroundColor: `color-mix(in srgb, ${customTheme.primary} 6%, transparent)`,
           "& .MuiAccordionSummary-content": { my: 0.5 },
         }}
       >

@@ -1,6 +1,7 @@
 import React from "react";
 import { Box, IconButton, Link, Typography } from "@mui/material";
-import { alpha, useTheme } from "@mui/material/styles";
+import { useTheme } from "@mui/material/styles";
+import { alpha } from "../themes/colorUtils";
 import CloseIcon from "@mui/icons-material/Close";
 import OpenInNewIcon from "@mui/icons-material/OpenInNew";
 import { useTranslate } from "../translation/translate";
