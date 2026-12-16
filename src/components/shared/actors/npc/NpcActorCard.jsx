@@ -28,25 +28,15 @@ export default function NpcActorCard({
   const { t } = useTranslate();
   const theme = useTheme();
   const actorSheetEffectsEnabled = useThemeStore(
-    (s) => s.customization.actorSheetEffectsEnabled,
+    (s) => s.actorSheetEffectsEnabled,
   );
+
+  const noEffects = actorSheetEffectsEnabled === false;
 
   return (
     <Card
-      sx={
-        actorSheetEffectsEnabled === false
-          ? {
-              width: "100%",
-              background: theme.palette.background.paper,
-              boxShadow: "none",
-              borderTop: "",
-              borderLeft: "",
-              borderBottom: "",
-              borderRight: "",
-              containerType: "inline-size",
-            }
-          : { width: "100%", containerType: "inline-size" }
-      }
+      data-actor-effects={noEffects ? "plain" : undefined}
+      sx={{ width: "100%", containerType: "inline-size" }}
     >
       <div
         ref={cardRef}

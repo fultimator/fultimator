@@ -198,12 +198,16 @@ const SidebarRow = React.memo(function SidebarRow({
       onClick={handleClick}
       sx={{
         cursor: "pointer",
-        backgroundColor: isSelected ? `${primaryColor}22` : undefined,
+        backgroundColor: isSelected
+          ? `color-mix(in srgb, ${primaryColor} 13%, transparent)`
+          : undefined,
         borderLeft: isSelected
           ? `3px solid ${primaryColor}`
           : "3px solid transparent",
         "&:hover": !isSelected
-          ? { backgroundColor: `${primaryColor}22` }
+          ? {
+              backgroundColor: `color-mix(in srgb, ${primaryColor} 13%, transparent)`,
+            }
           : undefined,
       }}
     >

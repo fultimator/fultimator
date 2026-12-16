@@ -39,7 +39,12 @@ export default function SpellTherioform({ spell }) {
   });
 
   return (
-    <Table size="small" sx={{ border: `1px solid ${theme.primary}40` }}>
+    <Table
+      size="small"
+      sx={{
+        border: `1px solid color-mix(in srgb, ${theme.primary} 25%, transparent)`,
+      }}
+    >
       <TableBody>
         {/* Therioforms List */}
         {visibleTherioforms.map((form, index) => (

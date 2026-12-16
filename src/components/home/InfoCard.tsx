@@ -1,6 +1,6 @@
 import React from "react";
 import { Box, Paper, Typography } from "@mui/material";
-import { alpha } from "@mui/material/styles";
+import { alpha } from "../../themes/colorUtils";
 
 interface InfoCardProps {
   icon: React.ReactNode;

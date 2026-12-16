@@ -8,7 +8,7 @@ import {
   ToggleButton,
 } from "@mui/material";
 import { useTheme } from "@mui/material/styles";
-import { alpha } from "@mui/material/styles";
+import { alpha } from "../../../../themes/colorUtils";
 import { useTranslate } from "/src/translation/translate";
 import {
   HpResourceIcon,

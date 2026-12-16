@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import { Avatar, Box, useMediaQuery } from "@mui/material";
-import { alpha, lighten } from "@mui/material/styles";
+import { alpha, lighten } from "../../../themes/colorUtils";
 import { DataGrid } from "@mui/x-data-grid";
 import { useTranslate } from "../../../translation/translate";
 import { formatRank, PAGE_SIZE } from "./utils";

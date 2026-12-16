@@ -1,6 +1,6 @@
 import React from "react";
 import { Box, Chip, Grid, Typography } from "@mui/material";
-import { darken } from "@mui/material/styles";
+import { darken } from "../../../../themes/colorUtils";
 
 import Diamond from "/src/components/Diamond";
 import EditableImage from "/src/components/EditableImage";

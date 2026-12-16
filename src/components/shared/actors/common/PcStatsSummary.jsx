@@ -13,7 +13,8 @@ import {
   Button,
 } from "@mui/material";
 import { Add, Remove } from "@mui/icons-material";
-import { alpha, useTheme } from "@mui/material/styles";
+import { useTheme } from "@mui/material/styles";
+import { alpha } from "../../../../themes/colorUtils";
 import { useTranslate } from "/src/translation/translate";
 import {
   DexAttributeIcon,

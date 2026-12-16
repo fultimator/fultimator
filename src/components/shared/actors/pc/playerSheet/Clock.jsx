@@ -1,5 +1,6 @@
 import React, { useState } from "react";
-import { useTheme, lighten } from "@mui/material";
+import { useTheme } from "@mui/material";
+import { lighten } from "../../../../../themes/colorUtils";
 
 function calculateCoordinates(centerX, centerY, radius, angleInDegrees) {
   const angleInRadians = (angleInDegrees - 90) * (Math.PI / 180);

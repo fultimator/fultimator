@@ -26,7 +26,8 @@ import { GiDeathSkull } from "react-icons/gi";
 import { t } from "../../../translation/translate";
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { alpha, useTheme } from "@mui/material/styles";
+import { useTheme } from "@mui/material/styles";
+import { alpha } from "../../../themes/colorUtils";
 import { useCombatEncounterStore } from "../../../stores/combatEncounterStore";
 
 export default function NpcListItem({

@@ -1,49 +1,35 @@
 import React from "react";
 import { Box, Typography } from "@mui/material";
-import { useTheme } from "@mui/material/styles";
 
-/**
- * Shared card shell used by all player-sheet section cards.
- * Renders the primary-colored header bar + bordered Paper wrapper.
- *
- * @param {string}    title        - Header text (already translated by caller)
- * @param {ReactNode} actions      - Optional content rendered after the title (buttons, icons)
- * @param {ReactNode} children     - Card body content
- * @param {boolean}   noShadow     - Suppress elevation shadow (e.g. when embedded in a character sheet)
- * @param {object}    sx           - Extra sx forwarded to the outer Paper
- */
 export default function SectionCard({
   title,
-  actions,
+  actions = undefined,
   children,
   noShadow = false,
-  onHeaderClick,
-  sx,
+  onHeaderClick = undefined,
+  sx = undefined,
 }) {
-  const theme = useTheme();
-  const primary = theme.palette.primary.main;
-  const secondary = theme.palette.secondary.main;
-
   return (
     <Box
       sx={{
-        borderRadius: "8px",
+        borderRadius: "var(--fu-panel-radius, 8px)",
         display: "flex",
         flexDirection: "column",
-        border: "2px solid",
-        borderColor: secondary,
+        borderTop: "var(--fu-section-border-top)",
+        borderRight: "var(--fu-section-border-right)",
+        borderBottom: "var(--fu-section-border-bottom)",
+        borderLeft: "var(--fu-section-border-left)",
+        background: "var(--fu-section-bg)",
+        boxShadow: noShadow ? "none" : "var(--fu-section-shadow)",
         overflow: "hidden",
-        bgcolor: "background.paper",
-        boxShadow: noShadow
-          ? "none"
-          : "0px 3px 3px -2px rgba(0,0,0,0.2),0px 3px 4px 0px rgba(0,0,0,0.14),0px 1px 8px 0px rgba(0,0,0,0.12)",
         ...sx,
       }}
     >
       <Box
         onClick={onHeaderClick}
         sx={{
-          background: primary,
+          background: "var(--fu-section-header-bg)",
+          borderBottom: "var(--fu-section-header-border-bottom)",
           px: 1,
           py: "6px",
           display: "flex",

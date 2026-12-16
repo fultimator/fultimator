@@ -2,11 +2,16 @@ import React, { Suspense } from "react";
 import { BrowserRouter, MemoryRouter, Routes, Route } from "react-router";
 import { IS_ELECTRON } from "./platform";
 import CssBaseline from "@mui/material/CssBaseline";
-import { ThemeProvider, createTheme } from "@mui/material/styles";
+import { ThemeProvider } from "@mui/material/styles";
 
 import Home from "./routes/Home";
-import { createThemeComponents } from "./themes/themeComponentFactory";
+import { buildCssVarTheme } from "./themes/createColorScheme";
+import { STATIC_THEME_COMPONENTS } from "./themes/staticComponentOverrides";
 import { resolveThemePalette } from "./themes/resolveThemePalette";
+import {
+  applyThemeVarsToRoot,
+  resolveThemeVars,
+} from "./themes/resolveThemeVars";
 import {
   THEMES_REGISTRY,
   THEME_DEFAULT_PROFILE_MAP,
@@ -50,7 +55,7 @@ const DebugMenu = React.lazy(() => import("./routes/debug-menu/debug-menu"));
 
 const Router = IS_ELECTRON ? MemoryRouter : BrowserRouter;
 
-export const App = () => {
+const ThemeVarsSync = () => {
   const { selectedTheme, selectedStyleProfile, isDarkMode, customization } =
     useThemeStore(
       useShallow((s) => ({
@@ -61,45 +66,84 @@ export const App = () => {
       })),
     );
 
-  const currentTheme = React.useMemo(() => {
-    const baseTheme = THEMES_REGISTRY[selectedTheme]
-      ? isDarkMode
-        ? THEMES_REGISTRY[selectedTheme].dark
-        : THEMES_REGISTRY[selectedTheme].light
-      : THEMES_REGISTRY.Fabula.light;
+  const baseTheme = React.useMemo(
+    () =>
+      THEMES_REGISTRY[selectedTheme]
+        ? isDarkMode
+          ? THEMES_REGISTRY[selectedTheme].dark
+          : THEMES_REGISTRY[selectedTheme].light
+        : THEMES_REGISTRY.Fabula.light,
+    [selectedTheme, isDarkMode],
+  );
 
+  const profileKey =
+    selectedStyleProfile === "ThemeDefault"
+      ? THEME_DEFAULT_PROFILE_MAP[selectedTheme] || "flat"
+      : STYLE_PROFILE_MAP[selectedStyleProfile] || "flat";
+
+  const themeVars = React.useMemo(() => {
     const resolvedPalette = resolveThemePalette(baseTheme, customization);
-
-    // Determine which style profile to use
-    const profileKey =
-      selectedStyleProfile === "ThemeDefault"
-        ? THEME_DEFAULT_PROFILE_MAP[selectedTheme] || "flat"
-        : STYLE_PROFILE_MAP[selectedStyleProfile] || "flat";
-
-    return createTheme(baseTheme, {
+    return resolveThemeVars({
+      mode: isDarkMode ? "dark" : "light",
+      profile: profileKey,
       palette: {
-        primary: { main: resolvedPalette.primary },
-        secondary: { main: resolvedPalette.secondary },
-        ternary: { main: resolvedPalette.ternary },
-        quaternary: { main: resolvedPalette.quaternary },
-      },
-      components: createThemeComponents({
-        mode: isDarkMode ? "dark" : "light",
         primary: resolvedPalette.primary,
         secondary: resolvedPalette.secondary,
         ternary: resolvedPalette.ternary,
         quaternary: resolvedPalette.quaternary,
+        accent: resolvedPalette.accent,
+        hasExplicitAccent: Boolean(
+          customization.accentColor || baseTheme.palette.accent?.main,
+        ),
+        canvas: resolvedPalette.canvas,
         paper: resolvedPalette.paper,
-        profile: profileKey,
-        panelRadiusOverride: customization.panelRadius,
-        controlRadiusOverride: customization.controlRadius,
-        styleCustomization: customization,
-      }),
+        textPrimary: resolvedPalette.textPrimary,
+        textSecondary: resolvedPalette.textSecondary,
+        divider: baseTheme.palette.divider,
+        error: resolvedPalette.error,
+        success: resolvedPalette.success,
+        red: baseTheme.palette.red?.main,
+        cyan: baseTheme.palette.cyan?.main,
+        black: baseTheme.palette.black?.main,
+        white: baseTheme.palette.white?.main,
+        purple: baseTheme.palette.purple?.main,
+      },
+      customization,
     });
-  }, [selectedTheme, selectedStyleProfile, isDarkMode, customization]);
+  }, [baseTheme, isDarkMode, profileKey, customization]);
+
+  React.useLayoutEffect(() => {
+    applyThemeVarsToRoot(themeVars);
+  }, [themeVars]);
+
+  return null;
+};
+
+export const App = () => {
+  const { isDarkMode, isMidnightBlue } = useThemeStore(
+    useShallow((s) => ({
+      isDarkMode: s.isDarkMode,
+      isMidnightBlue: s.selectedTheme === "MidnightBlue",
+    })),
+  );
+
+  const currentTheme = React.useMemo(() => {
+    const templateTheme = isMidnightBlue
+      ? isDarkMode
+        ? THEMES_REGISTRY.MidnightBlue.dark
+        : THEMES_REGISTRY.MidnightBlue.light
+      : isDarkMode
+        ? THEMES_REGISTRY.Fabula.dark
+        : THEMES_REGISTRY.Fabula.light;
+
+    return buildCssVarTheme(templateTheme, {
+      components: STATIC_THEME_COMPONENTS,
+    });
+  }, [isDarkMode, isMidnightBlue]);
 
   return (
     <React.StrictMode>
+      <ThemeVarsSync />
       <ThemeProvider theme={currentTheme}>
         <CssBaseline />
         <Router>

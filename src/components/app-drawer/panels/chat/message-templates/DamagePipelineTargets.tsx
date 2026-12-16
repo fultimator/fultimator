@@ -7,7 +7,8 @@ import {
   Tooltip,
   Typography,
 } from "@mui/material";
-import { useTheme, alpha } from "@mui/material/styles";
+import { useTheme } from "@mui/material/styles";
+import { alpha } from "../../../../../themes/colorUtils";
 import { Undo as UndoIcon } from "@mui/icons-material";
 import { useCombatEncounterStore } from "../../../../../stores/combatEncounterStore";
 import { useEncounterChatStore } from "../../../../../stores/encounterChatStore";

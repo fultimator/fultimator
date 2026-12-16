@@ -135,7 +135,7 @@ export default function PcActorCard({
   const theme = useTheme();
   const secondary = theme.palette.secondary.main;
   const actorSheetEffectsEnabled = useThemeStore(
-    (s) => s.customization.actorSheetEffectsEnabled,
+    (s) => s.actorSheetEffectsEnabled,
   );
 
   // Owner always has edit access to core data tabs regardless of preview toggle.
@@ -171,22 +171,20 @@ export default function PcActorCard({
   const noEffects = actorSheetEffectsEnabled === false;
 
   return (
-    <Box sx={{ containerType: "inline-size" }}>
+    <Box
+      data-actor-effects={noEffects ? "plain" : undefined}
+      sx={{ containerType: "inline-size" }}
+    >
       <Card
         elevation={0}
         sx={{
-          borderRadius: "8px",
-          border: "2px solid",
-          borderColor: secondary,
+          borderRadius: "var(--fu-panel-radius, 8px)",
+          borderTop: "var(--fu-section-border-top)",
+          borderRight: "var(--fu-section-border-right)",
+          borderBottom: "var(--fu-section-border-bottom)",
+          borderLeft: "var(--fu-section-border-left)",
           overflow: "hidden",
           mb: 1.5,
-          ...(noEffects
-            ? {
-                background: theme.palette.background.paper,
-                boxShadow: "none",
-                border: "none",
-              }
-            : {}),
         }}
       >
         <PcNameBar

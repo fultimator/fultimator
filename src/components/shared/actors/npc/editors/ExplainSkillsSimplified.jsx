@@ -40,7 +40,7 @@ import {
   calcUsedSkillsFromStatusImmunity,
 } from "/src/libs/npcs";
 import { useTranslate } from "/src/translation/translate";
-import { darken } from "@mui/material/styles";
+import { darken } from "../../../../../themes/colorUtils";
 
 const SkillTableRow = ({ label, value, isHeader }) => (
   <TableRow>

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { alpha } from "@mui/material/styles";
+import { alpha } from "../../../../themes/colorUtils";
 
 const DEFAULT_MOVE_MS = 980;
 const DEFAULT_DELTA_MS = 2200;

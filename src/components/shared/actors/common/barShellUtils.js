@@ -1,4 +1,5 @@
-import { alpha, useTheme } from "@mui/material/styles";
+import { useTheme } from "@mui/material/styles";
+import { alpha } from "../../../../themes/colorUtils";
 
 export const DAMAGE_TYPES = [
   "physical",

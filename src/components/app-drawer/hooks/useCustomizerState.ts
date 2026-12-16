@@ -3,9 +3,13 @@ import type { SyntheticEvent, ChangeEvent } from "react";
 import type { Theme } from "@mui/material";
 import { useThemeStore } from "../../../store/themeStore";
 import type { ThemeCustomization } from "../../../themes/themeCustomization";
-import { sanitizeImportedCustomization } from "../../../themes/themeCustomization";
+import {
+  PROFILE_STYLE_DEFAULTS,
+  sanitizeImportedCustomization,
+} from "../../../themes/themeCustomization";
 import {
   THEMES_REGISTRY,
+  THEME_DEFAULT_PROFILE_MAP,
   STYLE_PROFILE_MAP,
 } from "../../../themes/themeRegistry";
 import { useCompendiumPacks } from "../../../hooks/useCompendiumPacks";
@@ -28,14 +32,12 @@ export function useCustomizerState() {
   const [resetConfirmOpen, setResetConfirmOpen] = useState(false);
   const [snackbar, setSnackbar] = useState<string | null>(null);
   const [saveThemeOpen, setSaveThemeOpen] = useState(false);
-  const [tempSliderValues, setTempSliderValues] = useState<
-    Record<string, number>
-  >({});
+  const tempSliderValues = useMemo<Record<string, number>>(() => ({}), []);
 
   const createSliderHandler = (key: keyof ThemeCustomization) => ({
     onChange: (_: Event, value: number | number[]) => {
       const finalValue = Array.isArray(value) ? value[0] : value;
-      setTempSliderValues((prev) => ({ ...prev, [key]: finalValue }));
+      setCustomization({ [key]: finalValue });
     },
     onChangeCommitted: (
       _: SyntheticEvent | Event,
@@ -43,11 +45,6 @@ export function useCustomizerState() {
     ) => {
       const finalValue = Array.isArray(value) ? value[0] : value;
       setCustomization({ [key]: finalValue });
-      setTempSliderValues((prev) => {
-        const next = { ...prev };
-        delete next[key as string];
-        return next;
-      });
     },
   });
 
@@ -66,6 +63,10 @@ export function useCustomizerState() {
       ternary: customization.ternaryColor ?? baseTheme.palette.ternary.main,
       quaternary:
         customization.quaternaryColor ?? baseTheme.palette.quaternary.main,
+      accent:
+        customization.accentColor ??
+        baseTheme.palette.accent?.main ??
+        baseTheme.palette.secondary.main,
     }),
     [customization, baseTheme.palette],
   );
@@ -74,8 +75,6 @@ export function useCustomizerState() {
     () => Object.values(customization).some((value) => value !== null),
     [customization],
   );
-
-  const isNoirStyle = selectedStyleProfile === "Noir";
 
   const handleColorChange = (
     field: keyof typeof customization,
@@ -163,36 +162,43 @@ export function useCustomizerState() {
     event.target.value = "";
   };
 
+  const effectiveProfileKey =
+    selectedStyleProfile === "ThemeDefault"
+      ? THEME_DEFAULT_PROFILE_MAP[selectedTheme] || "flat"
+      : STYLE_PROFILE_MAP[selectedStyleProfile] || "flat";
+  const modeKey: "light" | "dark" = isDarkMode ? "dark" : "light";
+  const isEffectProfile =
+    effectiveProfileKey === "dystopian" || effectiveProfileKey === "regalia";
+
+  const profileDefaults = useMemo(
+    () => PROFILE_STYLE_DEFAULTS[effectiveProfileKey]?.[modeKey] ?? {},
+    [effectiveProfileKey, modeKey],
+  );
+
   const isAccordionActive = useMemo(() => {
     return (accordionName: string): boolean => {
       switch (accordionName) {
-        case "borders":
-          return ["Dystopian", "Regalia"].includes(selectedStyleProfile);
-        case "gradients":
-          return !isNoirStyle;
-        case "frameEffects":
-          return ["Dystopian"].includes(selectedStyleProfile);
-        case "textEffects":
-          return ["Dystopian"].includes(selectedStyleProfile);
-        case "surface":
-          return ["Noir", "Dystopian"].includes(selectedStyleProfile);
+        case "windows":
+          return Boolean(
+            profileDefaults.bevelBordersEnabled ||
+            profileDefaults.frameEffectsEnabled ||
+            profileDefaults.gradientsEnabled !== false,
+          );
+        case "controls":
+          return Boolean(profileDefaults.buttonUppercase ?? isEffectProfile);
+        case "typography":
+          return Boolean(profileDefaults.textEffectsEnabled);
+        case "chrome":
+          return Boolean(
+            profileDefaults.tableGridBorders ||
+            profileDefaults.metallicScrollbars ||
+            profileDefaults.appBarGradient,
+          );
         default:
           return false;
       }
     };
-  }, [selectedStyleProfile, isNoirStyle]);
-
-  const getProfileHighlightSx = useMemo(
-    () => (profiles: string[]) => {
-      const isSelected = profiles.includes(selectedStyleProfile);
-      return {
-        color: isSelected ? "text.primary" : "text.secondary",
-        fontWeight: isSelected ? 600 : 400,
-        transition: "all 0.2s ease",
-      };
-    },
-    [selectedStyleProfile],
-  );
+  }, [profileDefaults, isEffectProfile]);
 
   const getAccordionSummarySx = useMemo(
     () => (accordionName: string) => (theme: Theme) => {
@@ -218,6 +224,8 @@ export function useCustomizerState() {
     isDarkMode,
     toggleDarkMode,
     resolvedColors,
+    profileDefaults,
+    isEffectProfile,
     hasCustomization,
     tempSliderValues,
     createSliderHandler,
@@ -230,8 +238,6 @@ export function useCustomizerState() {
     cancelReset,
     handleExportJSON,
     handleImportJSON,
-    isAccordionActive,
-    getProfileHighlightSx,
     getAccordionSummarySx,
     resetConfirmOpen,
     snackbar,

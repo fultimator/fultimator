@@ -16,7 +16,7 @@ import FeedbackIcon from "@mui/icons-material/Feedback";
 import DesktopMacIcon from "@mui/icons-material/DesktopMac";
 import { DiscordIcon } from "../components/icons";
 import CopyrightIcon from "@mui/icons-material/Copyright";
-import { alpha } from "@mui/material/styles";
+import { alpha } from "../themes/colorUtils";
 import { useCustomTheme } from "../hooks/useCustomTheme";
 import DownloadIcon from "@mui/icons-material/Download";
 import { FaLinux } from "react-icons/fa";

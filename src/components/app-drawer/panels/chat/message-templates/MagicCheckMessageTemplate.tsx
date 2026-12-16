@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { Box, Collapse, Divider, IconButton, Typography } from "@mui/material";
-import { useTheme, alpha } from "@mui/material/styles";
+import { useTheme } from "@mui/material/styles";
+import { alpha } from "../../../../../themes/colorUtils";
 import { MdExpandMore } from "react-icons/md";
 import type { MagicCheckResult } from "../types";
 import { TypeIcon } from "../../../../types";

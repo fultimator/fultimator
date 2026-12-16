@@ -681,21 +681,24 @@ export const AppDrawer: React.FC<AppDrawerProps> = ({
                         onClick={disabled ? undefined : onClick}
                         size="small"
                         disabled={disabled}
-                        sx={{
+                        sx={(theme) => ({
                           width: 30,
                           height: 30,
                           borderRadius: 1,
                           color: disabled
-                            ? "text.disabled"
-                            : (color ?? "primary.main"),
-                          opacity: disabled ? 0.35 : 1,
+                            ? "text.secondary"
+                            : (color ??
+                              (theme.palette.mode === "dark"
+                                ? "text.primary"
+                                : "primary.main")),
+                          opacity: disabled ? 0.42 : 1,
                           "&:hover": {
                             backgroundColor: disabled
                               ? "transparent"
                               : "action.hover",
                           },
-                          "&.Mui-disabled": { color: "text.disabled" },
-                        }}
+                          "&.Mui-disabled": { color: "text.secondary" },
+                        })}
                       >
                         {icon}
                       </IconButton>

@@ -58,7 +58,10 @@ export function TypeAffinity({ type, affinity }) {
     <Typography
       sx={{
         fontSize: "inherit",
-        color: "red.main",
+        color: (theme) =>
+          theme.palette.mode === "dark"
+            ? theme.palette.error.main
+            : theme.palette.red.main,
         fontWeight: "bold",
         fontFamily: "inherit",
         textAlign: "center",

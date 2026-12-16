@@ -16,7 +16,8 @@ import {
   FormControlLabel,
   Divider,
 } from "@mui/material";
-import { alpha, useTheme } from "@mui/material/styles";
+import { useTheme } from "@mui/material/styles";
+import { alpha } from "../../../../themes/colorUtils";
 import { useTranslate } from "/src/translation/translate";
 import { TypeIcon } from "/src/components/types";
 import {

@@ -6,6 +6,7 @@ import {
   Typography,
   List,
   ListItem,
+  Paper,
   TextField,
   Box,
 } from "@mui/material";
@@ -146,37 +147,64 @@ class ErrorBoundary extends Component {
             </Typography>
 
             <ReturnHomeButton />
-            <Box
+            <Paper
               sx={{
                 mt: 2,
                 p: 2,
-                background: "white",
-                borderRadius: 1,
-                boxShadow: 1,
               }}
             >
               <Typography variant="h6" gutterBottom>
                 Error Details:
               </Typography>
-              <List>
+              <List disablePadding>
                 {this.state.errorList.map((errorDetail, index) => (
-                  <ListItem key={index} sx={{ borderBottom: "1px solid #ddd" }}>
-                    <Typography variant="body1">
-                      <strong>Error:</strong> {errorDetail.error.message}
+                  <ListItem
+                    key={index}
+                    sx={{
+                      flexDirection: "column",
+                      alignItems: "flex-start",
+                      gap: 1,
+                      px: 0,
+                      borderBottom: "1px solid",
+                      borderColor: "divider",
+                      "&:last-of-type": { borderBottom: "none" },
+                    }}
+                  >
+                    <Typography
+                      variant="body1"
+                      sx={{ color: "error.main", fontWeight: 600 }}
+                    >
+                      Error: {errorDetail.error.message}
                     </Typography>
-                    <Typography variant="body2">
-                      <strong>Stack Trace:</strong> {errorDetail.error.stack}
+                    <Typography
+                      variant="body2"
+                      component="pre"
+                      sx={{
+                        m: 0,
+                        p: 1.25,
+                        width: "100%",
+                        overflowX: "auto",
+                        whiteSpace: "pre-wrap",
+                        wordBreak: "break-word",
+                        fontFamily: "monospace",
+                        fontSize: "0.8rem",
+                        borderRadius: 1,
+                        bgcolor: "action.hover",
+                        color: "text.primary",
+                      }}
+                    >
+                      {errorDetail.error.stack}
                     </Typography>
                   </ListItem>
                 ))}
               </List>
-            </Box>
+            </Paper>
             <Box
               sx={{
                 mt: 2,
               }}
             >
-              <Typography variant="body1" sx={{ fontWeight: "bold" }}>
+              <Typography variant="body1" sx={{ fontWeight: "bold", mb: 1.5 }}>
                 Please provide as much information as possible to help us
                 diagnose the issue.
               </Typography>
@@ -186,7 +214,7 @@ class ErrorBoundary extends Component {
                 fullWidth
                 value={this.state.contact}
                 onChange={this.handleContactChange}
-                sx={{ mb: 2, background: "white" }}
+                sx={{ mb: 2 }}
               />
               <TextField
                 label="Your Message"
@@ -196,7 +224,7 @@ class ErrorBoundary extends Component {
                 fullWidth
                 value={this.state.message}
                 onChange={this.handleMessageChange}
-                sx={{ mb: 2, background: "white" }}
+                sx={{ mb: 2 }}
                 slotProps={{
                   htmlInput: { maxLength: 2000 },
                 }}

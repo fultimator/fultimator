@@ -52,6 +52,7 @@ export function useDrawerSave(options: {
           id: "save",
           label: t("Save"),
           icon: <Save fontSize="small" />,
+          color: "accent.main",
           disabled: !canSave,
           onClick: onSave,
         },
