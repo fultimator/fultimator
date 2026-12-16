@@ -6,9 +6,12 @@ import { ThemeProvider } from "@mui/material/styles";
 
 import Home from "./routes/Home";
 import { buildCssVarTheme } from "./themes/createColorScheme";
-import { createThemeComponents } from "./themes/themeComponentFactory";
+import { STATIC_THEME_COMPONENTS } from "./themes/staticComponentOverrides";
 import { resolveThemePalette } from "./themes/resolveThemePalette";
-import { resolveThemeVars } from "./themes/resolveThemeVars";
+import {
+  applyThemeVarsToRoot,
+  resolveThemeVars,
+} from "./themes/resolveThemeVars";
 import { resolveCustomizationColor } from "./themes/themeCustomization";
 import {
   THEMES_REGISTRY,
@@ -64,101 +67,114 @@ export const App = () => {
       })),
     );
 
-  const currentTheme = React.useMemo(() => {
-    const baseTheme = THEMES_REGISTRY[selectedTheme]
-      ? isDarkMode
-        ? THEMES_REGISTRY[selectedTheme].dark
-        : THEMES_REGISTRY[selectedTheme].light
-      : THEMES_REGISTRY.Fabula.light;
+  const baseTheme = React.useMemo(
+    () =>
+      THEMES_REGISTRY[selectedTheme]
+        ? isDarkMode
+          ? THEMES_REGISTRY[selectedTheme].dark
+          : THEMES_REGISTRY[selectedTheme].light
+        : THEMES_REGISTRY.Fabula.light,
+    [selectedTheme, isDarkMode],
+  );
 
-    const resolvedPalette = resolveThemePalette(baseTheme, customization);
+  const profileKey =
+    selectedStyleProfile === "ThemeDefault"
+      ? THEME_DEFAULT_PROFILE_MAP[selectedTheme] || "flat"
+      : STYLE_PROFILE_MAP[selectedStyleProfile] || "flat";
 
-    // Determine which style profile to use
-    const profileKey =
-      selectedStyleProfile === "ThemeDefault"
-        ? THEME_DEFAULT_PROFILE_MAP[selectedTheme] || "flat"
-        : STYLE_PROFILE_MAP[selectedStyleProfile] || "flat";
+  const resolvedPalette = React.useMemo(
+    () => resolveThemePalette(baseTheme, customization),
+    [baseTheme, customization],
+  );
 
-    const dividerColor = resolveCustomizationColor(
-      customization.dividerColor,
-      resolvedPalette,
-    );
-    const textPrimaryColor = resolveCustomizationColor(
-      customization.textPrimaryColor,
-      resolvedPalette,
-    );
-    const headingColor = resolveCustomizationColor(
-      customization.headingColor,
-      resolvedPalette,
-    );
-
-    const mode = isDarkMode ? "dark" : "light";
-    const themeVars = resolveThemeVars({
-      mode,
-      profile: profileKey,
-      palette: {
-        primary: resolvedPalette.primary,
-        secondary: resolvedPalette.secondary,
-        ternary: resolvedPalette.ternary,
-        quaternary: resolvedPalette.quaternary,
-        accent: resolvedPalette.accent,
-        canvas: baseTheme.palette.background.default,
-        paper: resolvedPalette.paper,
-        textPrimary: baseTheme.palette.text.primary,
-        textSecondary: baseTheme.palette.text.secondary,
-        divider: baseTheme.palette.divider,
-      },
-      customization,
-    });
-
-    return buildCssVarTheme(baseTheme, {
-      fuPanelRadius: themeVars.panelRadius,
-      fuControlRadius: themeVars.controlRadius,
-      palette: {
-        primary: { main: resolvedPalette.primary },
-        secondary: { main: resolvedPalette.secondary },
-        ternary: { main: resolvedPalette.ternary },
-        quaternary: { main: resolvedPalette.quaternary },
-        accent: { main: resolvedPalette.accent },
-        ...(dividerColor ? { divider: dividerColor } : {}),
-        ...(textPrimaryColor ? { text: { primary: textPrimaryColor } } : {}),
-      },
-      ...(textPrimaryColor || headingColor
-        ? {
-            typography: {
-              ...(textPrimaryColor
-                ? { body1: { color: textPrimaryColor } }
-                : {}),
-              ...(headingColor
-                ? {
-                    h1: { color: headingColor },
-                    h2: { color: headingColor },
-                    h3: { color: headingColor },
-                    h4: { color: headingColor },
-                    h5: { color: headingColor },
-                    h6: { color: headingColor },
-                  }
-                : {}),
-            },
-          }
-        : {}),
-      components: createThemeComponents({
-        mode,
-        primary: resolvedPalette.primary,
-        secondary: resolvedPalette.secondary,
-        ternary: resolvedPalette.ternary,
-        quaternary: resolvedPalette.quaternary,
-        accent: resolvedPalette.accent,
-        paper: resolvedPalette.paper,
+  const themeVars = React.useMemo(
+    () =>
+      resolveThemeVars({
+        mode: isDarkMode ? "dark" : "light",
         profile: profileKey,
-        panelRadiusOverride: customization.panelRadius,
-        controlRadiusOverride: customization.controlRadius,
-        styleCustomization: customization,
-        successColor: baseTheme.palette.success?.main ?? null,
-        fuCssVars: themeVars.cssVars,
+        palette: {
+          primary: resolvedPalette.primary,
+          secondary: resolvedPalette.secondary,
+          ternary: resolvedPalette.ternary,
+          quaternary: resolvedPalette.quaternary,
+          accent: resolvedPalette.accent,
+          hasExplicitAccent: Boolean(
+            customization.accentColor || baseTheme.palette.accent?.main,
+          ),
+          canvas: baseTheme.palette.background.default,
+          paper: resolvedPalette.paper,
+          textPrimary: baseTheme.palette.text.primary,
+          textSecondary: baseTheme.palette.text.secondary,
+          divider: baseTheme.palette.divider,
+          success: baseTheme.palette.success?.main,
+        },
+        customization,
       }),
-    });
-  }, [selectedTheme, selectedStyleProfile, isDarkMode, customization]);
+    [baseTheme, resolvedPalette, isDarkMode, profileKey, customization],
+  );
+
+  React.useLayoutEffect(() => {
+    applyThemeVarsToRoot(themeVars);
+  }, [themeVars]);
+
+  const dividerColor = resolveCustomizationColor(
+    customization.dividerColor,
+    resolvedPalette,
+  );
+  const textPrimaryColor = resolveCustomizationColor(
+    customization.textPrimaryColor,
+    resolvedPalette,
+  );
+  const headingColor = resolveCustomizationColor(
+    customization.headingColor,
+    resolvedPalette,
+  );
+
+  const currentTheme = React.useMemo(
+    () =>
+      buildCssVarTheme(baseTheme, {
+        fuPanelRadius: themeVars.panelRadius,
+        fuControlRadius: themeVars.controlRadius,
+        palette: {
+          primary: { main: resolvedPalette.primary },
+          secondary: { main: resolvedPalette.secondary },
+          ternary: { main: resolvedPalette.ternary },
+          quaternary: { main: resolvedPalette.quaternary },
+          accent: { main: resolvedPalette.accent },
+          ...(dividerColor ? { divider: dividerColor } : {}),
+          ...(textPrimaryColor ? { text: { primary: textPrimaryColor } } : {}),
+        },
+        ...(textPrimaryColor || headingColor
+          ? {
+              typography: {
+                ...(textPrimaryColor
+                  ? { body1: { color: textPrimaryColor } }
+                  : {}),
+                ...(headingColor
+                  ? {
+                      h1: { color: headingColor },
+                      h2: { color: headingColor },
+                      h3: { color: headingColor },
+                      h4: { color: headingColor },
+                      h5: { color: headingColor },
+                      h6: { color: headingColor },
+                    }
+                  : {}),
+              },
+            }
+          : {}),
+        components: STATIC_THEME_COMPONENTS,
+      }),
+    [
+      baseTheme,
+      resolvedPalette,
+      dividerColor,
+      textPrimaryColor,
+      headingColor,
+      themeVars.panelRadius,
+      themeVars.controlRadius,
+    ],
+  );
 
   return (
     <React.StrictMode>

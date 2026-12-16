@@ -32,25 +32,11 @@ export default function NpcActorCard({
   );
 
   const noEffects = actorSheetEffectsEnabled === false;
-  const isDark = theme.palette.mode === "dark";
 
   return (
     <Card
-      sx={
-        noEffects
-          ? {
-              width: "100%",
-              backgroundColor: isDark ? "#1e1e1e" : "#ffffff",
-              backgroundImage: "none",
-              boxShadow: "none",
-              border: isDark ? "1px solid #333333" : "1px solid #d0d0d0",
-              borderRadius: "4px",
-              color: isDark ? "#ffffff" : "#111111",
-              "& .MuiTypography-root": { textShadow: "none" },
-              containerType: "inline-size",
-            }
-          : { width: "100%", containerType: "inline-size" }
-      }
+      data-actor-effects={noEffects ? "plain" : undefined}
+      sx={{ width: "100%", containerType: "inline-size" }}
     >
       <div
         ref={cardRef}

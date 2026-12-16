@@ -169,32 +169,22 @@ export default function PcActorCard({
   };
 
   const noEffects = actorSheetEffectsEnabled === false;
-  const isDark = theme.palette.mode === "dark";
 
   return (
-    <Box sx={{ containerType: "inline-size" }}>
+    <Box
+      data-actor-effects={noEffects ? "plain" : undefined}
+      sx={{ containerType: "inline-size" }}
+    >
       <Card
         elevation={0}
         sx={{
-          borderRadius: "8px",
-          border: "2px solid",
-          borderColor: secondary,
+          borderRadius: "var(--fu-panel-radius, 8px)",
+          borderTop: "var(--fu-section-border-top)",
+          borderRight: "var(--fu-section-border-right)",
+          borderBottom: "var(--fu-section-border-bottom)",
+          borderLeft: "var(--fu-section-border-left)",
           overflow: "hidden",
           mb: 1.5,
-          ...(noEffects
-            ? {
-                backgroundColor: isDark ? "#1e1e1e" : "#ffffff",
-                backgroundImage: "none",
-                boxShadow: "none",
-                border: isDark ? "1px solid #333333" : "1px solid #d0d0d0",
-                borderRadius: "4px",
-                "& .MuiPaper-root, & .MuiCard-root": {
-                  backgroundImage: "none",
-                  boxShadow: "none",
-                },
-                "& .MuiTypography-root": { textShadow: "none" },
-              }
-            : {}),
         }}
       >
         <PcNameBar
