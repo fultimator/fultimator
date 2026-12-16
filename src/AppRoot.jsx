@@ -56,7 +56,7 @@ const DebugMenu = React.lazy(() => import("./routes/debug-menu/debug-menu"));
 
 const Router = IS_ELECTRON ? MemoryRouter : BrowserRouter;
 
-export const App = () => {
+const ThemeVarsSync = () => {
   const { selectedTheme, selectedStyleProfile, isDarkMode, customization } =
     useThemeStore(
       useShallow((s) => ({
@@ -82,102 +82,222 @@ export const App = () => {
       ? THEME_DEFAULT_PROFILE_MAP[selectedTheme] || "flat"
       : STYLE_PROFILE_MAP[selectedStyleProfile] || "flat";
 
-  const resolvedPalette = React.useMemo(
-    () => resolveThemePalette(baseTheme, customization),
-    [baseTheme, customization],
-  );
-
-  const themeVars = React.useMemo(
-    () =>
-      resolveThemeVars({
-        mode: isDarkMode ? "dark" : "light",
-        profile: profileKey,
-        palette: {
-          primary: resolvedPalette.primary,
-          secondary: resolvedPalette.secondary,
-          ternary: resolvedPalette.ternary,
-          quaternary: resolvedPalette.quaternary,
-          accent: resolvedPalette.accent,
-          hasExplicitAccent: Boolean(
-            customization.accentColor || baseTheme.palette.accent?.main,
-          ),
-          canvas: baseTheme.palette.background.default,
-          paper: resolvedPalette.paper,
-          textPrimary: baseTheme.palette.text.primary,
-          textSecondary: baseTheme.palette.text.secondary,
-          divider: baseTheme.palette.divider,
-          success: baseTheme.palette.success?.main,
-        },
-        customization,
-      }),
-    [baseTheme, resolvedPalette, isDarkMode, profileKey, customization],
-  );
+  const themeVars = React.useMemo(() => {
+    const resolvedPalette = resolveThemePalette(baseTheme, customization);
+    return resolveThemeVars({
+      mode: isDarkMode ? "dark" : "light",
+      profile: profileKey,
+      palette: {
+        primary: resolvedPalette.primary,
+        secondary: resolvedPalette.secondary,
+        ternary: resolvedPalette.ternary,
+        quaternary: resolvedPalette.quaternary,
+        accent: resolvedPalette.accent,
+        hasExplicitAccent: Boolean(
+          customization.accentColor || baseTheme.palette.accent?.main,
+        ),
+        canvas: resolvedPalette.canvas,
+        paper: resolvedPalette.paper,
+        textPrimary: resolvedPalette.textPrimary,
+        textSecondary: resolvedPalette.textSecondary,
+        divider: baseTheme.palette.divider,
+        success: resolvedPalette.success,
+      },
+      customization,
+    });
+  }, [baseTheme, isDarkMode, profileKey, customization]);
 
   React.useLayoutEffect(() => {
     applyThemeVarsToRoot(themeVars);
   }, [themeVars]);
 
-  const dividerColor = resolveCustomizationColor(
-    customization.dividerColor,
-    resolvedPalette,
-  );
-  const textPrimaryColor = resolveCustomizationColor(
-    customization.textPrimaryColor,
-    resolvedPalette,
-  );
-  const headingColor = resolveCustomizationColor(
-    customization.headingColor,
-    resolvedPalette,
+  return null;
+};
+
+export const App = () => {
+  const {
+    selectedTheme,
+    selectedStyleProfile,
+    isDarkMode,
+    primaryColor,
+    secondaryColor,
+    ternaryColor,
+    quaternaryColor,
+    accentColor,
+    canvasColor,
+    paperColor,
+    textPrimaryColor: rawTextPrimaryColor,
+    textSecondaryColor: rawTextSecondaryColor,
+    headingColor: rawHeadingColor,
+    dividerColor: rawDividerColor,
+    errorColor,
+    successColor,
+    panelRadius,
+    controlRadius,
+  } = useThemeStore(
+    useShallow((s) => ({
+      selectedTheme: s.selectedTheme,
+      selectedStyleProfile: s.selectedStyleProfile,
+      isDarkMode: s.isDarkMode,
+      primaryColor: s.customization.primaryColor,
+      secondaryColor: s.customization.secondaryColor,
+      ternaryColor: s.customization.ternaryColor,
+      quaternaryColor: s.customization.quaternaryColor,
+      accentColor: s.customization.accentColor,
+      canvasColor: s.customization.canvasColor,
+      paperColor: s.customization.paperColor,
+      textPrimaryColor: s.customization.textPrimaryColor,
+      textSecondaryColor: s.customization.textSecondaryColor,
+      headingColor: s.customization.headingColor,
+      dividerColor: s.customization.dividerColor,
+      errorColor: s.customization.errorColor,
+      successColor: s.customization.successColor,
+      panelRadius: s.customization.panelRadius,
+      controlRadius: s.customization.controlRadius,
+    })),
   );
 
-  const currentTheme = React.useMemo(
+  const baseTheme = React.useMemo(
     () =>
-      buildCssVarTheme(baseTheme, {
-        fuPanelRadius: themeVars.panelRadius,
-        fuControlRadius: themeVars.controlRadius,
-        palette: {
-          primary: { main: resolvedPalette.primary },
-          secondary: { main: resolvedPalette.secondary },
-          ternary: { main: resolvedPalette.ternary },
-          quaternary: { main: resolvedPalette.quaternary },
-          accent: { main: resolvedPalette.accent },
-          ...(dividerColor ? { divider: dividerColor } : {}),
-          ...(textPrimaryColor ? { text: { primary: textPrimaryColor } } : {}),
+      THEMES_REGISTRY[selectedTheme]
+        ? isDarkMode
+          ? THEMES_REGISTRY[selectedTheme].dark
+          : THEMES_REGISTRY[selectedTheme].light
+        : THEMES_REGISTRY.Fabula.light,
+    [selectedTheme, isDarkMode],
+  );
+
+  const profileKey =
+    selectedStyleProfile === "ThemeDefault"
+      ? THEME_DEFAULT_PROFILE_MAP[selectedTheme] || "flat"
+      : STYLE_PROFILE_MAP[selectedStyleProfile] || "flat";
+
+  const currentTheme = React.useMemo(() => {
+    const paletteSlice = {
+      primaryColor,
+      secondaryColor,
+      ternaryColor,
+      quaternaryColor,
+      accentColor,
+      canvasColor,
+      paperColor,
+      textPrimaryColor: rawTextPrimaryColor,
+      textSecondaryColor: rawTextSecondaryColor,
+      headingColor: rawHeadingColor,
+      dividerColor: rawDividerColor,
+      errorColor,
+      successColor,
+      panelRadius,
+      controlRadius,
+    };
+    const resolvedPalette = resolveThemePalette(baseTheme, paletteSlice);
+    const dividerColor = resolveCustomizationColor(
+      rawDividerColor,
+      resolvedPalette,
+    );
+    const textPrimaryColor = resolveCustomizationColor(
+      rawTextPrimaryColor,
+      resolvedPalette,
+    );
+    const textSecondaryColor = resolveCustomizationColor(
+      rawTextSecondaryColor,
+      resolvedPalette,
+    );
+    const headingColor = resolveCustomizationColor(
+      rawHeadingColor,
+      resolvedPalette,
+    );
+    const radiusVars = resolveThemeVars({
+      mode: isDarkMode ? "dark" : "light",
+      profile: profileKey,
+      palette: {
+        primary: resolvedPalette.primary,
+        secondary: resolvedPalette.secondary,
+        ternary: resolvedPalette.ternary,
+        quaternary: resolvedPalette.quaternary,
+        accent: resolvedPalette.accent,
+        canvas: resolvedPalette.canvas,
+        paper: resolvedPalette.paper,
+        textPrimary: resolvedPalette.textPrimary,
+        textSecondary: resolvedPalette.textSecondary,
+      },
+      customization: paletteSlice,
+    });
+
+    const effectiveTextPrimary =
+      textPrimaryColor ??
+      (isDarkMode && profileKey === "dystopian"
+        ? "#ffffff"
+        : resolvedPalette.textPrimary);
+    const effectiveTextSecondary =
+      textSecondaryColor ??
+      (isDarkMode && profileKey === "dystopian"
+        ? "rgba(255, 255, 255, 0.82)"
+        : resolvedPalette.textSecondary);
+
+    return buildCssVarTheme(baseTheme, {
+      fuPanelRadius: radiusVars.panelRadius,
+      fuControlRadius: radiusVars.controlRadius,
+      palette: {
+        primary: { main: resolvedPalette.primary },
+        secondary: { main: resolvedPalette.secondary },
+        ternary: { main: resolvedPalette.ternary },
+        quaternary: { main: resolvedPalette.quaternary },
+        accent: { main: resolvedPalette.accent },
+        background: {
+          default: resolvedPalette.canvas,
+          paper: resolvedPalette.paper,
         },
-        ...(textPrimaryColor || headingColor
+        error: { main: resolvedPalette.error },
+        ...(resolvedPalette.success
+          ? { success: { main: resolvedPalette.success } }
+          : {}),
+        ...(dividerColor ? { divider: dividerColor } : {}),
+        text: {
+          primary: effectiveTextPrimary,
+          secondary: effectiveTextSecondary,
+        },
+      },
+      typography: {
+        body1: { color: effectiveTextPrimary },
+        body2: { color: effectiveTextSecondary },
+        ...(headingColor
           ? {
-              typography: {
-                ...(textPrimaryColor
-                  ? { body1: { color: textPrimaryColor } }
-                  : {}),
-                ...(headingColor
-                  ? {
-                      h1: { color: headingColor },
-                      h2: { color: headingColor },
-                      h3: { color: headingColor },
-                      h4: { color: headingColor },
-                      h5: { color: headingColor },
-                      h6: { color: headingColor },
-                    }
-                  : {}),
-              },
+              h1: { color: headingColor },
+              h2: { color: headingColor },
+              h3: { color: headingColor },
+              h4: { color: headingColor },
+              h5: { color: headingColor },
+              h6: { color: headingColor },
             }
           : {}),
-        components: STATIC_THEME_COMPONENTS,
-      }),
-    [
-      baseTheme,
-      resolvedPalette,
-      dividerColor,
-      textPrimaryColor,
-      headingColor,
-      themeVars.panelRadius,
-      themeVars.controlRadius,
-    ],
-  );
+      },
+      components: STATIC_THEME_COMPONENTS,
+    });
+  }, [
+    baseTheme,
+    isDarkMode,
+    profileKey,
+    primaryColor,
+    secondaryColor,
+    ternaryColor,
+    quaternaryColor,
+    accentColor,
+    canvasColor,
+    paperColor,
+    rawTextPrimaryColor,
+    rawTextSecondaryColor,
+    rawHeadingColor,
+    rawDividerColor,
+    errorColor,
+    successColor,
+    panelRadius,
+    controlRadius,
+  ]);
 
   return (
     <React.StrictMode>
+      <ThemeVarsSync />
       <ThemeProvider theme={currentTheme}>
         <CssBaseline />
         <Router>

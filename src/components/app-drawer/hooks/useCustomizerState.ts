@@ -36,24 +36,33 @@ export function useCustomizerState() {
     Record<string, number>
   >({});
 
-  const createSliderHandler = (key: keyof ThemeCustomization) => ({
-    onChange: (_: Event, value: number | number[]) => {
-      const finalValue = Array.isArray(value) ? value[0] : value;
-      setTempSliderValues((prev) => ({ ...prev, [key]: finalValue }));
-    },
-    onChangeCommitted: (
-      _: SyntheticEvent | Event,
-      value: number | number[],
-    ) => {
-      const finalValue = Array.isArray(value) ? value[0] : value;
-      setCustomization({ [key]: finalValue });
-      setTempSliderValues((prev) => {
-        const next = { ...prev };
-        delete next[key as string];
-        return next;
-      });
-    },
-  });
+  const createSliderHandler = (key: keyof ThemeCustomization) => {
+    const isThemeRebuildKey = key === "panelRadius" || key === "controlRadius";
+    return {
+      onChange: (_: Event, value: number | number[]) => {
+        const finalValue = Array.isArray(value) ? value[0] : value;
+        if (isThemeRebuildKey) {
+          setTempSliderValues((prev) => ({ ...prev, [key]: finalValue }));
+        } else {
+          setCustomization({ [key]: finalValue });
+        }
+      },
+      onChangeCommitted: (
+        _: SyntheticEvent | Event,
+        value: number | number[],
+      ) => {
+        const finalValue = Array.isArray(value) ? value[0] : value;
+        setCustomization({ [key]: finalValue });
+        if (isThemeRebuildKey) {
+          setTempSliderValues((prev) => {
+            const next = { ...prev };
+            delete next[key as string];
+            return next;
+          });
+        }
+      },
+    };
+  };
 
   const baseTheme = useMemo(
     () =>
@@ -174,42 +183,38 @@ export function useCustomizerState() {
       ? THEME_DEFAULT_PROFILE_MAP[selectedTheme] || "flat"
       : STYLE_PROFILE_MAP[selectedStyleProfile] || "flat";
   const modeKey: "light" | "dark" = isDarkMode ? "dark" : "light";
+  const isEffectProfile =
+    effectiveProfileKey === "dystopian" || effectiveProfileKey === "regalia";
+
+  const profileDefaults = useMemo(
+    () => PROFILE_STYLE_DEFAULTS[effectiveProfileKey]?.[modeKey] ?? {},
+    [effectiveProfileKey, modeKey],
+  );
 
   const isAccordionActive = useMemo(() => {
-    const profileDefaults =
-      PROFILE_STYLE_DEFAULTS[effectiveProfileKey]?.[modeKey] ?? {};
     return (accordionName: string): boolean => {
       switch (accordionName) {
-        case "borders":
-          return Boolean(profileDefaults.bevelBordersEnabled);
-        case "gradients":
-          return profileDefaults.gradientsEnabled !== false;
-        case "frameEffects":
-          return Boolean(profileDefaults.frameEffectsEnabled);
-        case "textEffects":
+        case "windows":
+          return Boolean(
+            profileDefaults.bevelBordersEnabled ||
+            profileDefaults.frameEffectsEnabled ||
+            profileDefaults.gradientsEnabled !== false,
+          );
+        case "controls":
+          return Boolean(profileDefaults.buttonUppercase ?? isEffectProfile);
+        case "typography":
           return Boolean(profileDefaults.textEffectsEnabled);
-        case "surface":
-          return (
-            effectiveProfileKey === "noir" ||
-            effectiveProfileKey === "dystopian"
+        case "chrome":
+          return Boolean(
+            profileDefaults.tableGridBorders ||
+            profileDefaults.metallicScrollbars ||
+            profileDefaults.appBarGradient,
           );
         default:
           return false;
       }
     };
-  }, [effectiveProfileKey, modeKey]);
-
-  const getProfileHighlightSx = useMemo(
-    () => (profiles: string[]) => {
-      const isSelected = profiles.includes(selectedStyleProfile);
-      return {
-        color: isSelected ? "text.primary" : "text.secondary",
-        fontWeight: isSelected ? 600 : 400,
-        transition: "all 0.2s ease",
-      };
-    },
-    [selectedStyleProfile],
-  );
+  }, [profileDefaults, isEffectProfile]);
 
   const getAccordionSummarySx = useMemo(
     () => (accordionName: string) => (theme: Theme) => {
@@ -235,6 +240,8 @@ export function useCustomizerState() {
     isDarkMode,
     toggleDarkMode,
     resolvedColors,
+    profileDefaults,
+    isEffectProfile,
     hasCustomization,
     tempSliderValues,
     createSliderHandler,
@@ -247,8 +254,6 @@ export function useCustomizerState() {
     cancelReset,
     handleExportJSON,
     handleImportJSON,
-    isAccordionActive,
-    getProfileHighlightSx,
     getAccordionSummarySx,
     resetConfirmOpen,
     snackbar,

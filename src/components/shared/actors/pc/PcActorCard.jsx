@@ -135,7 +135,7 @@ export default function PcActorCard({
   const theme = useTheme();
   const secondary = theme.palette.secondary.main;
   const actorSheetEffectsEnabled = useThemeStore(
-    (s) => s.customization.actorSheetEffectsEnabled,
+    (s) => s.actorSheetEffectsEnabled,
   );
 
   // Owner always has edit access to core data tabs regardless of preview toggle.

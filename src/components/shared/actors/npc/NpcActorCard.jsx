@@ -28,7 +28,7 @@ export default function NpcActorCard({
   const { t } = useTranslate();
   const theme = useTheme();
   const actorSheetEffectsEnabled = useThemeStore(
-    (s) => s.customization.actorSheetEffectsEnabled,
+    (s) => s.actorSheetEffectsEnabled,
   );
 
   const noEffects = actorSheetEffectsEnabled === false;

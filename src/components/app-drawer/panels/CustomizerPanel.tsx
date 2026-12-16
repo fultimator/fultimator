@@ -1,7 +1,11 @@
 import React from "react";
 import {
+  Accordion,
+  AccordionDetails,
+  AccordionSummary,
   Box,
   Button,
+  Chip,
   Divider,
   FormControl,
   InputLabel,
@@ -16,6 +20,7 @@ import {
 import {
   Bookmark as BookmarkIcon,
   BugReport as BugReportIcon,
+  ExpandMore as ExpandMoreIcon,
   FileDownload as FileDownloadIcon,
   FileUpload as FileUploadIcon,
   Palette as PaletteIcon,
@@ -28,19 +33,41 @@ import {
   THEMES_REGISTRY,
   STYLE_PROFILE_MAP,
 } from "../../../themes/themeRegistry";
-import { ColorPickerRow } from "../pickers/ColorPicker";
-import { BordersAccordion } from "../accordions/BordersAccordion";
-import { GradientsAccordion } from "../accordions/GradientsAccordion";
-import { FrameEffectsAccordion } from "../accordions/FrameEffectsAccordion";
-import { TextEffectsAccordion } from "../accordions/TextEffectsAccordion";
-import { SurfaceEffectsAccordion } from "../accordions/SurfaceEffectsAccordion";
+import type { ThemeCustomization } from "../../../themes/themeCustomization";
+import { BevelColorPicker, ColorPickerRow } from "../pickers/ColorPicker";
+import { WindowsPanelsAccordion } from "../accordions/WindowsPanelsAccordion";
+import { ButtonsControlsAccordion } from "../accordions/ButtonsControlsAccordion";
+import { TypographyAccordion } from "../accordions/TypographyAccordion";
+import { TablesChromeAccordion } from "../accordions/TablesChromeAccordion";
 import { ResetConfirmDialog } from "../dialogs/ResetConfirmDialog";
 import { SaveThemeDialog } from "../dialogs/SaveThemeDialog";
+import { ThemeLivePreview } from "./ThemeLivePreview";
 import { useCustomizerState } from "../hooks/useCustomizerState";
+
+const ADVANCED_COLOR_FIELDS: {
+  key: keyof ThemeCustomization;
+  label: string;
+}[] = [
+  { key: "canvasColor", label: "Page Background" },
+  { key: "paperColor", label: "Panel Surface" },
+  { key: "surfaceColor", label: "Gradient Top" },
+  { key: "surfaceDepth", label: "Gradient Bottom" },
+  { key: "textPrimaryColor", label: "Primary Text" },
+  { key: "textSecondaryColor", label: "Secondary Text" },
+  { key: "headingColor", label: "Heading Text" },
+  { key: "dividerColor", label: "Divider" },
+  { key: "errorColor", label: "Error" },
+  { key: "successColor", label: "Success" },
+];
 
 export const CustomizerPanel: React.FC = () => {
   const navigate = useNavigate();
-  const { unsavedChanges, setCustomization } = useThemeStore();
+  const {
+    unsavedChanges,
+    setCustomization,
+    actorSheetEffectsEnabled,
+    setActorSheetEffectsEnabled,
+  } = useThemeStore();
 
   const handleGoToDebugMenu = async () => {
     if (unsavedChanges) {
@@ -59,6 +86,8 @@ export const CustomizerPanel: React.FC = () => {
     isDarkMode,
     toggleDarkMode,
     resolvedColors,
+    profileDefaults,
+    isEffectProfile,
     hasCustomization,
     tempSliderValues,
     createSliderHandler,
@@ -71,9 +100,7 @@ export const CustomizerPanel: React.FC = () => {
     cancelReset,
     handleExportJSON,
     handleImportJSON,
-    getProfileHighlightSx,
     getAccordionSummarySx,
-    isAccordionActive,
     resetConfirmOpen,
     snackbar,
     setSnackbar,
@@ -84,9 +111,31 @@ export const CustomizerPanel: React.FC = () => {
     confirmSaveTheme,
   } = useCustomizerState();
 
+  const advancedOverrideCount = ADVANCED_COLOR_FIELDS.filter(
+    ({ key }) => customization[key] !== null,
+  ).length;
+
+  const accordionProps = {
+    profileDefaults,
+    isEffectProfile,
+    isDarkMode,
+    getAccordionSummarySx,
+    tempSliderValues,
+    createSliderHandler,
+  };
+
   return (
     <>
-      {/* Theme & style profile */}
+      <Box
+        sx={{
+          position: "sticky",
+          top: 0,
+          zIndex: 2,
+        }}
+      >
+        <ThemeLivePreview />
+      </Box>
+
       <Box sx={{ p: 2 }}>
         <Box
           sx={{
@@ -157,12 +206,32 @@ export const CustomizerPanel: React.FC = () => {
               ))}
             </Select>
           </FormControl>
+
+          <Box
+            sx={{
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              pt: 0.5,
+            }}
+          >
+            <Tooltip title="Strip box-shadow, text-shadow, and bevel borders from NPC and player sheet cards">
+              <Typography variant="body2" sx={{ color: "text.primary" }}>
+                Effects on actor sheets
+              </Typography>
+            </Tooltip>
+            <Switch
+              size="small"
+              checked={actorSheetEffectsEnabled}
+              onChange={(e) => setActorSheetEffectsEnabled(e.target.checked)}
+              sx={{ m: 0 }}
+            />
+          </Box>
         </Stack>
       </Box>
 
       <Divider />
 
-      {/* Color overrides */}
       <Box sx={{ p: 2 }}>
         <Typography
           variant="subtitle2"
@@ -197,12 +266,54 @@ export const CustomizerPanel: React.FC = () => {
               onReset={() => handleColorReset(key)}
             />
           ))}
+
+          <Accordion sx={{ mt: 0.5 }}>
+            <AccordionSummary expandIcon={<ExpandMoreIcon />}>
+              <Box
+                sx={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: 1,
+                  width: "100%",
+                }}
+              >
+                <Typography variant="body2" sx={{ fontWeight: 600 }}>
+                  Advanced Colors
+                </Typography>
+                {advancedOverrideCount > 0 && (
+                  <Chip
+                    size="small"
+                    label={advancedOverrideCount}
+                    sx={{ height: 18, fontSize: "0.7rem" }}
+                  />
+                )}
+              </Box>
+            </AccordionSummary>
+            <AccordionDetails sx={{ px: 2, py: 1.5 }}>
+              <Stack spacing={1.25}>
+                {ADVANCED_COLOR_FIELDS.map(({ key, label }) => (
+                  <Box key={key}>
+                    <Typography
+                      variant="caption"
+                      sx={{ display: "block", mb: 0.5 }}
+                    >
+                      {label}
+                    </Typography>
+                    <BevelColorPicker
+                      value={customization[key] as string | null}
+                      onChange={(val) => setCustomization({ [key]: val })}
+                      onReset={() => setCustomization({ [key]: null })}
+                    />
+                  </Box>
+                ))}
+              </Stack>
+            </AccordionDetails>
+          </Accordion>
         </Stack>
       </Box>
 
       <Divider />
 
-      {/* Style effects */}
       <Box sx={{ p: 2 }}>
         <Typography
           variant="subtitle2"
@@ -217,75 +328,19 @@ export const CustomizerPanel: React.FC = () => {
           }}
         >
           <PaletteIcon fontSize="small" />
-          Style Effects
+          Component Styles
         </Typography>
 
         <Stack spacing={0.5}>
-          <BordersAccordion
-            getProfileHighlightSx={getProfileHighlightSx}
-            getAccordionSummarySx={getAccordionSummarySx}
-            isAccordionActive={isAccordionActive}
-            tempSliderValues={tempSliderValues}
-            createSliderHandler={createSliderHandler}
-          />
-          <GradientsAccordion
-            getProfileHighlightSx={getProfileHighlightSx}
-            getAccordionSummarySx={getAccordionSummarySx}
-            isAccordionActive={isAccordionActive}
-            tempSliderValues={tempSliderValues}
-            createSliderHandler={createSliderHandler}
-          />
-          <FrameEffectsAccordion
-            getProfileHighlightSx={getProfileHighlightSx}
-            getAccordionSummarySx={getAccordionSummarySx}
-            isAccordionActive={isAccordionActive}
-            tempSliderValues={tempSliderValues}
-            createSliderHandler={createSliderHandler}
-          />
-          <TextEffectsAccordion
-            getProfileHighlightSx={getProfileHighlightSx}
-            getAccordionSummarySx={getAccordionSummarySx}
-            isAccordionActive={isAccordionActive}
-            tempSliderValues={tempSliderValues}
-            createSliderHandler={createSliderHandler}
-          />
-          <SurfaceEffectsAccordion
-            getProfileHighlightSx={getProfileHighlightSx}
-            getAccordionSummarySx={getAccordionSummarySx}
-            isAccordionActive={isAccordionActive}
-            tempSliderValues={tempSliderValues}
-            createSliderHandler={createSliderHandler}
-          />
+          <WindowsPanelsAccordion {...accordionProps} />
+          <ButtonsControlsAccordion {...accordionProps} />
+          <TypographyAccordion {...accordionProps} />
+          <TablesChromeAccordion {...accordionProps} />
         </Stack>
-
-        <Box
-          sx={{
-            mt: 1.5,
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-          }}
-        >
-          <Tooltip title="Strip box-shadow, text-shadow, and bevel borders from NPC and player sheet cards">
-            <Typography variant="caption" sx={{ color: "text.secondary" }}>
-              Effects on actor sheets
-            </Typography>
-          </Tooltip>
-          <Switch
-            size="small"
-            checked={customization.actorSheetEffectsEnabled !== false}
-            onChange={(e) =>
-              setCustomization({
-                actorSheetEffectsEnabled: e.target.checked ? null : false,
-              })
-            }
-          />
-        </Box>
       </Box>
 
       <Divider />
 
-      {/* Actions */}
       <Box sx={{ p: 2 }}>
         <Stack spacing={1}>
           <Button

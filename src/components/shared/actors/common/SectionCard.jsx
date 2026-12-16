@@ -3,11 +3,11 @@ import { Box, Typography } from "@mui/material";
 
 export default function SectionCard({
   title,
-  actions,
+  actions = undefined,
   children,
   noShadow = false,
-  onHeaderClick,
-  sx,
+  onHeaderClick = undefined,
+  sx = undefined,
 }) {
   return (
     <Box

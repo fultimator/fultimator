@@ -358,6 +358,9 @@ export const STATIC_THEME_COMPONENTS: Components<Theme> = {
       root: {
         textShadow: "var(--fu-text-shadow)",
       },
+      caption: {
+        textShadow: "none",
+      },
     },
   },
   MuiCssBaseline: {

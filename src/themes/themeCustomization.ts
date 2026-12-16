@@ -4,6 +4,11 @@ export interface ThemeCustomization {
   ternaryColor: string | null;
   quaternaryColor: string | null;
   accentColor: string | null;
+  canvasColor: string | null;
+  paperColor: string | null;
+  textSecondaryColor: string | null;
+  errorColor: string | null;
+  successColor: string | null;
 
   panelRadius: number | null;
   controlRadius: number | null;
@@ -41,7 +46,6 @@ export interface ThemeCustomization {
   buttonLetterSpacing: number | null;
   appBarGradient: boolean | null;
   metallicScrollbars: boolean | null;
-  actorSheetEffectsEnabled: boolean | null;
 }
 
 export const PALETTE_COLOR_REFS = [
@@ -108,10 +112,15 @@ export const STYLE_EFFECT_COLOR_FIELDS: (keyof ThemeCustomization)[] = [
   "dividerColor",
   "frameEffectColor",
   "textPrimaryColor",
+  "textSecondaryColor",
   "headingColor",
   "textEffectColor",
   "surfaceColor",
   "surfaceDepth",
+  "canvasColor",
+  "paperColor",
+  "errorColor",
+  "successColor",
 ];
 
 export function resolveCustomizationColors(
@@ -186,7 +195,6 @@ export function sanitizeImportedCustomization(
     "buttonUppercase",
     "appBarGradient",
     "metallicScrollbars",
-    "actorSheetEffectsEnabled",
   ];
 
   for (const key of hexFields) {
@@ -239,6 +247,11 @@ export const DEFAULT_CUSTOMIZATION: ThemeCustomization = {
   ternaryColor: null,
   quaternaryColor: null,
   accentColor: null,
+  canvasColor: null,
+  paperColor: null,
+  textSecondaryColor: null,
+  errorColor: null,
+  successColor: null,
   panelRadius: null,
   controlRadius: null,
   bevelBordersEnabled: null,
@@ -270,7 +283,6 @@ export const DEFAULT_CUSTOMIZATION: ThemeCustomization = {
   buttonLetterSpacing: null,
   appBarGradient: null,
   metallicScrollbars: null,
-  actorSheetEffectsEnabled: null,
 };
 
 export const PROFILE_STYLE_DEFAULTS: Record<

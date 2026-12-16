@@ -63,7 +63,7 @@ export function NpcStats({ npc }) {
   const { t } = useTranslate();
   const theme = useCustomTheme();
   const actorSheetEffectsEnabled = useThemeStore(
-    (s) => s.customization.actorSheetEffectsEnabled,
+    (s) => s.actorSheetEffectsEnabled,
   );
   const useThemedDark =
     theme.mode === "dark" && actorSheetEffectsEnabled !== false;

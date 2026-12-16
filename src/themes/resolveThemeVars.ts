@@ -560,7 +560,7 @@ export function resolveThemeVars({
           ? "#ffffff"
           : mixAlpha(palette.secondary, isDark ? 100 : 95),
       "--fu-input-label-color": isDark
-        ? "rgba(255, 255, 255, 0.78)"
+        ? "rgba(255, 255, 255, 0.88)"
         : mixAlpha(palette.quaternary, 90),
       "--fu-input-label-focused": isDark ? "#ffffff" : palette.primary,
       "--fu-input-label-disabled": isDark

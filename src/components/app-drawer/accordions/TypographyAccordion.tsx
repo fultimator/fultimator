@@ -1,80 +1,63 @@
 import React from "react";
 import {
   Accordion,
-  AccordionSummary,
   AccordionDetails,
-  Divider,
-  Typography,
-  Stack,
+  AccordionSummary,
   FormControl,
   InputLabel,
-  Select,
   MenuItem,
+  Select,
+  Stack,
+  Typography,
 } from "@mui/material";
 import { ExpandMore as ExpandMoreIcon } from "@mui/icons-material";
 import { useThemeStore } from "../../../store/themeStore";
 import { BevelColorPicker } from "../pickers/ColorPicker";
-import { SliderControl, EnableToggle } from "../controls";
+import { EnableToggle, SliderControl } from "../controls";
 import type { AccordionProps } from "./types";
 
-export const TextEffectsAccordion = React.memo(function TextEffectsAccordion({
-  getProfileHighlightSx,
+export const TypographyAccordion = React.memo(function TypographyAccordion({
+  profileDefaults,
   getAccordionSummarySx,
-  isAccordionActive,
   tempSliderValues,
   createSliderHandler,
 }: AccordionProps) {
   const { customization, setCustomization } = useThemeStore();
 
+  const defaultTextFxOn = Boolean(profileDefaults.textEffectsEnabled);
+  const textFxOn = customization.textEffectsEnabled ?? defaultTextFxOn;
+
   return (
     <Accordion>
       <AccordionSummary
         expandIcon={<ExpandMoreIcon />}
-        sx={getAccordionSummarySx("textEffects")}
+        sx={getAccordionSummarySx("typography")}
       >
         <Typography variant="body2" sx={{ fontWeight: 600 }}>
-          Text Effects
+          Typography &amp; Text
         </Typography>
       </AccordionSummary>
       <AccordionDetails sx={{ px: 2, py: 1.5 }}>
         <Stack spacing={1.5}>
-          <Typography variant="caption" sx={{ display: "block", mb: 0.5 }}>
-            Primary Text Color
-          </Typography>
-          <BevelColorPicker
-            value={customization.textPrimaryColor}
-            onChange={(val) => setCustomization({ textPrimaryColor: val })}
-            onReset={() => setCustomization({ textPrimaryColor: null })}
-          />
-
-          <Typography variant="caption" sx={{ display: "block", mb: 0.5 }}>
-            Heading Color
-          </Typography>
-          <BevelColorPicker
-            value={customization.headingColor}
-            onChange={(val) => setCustomization({ headingColor: val })}
-            onReset={() => setCustomization({ headingColor: null })}
-          />
-
-          <Divider sx={{ my: 1 }} />
-
           <EnableToggle
-            label="Enable"
+            label="Text Shadow / Glow"
             enabled={customization.textEffectsEnabled}
-            defaultEnabled={isAccordionActive("textEffects")}
+            defaultEnabled={defaultTextFxOn}
             onChange={(val) => setCustomization({ textEffectsEnabled: val })}
             onReset={() => setCustomization({ textEffectsEnabled: null })}
           />
 
-          {(customization.textEffectsEnabled === true ||
-            (customization.textEffectsEnabled === null &&
-              isAccordionActive("textEffects"))) && (
+          {textFxOn && (
             <>
               <FormControl fullWidth size="small">
-                <InputLabel>Type</InputLabel>
+                <InputLabel>Effect Type</InputLabel>
                 <Select
-                  value={customization.textEffectType ?? "shadow"}
-                  label="Type"
+                  value={
+                    customization.textEffectType ??
+                    profileDefaults.textEffectType ??
+                    "shadow"
+                  }
+                  label="Effect Type"
                   onChange={(e) =>
                     setCustomization({
                       textEffectType: e.target.value as
@@ -89,27 +72,22 @@ export const TextEffectsAccordion = React.memo(function TextEffectsAccordion({
               </FormControl>
 
               <Typography variant="caption" sx={{ display: "block", mb: 0.5 }}>
-                Color
+                Effect Color
               </Typography>
               <BevelColorPicker
                 value={customization.textEffectColor}
-                defaultValue={
-                  isAccordionActive("textEffects") ? "#000000" : null
-                }
+                defaultValue={profileDefaults.textEffectColor ?? null}
                 onChange={(val) => setCustomization({ textEffectColor: val })}
                 onReset={() => setCustomization({ textEffectColor: null })}
               />
 
               <SliderControl
                 label={
-                  <Typography
-                    variant="caption"
-                    sx={getProfileHighlightSx(["Dystopian"])}
-                  >
-                    Intensity: 0-100%
+                  <Typography variant="caption" color="text.secondary">
+                    Effect Intensity: 0-100%
                   </Typography>
                 }
-                value={100}
+                value={profileDefaults.textEffectIntensity ?? 100}
                 customValue={customization.textEffectIntensity}
                 tempValue={tempSliderValues.textEffectIntensity}
                 min={0}

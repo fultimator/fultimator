@@ -48,6 +48,7 @@ interface ThemeStore {
   selectedTheme: ThemeValue;
   selectedStyleProfile: StyleProfileValue;
   isDarkMode: boolean;
+  actorSheetEffectsEnabled: boolean;
   customization: ThemeCustomization;
   customizationByMode: ModeCustomizations;
   drawerOpen: boolean;
@@ -56,6 +57,7 @@ interface ThemeStore {
   setTheme: (theme: ThemeValue) => void;
   setStyleProfile: (profile: StyleProfileValue) => void;
   toggleDarkMode: () => void;
+  setActorSheetEffectsEnabled: (enabled: boolean) => void;
   setCustomization: (patch: Partial<ThemeCustomization>) => void;
   resetCustomization: () => void;
   toggleDrawer: () => void;
@@ -110,6 +112,7 @@ export const useThemeStore = create<ThemeStore>()(
       selectedTheme: legacyThemePrefs.selectedTheme,
       selectedStyleProfile: "ThemeDefault",
       isDarkMode: legacyThemePrefs.isDarkMode,
+      actorSheetEffectsEnabled: false,
       customization: { ...DEFAULT_CUSTOMIZATION },
       customizationByMode: {
         light: { ...DEFAULT_CUSTOMIZATION },
@@ -120,6 +123,8 @@ export const useThemeStore = create<ThemeStore>()(
 
       setTheme: (theme) => set({ selectedTheme: theme }),
       setStyleProfile: (profile) => set({ selectedStyleProfile: profile }),
+      setActorSheetEffectsEnabled: (enabled) =>
+        set({ actorSheetEffectsEnabled: enabled }),
       toggleDarkMode: () =>
         set((s) => {
           const nextDark = !s.isDarkMode;
@@ -165,6 +170,7 @@ export const useThemeStore = create<ThemeStore>()(
         selectedTheme: state.selectedTheme,
         selectedStyleProfile: state.selectedStyleProfile,
         isDarkMode: state.isDarkMode,
+        actorSheetEffectsEnabled: state.actorSheetEffectsEnabled,
         customization: state.customization,
         customizationByMode: state.customizationByMode,
       }),
