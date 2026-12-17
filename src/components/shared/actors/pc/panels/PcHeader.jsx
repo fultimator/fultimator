@@ -107,6 +107,7 @@ export function PcNameBar({
   const { t } = useTranslate();
   const theme = useTheme();
   const primary = theme.palette.primary.main;
+  const stackQuery = `@container (max-width: ${isInteractive ? 720 : 520}px)`;
 
   const [levelInput, setLevelInput] = useState(String(pc.lvl ?? ""));
 
@@ -137,7 +138,7 @@ export function PcNameBar({
       sx={{
         display: "flex",
         alignItems: "stretch",
-        "@container (max-width: 520px)": {
+        [stackQuery]: {
           flexDirection: "column",
         },
       }}
@@ -209,7 +210,7 @@ export function PcNameBar({
           display: "flex",
           alignItems: "center",
           justifyContent: "flex-start",
-          "@container (max-width: 520px)": {
+          [stackQuery]: {
             borderLeft: "none",
             justifyContent: "center",
           },
@@ -222,7 +223,7 @@ export function PcNameBar({
               alignItems: "center",
               gap: { xs: 0.35, sm: 0.75 },
               flexWrap: "nowrap",
-              "@container (max-width: 520px)": {
+              [stackQuery]: {
                 width: "100%",
                 justifyContent: "space-between",
               },

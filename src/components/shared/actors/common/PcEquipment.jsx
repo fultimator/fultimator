@@ -127,10 +127,62 @@ function isTransformingCustomWeapon(item) {
   );
 }
 
+function ProficiencyIcons({ proficiencies, compact = false }) {
+  if (!proficiencies?.length) return null;
+  const size = compact ? { xs: 18, sm: 20 } : { xs: 22, sm: 26 };
+  return (
+    <Box
+      sx={{
+        display: "flex",
+        alignItems: "center",
+        gap: 0.5,
+        mr: compact ? 0.5 : 0,
+      }}
+    >
+      {proficiencies.map(({ key, label, src, enabled }) => (
+        <Tooltip
+          key={key}
+          title={`${label} (${enabled ? "✓" : "✗"})`}
+          enterTouchDelay={0}
+          leaveTouchDelay={2500}
+        >
+          <Box
+            sx={{
+              WebkitTouchCallout: "none",
+              userSelect: "none",
+              display: "inline-flex",
+              alignItems: "center",
+              justifyContent: "center",
+              p: compact ? "1px" : "2px",
+              borderRadius: "6px",
+              bgcolor: enabled ? "rgba(255,255,255,0.16)" : "transparent",
+            }}
+          >
+            <Box
+              component="img"
+              src={src}
+              alt={label}
+              sx={{
+                width: size,
+                height: size,
+                display: "block",
+                objectFit: "contain",
+                opacity: enabled ? 1 : 0.35,
+                filter: enabled ? "none" : "grayscale(100%)",
+              }}
+            />
+          </Box>
+        </Tooltip>
+      ))}
+    </Box>
+  );
+}
+
 // --- Section component (compact variant) ---
 
 function CompactSection({
   group,
+  proficiencies,
   children,
   isEditMode,
   isMainTab,
@@ -163,6 +215,7 @@ function CompactSection({
         >
           {group.label}
         </Typography>
+        <ProficiencyIcons proficiencies={proficiencies} compact />
         {isEditMode && !isMainTab && (
           <Box sx={{ display: "flex", gap: 0.25 }}>
             <Tooltip title={`${t("Add")} ${group.label}`}>
@@ -240,43 +293,7 @@ function FullSectionHeader({
           {label}
         </Typography>
         <Box sx={{ display: "flex", alignItems: "center", gap: 0.75 }}>
-          {proficiencies?.length > 0 && (
-            <Box sx={{ display: "flex", alignItems: "center", gap: 0.5 }}>
-              {proficiencies.map(({ key, label: profLabel, src, enabled }) => (
-                <Tooltip
-                  key={key}
-                  title={`${profLabel} (${enabled ? "✓" : "✗"})`}
-                >
-                  <Box
-                    sx={{
-                      display: "inline-flex",
-                      alignItems: "center",
-                      justifyContent: "center",
-                      p: "2px",
-                      borderRadius: "6px",
-                      bgcolor: enabled
-                        ? "rgba(255,255,255,0.16)"
-                        : "transparent",
-                    }}
-                  >
-                    <Box
-                      component="img"
-                      src={src}
-                      alt={profLabel}
-                      sx={{
-                        width: { xs: 22, sm: 26 },
-                        height: { xs: 22, sm: 26 },
-                        display: "block",
-                        objectFit: "contain",
-                        opacity: enabled ? 1 : 0.35,
-                        filter: enabled ? "none" : "grayscale(100%)",
-                      }}
-                    />
-                  </Box>
-                </Tooltip>
-              ))}
-            </Box>
-          )}
+          <ProficiencyIcons proficiencies={proficiencies} />
           {isEditMode && (
             <Box sx={{ display: "flex", alignItems: "center", gap: 0.5 }}>
               <Tooltip title={t("Add Item")}>
@@ -2620,6 +2637,45 @@ export default function PcEquipment({
 
   // ---- render ----
 
+  const hasMartial = (check) =>
+    (player.classes ?? []).some((cls) =>
+      Boolean(cls.benefits?.martials && check(cls.benefits.martials)),
+    );
+  const weaponProficiencies = [
+    {
+      key: "melee",
+      label: t("Martial Melee Weapons"),
+      src: "/assets/icons/martials/icon_prof-melee.png",
+      enabled: hasMartial((m) => m.melee),
+    },
+    {
+      key: "ranged",
+      label: t("Martial Ranged Weapons"),
+      src: "/assets/icons/martials/icon_prof-ranged.png",
+      enabled: hasMartial((m) => m.ranged),
+    },
+  ];
+  const sectionProficiencies = {
+    weapons: weaponProficiencies,
+    customWeapons: weaponProficiencies,
+    shields: [
+      {
+        key: "shields",
+        label: t("Martial Shields"),
+        src: "/assets/icons/martials/icon_prof-shield.png",
+        enabled: hasMartial((m) => m.shields || m.shield),
+      },
+    ],
+    armor: [
+      {
+        key: "armor",
+        label: t("Martial Armor"),
+        src: "/assets/icons/martials/icon_prof-armor.png",
+        enabled: hasMartial((m) => m.armor),
+      },
+    ],
+  };
+
   if (compact) {
     return (
       <Box sx={{ display: "flex", flexDirection: "column" }}>
@@ -2627,6 +2683,7 @@ export default function PcEquipment({
           <CompactSection
             key={group.key}
             group={group}
+            proficiencies={sectionProficiencies[group.key]}
             isEditMode={canAddItems}
             isMainTab={isMainTab}
             onAdd={() => handleAddNew(group.key)}
@@ -2885,45 +2942,6 @@ export default function PcEquipment({
 
   // ---- full (non-compact) layout ----
   const primary = theme.primary;
-  const hasMartial = (check) =>
-    (player.classes ?? []).some((cls) =>
-      Boolean(cls.benefits?.martials && check(cls.benefits.martials)),
-    );
-  const weaponProficiencies = [
-    {
-      key: "melee",
-      label: t("Martial Melee Weapons"),
-      src: "/assets/icons/martials/icon_prof-melee.png",
-      enabled: hasMartial((m) => m.melee),
-    },
-    {
-      key: "ranged",
-      label: t("Martial Ranged Weapons"),
-      src: "/assets/icons/martials/icon_prof-ranged.png",
-      enabled: hasMartial((m) => m.ranged),
-    },
-  ];
-  const sectionProficiencies = {
-    weapons: weaponProficiencies,
-    customWeapons: weaponProficiencies,
-    shields: [
-      {
-        key: "shields",
-        label: t("Martial Shields"),
-        src: "/assets/icons/martials/icon_prof-shield.png",
-        enabled: hasMartial((m) => m.shields || m.shield),
-      },
-    ],
-    armor: [
-      {
-        key: "armor",
-        label: t("Martial Armor"),
-        src: "/assets/icons/martials/icon_prof-armor.png",
-        enabled: hasMartial((m) => m.armor),
-      },
-    ],
-  };
-
   const body = (
     <Grid container spacing={1} sx={{ p: 0.75, width: "100%" }}>
       {fullSections.map(({ key, label, rows }) => (

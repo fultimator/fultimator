@@ -131,6 +131,9 @@ export function calculateAttribute(
  * @returns {string} Lightened hex color string.
  */
 export function newShade(hexColor, percent) {
+  if (!hexColor.startsWith("#")) {
+    return `color-mix(in srgb, ${hexColor}, #fff ${percent}%)`;
+  }
   const hex = hexColor.replace("#", "");
   const r = parseInt(hex.slice(0, 2), 16);
   const g = parseInt(hex.slice(2, 4), 16);

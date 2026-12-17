@@ -8,6 +8,7 @@ export default function BarShell({
 }) {
   return (
     <Box
+      className="pc-bar-shell"
       sx={{
         minHeight: minHeight ?? 34,
         height: minHeight ? undefined : 34,

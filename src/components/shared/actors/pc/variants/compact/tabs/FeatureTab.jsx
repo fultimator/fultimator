@@ -28,17 +28,9 @@ import ItemRowCard from "/src/components/shared/common/ItemRowCard";
 import CompactSectionHeader from "/src/components/shared/actors/pc/variants/compact/CompactSectionHeader";
 import { useTranslate } from "/src/translation/translate";
 import { useCustomTheme } from "/src/hooks/useCustomTheme";
+import { rollPcSpell } from "/src/components/shared/actors/pc/spells/rollPcSpell";
 import { calculateAttribute } from "/src/libs/playerCalculations";
-import {
-  prepareMagicCheck,
-  rollMagicCheck,
-  processMagicCheck,
-  buildMagicCheckMessage,
-} from "/src/components/app-drawer/panels/chat/domain/magic-checks";
-import {
-  accuracyModifiersFromEffects,
-  outgoingDamageBonusFromEffects,
-} from "/src/components/app-drawer/panels/chat/domain/effect-modifiers";
+import { accuracyModifiersFromEffects } from "/src/components/app-drawer/panels/chat/domain/effect-modifiers";
 import { sendRollMessage, sendDisplayMessage } from "/src/hooks/useRollToChat";
 import SpellDefault from "/src/components/shared/actors/pc/variants/compact/spells/SpellDefault";
 import SpellArcanist from "/src/components/shared/actors/pc/variants/compact/spells/SpellArcanist";
@@ -1519,74 +1511,7 @@ export default function FeatureTab({
   const [mnemoSpellModalOpen, setMnemoSpellModalOpen] = React.useState(false);
   const [editingMnemoSpell, setEditingMnemoSpell] = React.useState(null);
 
-  // ---- spell roll ----
-  const getAttrDie = (attr) => {
-    const keyMap = {
-      dex: "dexterity",
-      ins: "insight",
-      mig: "might",
-      wlp: "willpower",
-    };
-    const full = keyMap[attr] ?? attr;
-    const cfgMap = {
-      dexterity: [["slow", "enraged"], ["dexUp"]],
-      insight: [["dazed", "enraged"], ["insUp"]],
-      might: [["weak", "poisoned"], ["migUp"]],
-      willpower: [["shaken", "poisoned"], ["wlpUp"]],
-    };
-    const [neg, pos] = cfgMap[full] ?? [[], []];
-    return calculateAttribute(
-      player,
-      player?.attributes?.[full]?.base ?? 8,
-      neg,
-      pos,
-      6,
-      12,
-    );
-  };
-
-  const handleRollSpell = (spell) => {
-    if (!spell.isOffensive) return;
-    const acc = spell.accuracy ?? {};
-    const dmg = spell.damage ?? {};
-    const attr1 = acc.attr1 ?? "ins";
-    const attr2 = acc.attr2 ?? "wlp";
-    const damageType = dmg.type ?? "physical";
-    const magicModifiers = player
-      ? accuracyModifiersFromEffects(player, { checkType: "magic" })
-      : [];
-    const damageOutgoingBonus = player
-      ? outgoingDamageBonusFromEffects(player, { range: "spell", damageType })
-      : 0;
-    const intent = prepareMagicCheck(
-      {
-        arg: spell.name || "",
-        name: spell.name || "",
-        attr1,
-        attr2,
-        accuracyBonus: acc.value ?? 0,
-        baseDamage: dmg.value ?? 0,
-        damageType,
-        accuracyDefense: acc.defense ?? "mdef",
-        damageHrZero: dmg.hrZero === true,
-        spellType: spell.spellType,
-      },
-      magicModifiers,
-      { damageOutgoingBonus },
-    );
-    const dieSizes = {
-      primary: getAttrDie(attr1),
-      secondary: getAttrDie(attr2),
-    };
-    const rolls = rollMagicCheck(dieSizes);
-    const result = processMagicCheck(
-      intent,
-      rolls,
-      dieSizes,
-      player?.info?.name || player?.name || "",
-    );
-    sendRollMessage(buildMagicCheckMessage(result));
-  };
+  const handleRollSpell = (spell) => rollPcSpell(player, spell);
 
   // ---- add/edit spell helpers ----
   const getClassSpellTypes = (cls) => {

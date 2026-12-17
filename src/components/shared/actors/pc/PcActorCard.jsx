@@ -203,7 +203,7 @@ export default function PcActorCard({
           gridTemplateColumns: "1fr",
           gridTemplateAreas: `"portrait" "left" "right"`,
           "@container (min-width: 900px)": {
-            gridTemplateColumns: "1fr 1fr",
+            gridTemplateColumns: "minmax(0, 1.25fr) minmax(0, 1fr)",
             gridTemplateAreas: `"left right"`,
           },
         }}

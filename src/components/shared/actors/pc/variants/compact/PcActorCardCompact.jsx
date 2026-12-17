@@ -192,7 +192,7 @@ export default function PcActorCardCompact({
         nameError={nameError}
       />
 
-      <PcCompactResources {...sharedProps} />
+      <PcCompactResources {...sharedProps} canAdjust={ownerEditMode} />
       <PcCompactStats {...sharedProps} updateMaxStats={updateMaxStats} />
       <PcCompactAffinities {...sharedProps} />
       <Box sx={{ p: 0, borderBottom: 1, borderColor: "divider" }}>
@@ -294,6 +294,7 @@ export default function PcActorCardCompact({
 
         <TabPanel value={tab} index={0}>
           <MainTab
+            onNavigate={setTab}
             player={player}
             setPlayer={setPlayer}
             isEditMode={ownerEditMode}

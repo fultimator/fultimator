@@ -342,9 +342,6 @@ export default function PlayerBonds({
               "@container (min-width: 340px)": {
                 gridTemplateColumns: "repeat(2, 1fr)",
               },
-              "@container (min-width: 500px)": {
-                gridTemplateColumns: "repeat(3, 1fr)",
-              },
             }}
           >
             {visibleBonds.map((bond) => (
@@ -403,10 +400,7 @@ export default function PlayerBonds({
           sx={{ p: 0.75, flex: 1, minWidth: 0, width: "100%" }}
         >
           {visibleBonds.map((bond) => (
-            <Grid
-              key={bond.originalIndex}
-              size={{ xs: 12, sm: 12, md: 6, lg: 4 }}
-            >
+            <Grid key={bond.originalIndex} size={{ xs: 12, sm: 12, md: 6 }}>
               <BondCard
                 bond={bond}
                 isEditMode={isEditMode}
@@ -418,7 +412,7 @@ export default function PlayerBonds({
             </Grid>
           ))}
           {isEditMode && bonds.length < 6 && (
-            <Grid size={{ xs: 12, sm: 12, md: 6, lg: 4 }}>
+            <Grid size={{ xs: 12, sm: 12, md: 6 }}>
               <Card
                 onClick={openAddBond}
                 sx={{

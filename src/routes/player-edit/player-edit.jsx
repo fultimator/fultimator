@@ -11,11 +11,7 @@ import PlayerActionsMenu from "../../components/shared/actors/pc/PlayerActionsMe
 import { useDatabase } from "../../hooks/useDatabase";
 import { useAppDrawerStore } from "../../store/appDrawerStore";
 import { useChatMessagesStore } from "../../store/chatMessagesStore";
-import { useThemeStore } from "../../store/themeStore";
-import {
-  TAB_RAIL_WIDTH,
-  APP_DRAWER_WIDTH,
-} from "../../components/app-drawer/constants";
+import {} from "../../components/app-drawer/constants";
 import {
   useDrawerScrollTop,
   useDrawerSave,
@@ -35,7 +31,6 @@ import {
   Grid,
   Tooltip,
   Typography,
-  Fab,
   Paper,
   BottomNavigation,
   BottomNavigationAction,
@@ -72,7 +67,6 @@ import {
   BugReport,
   Save,
   Info,
-  KeyboardArrowUp,
   FullscreenTwoTone,
   FullscreenExitTwoTone,
   Download,
@@ -141,7 +135,6 @@ export default function PlayerEdit() {
   const secondary = theme.palette.secondary.main;
   const ternary = theme.palette.ternary.main;
   const isSmallScreen = useMediaQuery("(max-width: 899px)");
-  const isDesktop = useMediaQuery("(min-width: 769px)");
   const location = useLocation();
 
   const [isSpecialSkillsModalOpen, setIsSpecialSkillsModalOpen] =
@@ -226,7 +219,6 @@ export default function PlayerEdit() {
   const setChatActorDocOverride = useAppDrawerStore(
     (s) => s.setChatActorDocOverride,
   );
-  const appDrawerOpen = useThemeStore((s) => s.drawerOpen);
   const bottomNavRef = useDrawerBottomInset();
   const [savedSnackbarOpen, setSavedSnackbarOpen] = useState(false);
   const [saveErrorSnackbarOpen, setSaveErrorSnackbarOpen] = useState(false);
@@ -1642,48 +1634,6 @@ export default function PlayerEdit() {
           </Box>
         </Paper>
       )}
-      <Box
-        sx={{
-          position: "fixed",
-          bottom: isSmallScreen ? 72 : 16,
-          right: appDrawerOpen
-            ? APP_DRAWER_WIDTH + 16
-            : isDesktop
-              ? TAB_RAIL_WIDTH + 16
-              : 16,
-          transition: "right 0.3s ease",
-          zIndex: 1200,
-          display: "flex",
-          flexDirection: "column-reverse",
-          alignItems: "center",
-          gap: 1,
-        }}
-      >
-        {!isSmallScreen && isUpdated && isOwner && (
-          <Tooltip title={t("Save")} placement="left">
-            <Fab
-              color="primary"
-              aria-label="save"
-              onClick={handleSave}
-              size="medium"
-            >
-              <Save fontSize="medium" />
-            </Fab>
-          </Tooltip>
-        )}
-
-        {showScrollTop && (
-          <Tooltip title={t("Scroll to top")} placement="left">
-            <Fab
-              size="medium"
-              color="primary"
-              onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-            >
-              <KeyboardArrowUp fontSize="medium" />
-            </Fab>
-          </Tooltip>
-        )}
-      </Box>
       <Dialog
         open={levelUpDialogOpen}
         onClose={() => {

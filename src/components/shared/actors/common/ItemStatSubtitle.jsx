@@ -36,55 +36,61 @@ export default function ItemStatSubtitle({ item }) {
         : null;
     const stats = (
       <Typography
+        component="div"
         sx={{
+          display: "flex",
+          flexWrap: "wrap",
+          columnGap: "0.5em",
           fontSize: "0.9rem",
           color: "text.secondary",
           lineHeight: 1.3,
           fontWeight: "bold",
         }}
       >
-        <OpenBracket />
-        {`${attributes[attr1]?.shortcaps ?? "DEX"}+${attributes[attr2]?.shortcaps ?? "MIG"}`}
-        <CloseBracket />
-        {prec !== 0 ? (prec > 0 ? "+" : "") + prec : ""}
-        {"  "}
-        <OpenBracket />
-        {t("HR")}
-        {dmgVal >= 0 ? "+" : ""}
-        {dmgVal}
-        <CloseBracket /> {types[dmgType]?.long ?? types.physical.long}
+        <Box component="span" sx={{ whiteSpace: "nowrap" }}>
+          <OpenBracket />
+          {`${attributes[attr1]?.shortcaps ?? "DEX"}+${attributes[attr2]?.shortcaps ?? "MIG"}`}
+          <CloseBracket />
+          {prec !== 0 ? (prec > 0 ? "+" : "") + prec : ""}
+        </Box>
+        <Box component="span">
+          <OpenBracket />
+          {t("HR")}
+          {dmgVal >= 0 ? "+" : ""}
+          {dmgVal}
+          <CloseBracket /> {types[dmgType]?.long ?? types.physical.long}
+        </Box>
       </Typography>
     );
     const category = item.category ? t(item.category) : null;
     if (!handedness && !category) return stats;
     return (
-      <Box sx={{ display: "flex", alignItems: "baseline", minWidth: 0 }}>
-        <Box sx={{ flex: "0 1 auto", minWidth: 0 }}>{stats}</Box>
+      <Box sx={{ minWidth: 0 }}>
+        {stats}
         <Typography
-          component="span"
-          noWrap
+          component="div"
           sx={{
-            minWidth: 0,
-            fontSize: "0.9rem",
+            display: "flex",
+            flexWrap: "wrap",
+            alignItems: "center",
+            columnGap: 0.75,
+            mt: "2px",
+            fontSize: "0.82rem",
             color: "text.secondary",
             lineHeight: 1.3,
-            fontWeight: "bold",
           }}
         >
           {handedness && (
             <>
-              <Box component="span" sx={{ pl: 0.75 }}>
-                <ThemedDiamond />
-              </Box>
               <Box
                 component="span"
-                sx={{ pl: 0.75, display: { xs: "inline", sm: "none" } }}
+                sx={{ display: { xs: "inline", sm: "none" } }}
               >
                 {handedness.short}
               </Box>
               <Box
                 component="span"
-                sx={{ pl: 0.75, display: { xs: "none", sm: "inline" } }}
+                sx={{ display: { xs: "none", sm: "inline" } }}
               >
                 {handedness.full}
               </Box>
@@ -93,14 +99,14 @@ export default function ItemStatSubtitle({ item }) {
           {category && (
             <Box
               component="span"
-              sx={{ display: { xs: "none", sm: "inline" } }}
+              sx={{
+                display: { xs: "none", sm: "inline-flex" },
+                alignItems: "center",
+                columnGap: 0.75,
+              }}
             >
-              <Box component="span" sx={{ pl: 0.75 }}>
-                <ThemedDiamond />
-              </Box>
-              <Box component="span" sx={{ pl: 0.75 }}>
-                {category}
-              </Box>
+              {handedness && <ThemedDiamond />}
+              <span>{category}</span>
             </Box>
           )}
         </Typography>

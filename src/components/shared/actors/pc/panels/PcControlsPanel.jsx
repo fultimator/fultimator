@@ -1,5 +1,12 @@
 import { useState } from "react";
-import { Box, Typography, IconButton, InputBase, Tooltip } from "@mui/material";
+import {
+  Box,
+  ButtonBase,
+  Typography,
+  IconButton,
+  InputBase,
+  Tooltip,
+} from "@mui/material";
 import SectionCard from "/src/components/shared/actors/common/SectionCard";
 import { Remove, Add } from "@mui/icons-material";
 import { useTheme } from "@mui/material/styles";
@@ -353,6 +360,7 @@ function ResourceCell({
   steps = [],
   tooltip,
   isInteractive = false,
+  showControls = isInteractive,
   barClickable = isInteractive,
   onBarClick,
 }) {
@@ -374,7 +382,7 @@ function ResourceCell({
         onClick={onBarClick}
         tooltip={tooltip}
       />
-      {isInteractive && <DeltaControls onApply={onApply} steps={steps} />}
+      {showControls && <DeltaControls onApply={onApply} steps={steps} />}
     </Box>
   );
 }
@@ -387,6 +395,7 @@ function FpCell({
   onBarClick,
   tooltip,
   isInteractive = false,
+  showControls = isInteractive,
   barClickable = isInteractive,
 }) {
   const { t } = useTranslate();
@@ -519,7 +528,7 @@ function FpCell({
           </Box>
         </BarShell>
       </Box>
-      {isInteractive && <DeltaControls onApply={onApply} steps={[1, 2, 3]} />}
+      {showControls && <DeltaControls onApply={onApply} steps={[1, 2, 3]} />}
     </Box>
   );
 }
@@ -531,6 +540,7 @@ function IpCell({
   onBarClick,
   tooltip,
   isInteractive = false,
+  showControls = isInteractive,
   barClickable = isInteractive,
 }) {
   const { t } = useTranslate();
@@ -643,7 +653,7 @@ function IpCell({
           </Box>
         </BarShell>
       </Box>
-      {isInteractive && <DeltaControls onApply={onApply} steps={[1, 2, 3]} />}
+      {showControls && <DeltaControls onApply={onApply} steps={[1, 2, 3]} />}
     </Box>
   );
 }
@@ -723,10 +733,89 @@ function ZenitRow({
   );
 }
 
+function CompactResourceStrip({ items, openKey, expandable, onSelect }) {
+  const { shellBorder, trackBg } = useBarShell();
+  return (
+    <Box
+      sx={{
+        display: "grid",
+        gridTemplateColumns: "repeat(4, minmax(0, 1fr))",
+        gap: "3px",
+        p: "4px",
+        "@container (max-width: 480px)": {
+          gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
+        },
+      }}
+    >
+      {items.map(({ key, label, Icon, text, pct, color, onClick }) => (
+        <ButtonBase
+          key={key}
+          disabled={!onClick && !expandable}
+          aria-expanded={expandable ? openKey === key : undefined}
+          onClick={expandable ? () => onSelect(key) : onClick}
+          sx={{
+            minWidth: 0,
+            height: { xs: 36, sm: 30 },
+            alignItems: "stretch",
+            border: "1px solid",
+            borderColor: openKey === key ? color : shellBorder,
+            fontFamily: "Antonio",
+            fontWeight: "bold",
+            fontSize: "0.9rem",
+          }}
+        >
+          <Box
+            component="span"
+            sx={{
+              display: "flex",
+              alignItems: "center",
+              gap: "3px",
+              px: "5px",
+              textTransform: "uppercase",
+            }}
+          >
+            <Icon size="1.3em" />
+            {label}
+          </Box>
+          <Box
+            component="span"
+            sx={{
+              flex: 1,
+              minWidth: 0,
+              position: "relative",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              bgcolor: trackBg,
+              color: "#fff",
+              whiteSpace: "nowrap",
+            }}
+          >
+            <Box
+              component="span"
+              sx={{
+                position: "absolute",
+                inset: 0,
+                right: `${100 - pct}%`,
+                bgcolor: color,
+                transition: (t) => t.transitions.create("right"),
+              }}
+            />
+            <Box component="span" sx={{ position: "relative" }}>
+              {text}
+            </Box>
+          </Box>
+        </ButtonBase>
+      ))}
+    </Box>
+  );
+}
+
 export default function PcControlsPanel({
   pc,
   isInteractive = false,
   canAdjust = false,
+  compact = false,
   onUpdate,
 }) {
   const canOpen = isInteractive || (canAdjust && !!onUpdate);
@@ -1014,18 +1103,72 @@ export default function PcControlsPanel({
     breakdown: [],
   };
 
+  const [openControls, setOpenControls] = useState(null);
+  const gridColumns = isMobile || compact ? "1fr" : "1fr 1fr";
+  const gridGap = compact ? "3px" : 1;
+  const expandedKey = compact && isInteractive ? openControls : null;
+  const controlsVisible = (key) =>
+    isInteractive && (!compact || expandedKey === key);
+  const withToggle = (key, cell) =>
+    !compact || expandedKey === key ? cell : null;
+  const statItem = (key, label, Icon, color) => {
+    const { current, max } = pc.stats[key];
+    return {
+      key,
+      label,
+      Icon,
+      color,
+      text: `${current}/${max}`,
+      pct: max > 0 ? Math.max(0, Math.min(100, (current / max) * 100)) : 0,
+      onClick: canOpen ? () => openResourceDialog(key) : undefined,
+    };
+  };
+  const stripItems = compact
+    ? [
+        statItem("hp", t("HP"), HpResourceIcon, theme.palette.error.main),
+        statItem("mp", t("MP"), MpResourceIcon, theme.palette.info.main),
+        statItem("ip", t("IP"), IpResourceIcon, theme.palette.success.main),
+        {
+          key: "fp",
+          label: t("FP"),
+          Icon: FpResourceIcon,
+          color: theme.palette.primary.main,
+          text: pc.info.fabulapoints ?? 0,
+          pct: 100,
+          onClick: canOpen ? openFpDialog : undefined,
+        },
+      ]
+    : [];
+  const Root = compact ? Box : SectionCard;
+  const rootProps = compact
+    ? {
+        sx: {
+          containerType: "inline-size",
+          "& .pc-bar-shell": { height: 28, minHeight: 28 },
+        },
+      }
+    : {
+        title: t("Resources"),
+        sx: { mb: 1.5, containerType: "inline-size" },
+      };
+
   return (
-    <SectionCard
-      title={t("Resources")}
-      sx={{ mb: 1.5, containerType: "inline-size" }}
-    >
+    <Root {...rootProps}>
+      {compact && (
+        <CompactResourceStrip
+          items={stripItems}
+          openKey={expandedKey}
+          expandable={isInteractive}
+          onSelect={(key) => setOpenControls((v) => (v === key ? null : key))}
+        />
+      )}
       <Box
         sx={{
-          p: 1,
-          "@container (max-width: 420px)": { p: "6px" },
-          display: "flex",
+          p: compact ? "0 4px 4px" : 1,
+          "@container (max-width: 420px)": { p: compact ? "0 4px 4px" : "6px" },
+          display: compact && !expandedKey ? "none" : "flex",
           flexDirection: "column",
-          gap: 1,
+          gap: gridGap,
           minWidth: 0,
           overflow: "hidden",
         }}
@@ -1033,79 +1176,97 @@ export default function PcControlsPanel({
         <Box
           sx={{
             display: "grid",
-            gridTemplateColumns: isMobile ? "1fr" : "1fr 1fr",
-            gap: 1,
+            gridTemplateColumns: gridColumns,
+            gap: gridGap,
             "@container (max-width: 420px)": { gridTemplateColumns: "1fr" },
           }}
         >
-          <ResourceCell
-            label={t("HP")}
-            Icon={HpResourceIcon}
-            value={pc.stats.hp.current}
-            max={pc.stats.hp.max}
-            color1={hpColor1}
-            color2={theme.palette.error.main}
-            crisis
-            crisisTooltip={t("Set to Crisis")}
-            onSetCrisis={isInteractive ? setHpToCrisis : undefined}
-            onApply={applyStat("hp")}
-            steps={[1, 5, 10, 20]}
-            tooltip={hpTooltip}
-            isInteractive={isInteractive}
-            barClickable={canOpen}
-            onBarClick={() => openResourceDialog("hp")}
-          />
-          <ResourceCell
-            label={t("MP")}
-            Icon={MpResourceIcon}
-            value={pc.stats.mp.current}
-            max={pc.stats.mp.max}
-            color1={mpColor1}
-            color2={theme.palette.info.main}
-            onApply={applyStat("mp")}
-            steps={[1, 5, 10, 20]}
-            tooltip={mpTooltip}
-            isInteractive={isInteractive}
-            barClickable={canOpen}
-            onBarClick={() => openResourceDialog("mp")}
-          />
+          {withToggle(
+            "hp",
+            <ResourceCell
+              label={t("HP")}
+              Icon={HpResourceIcon}
+              value={pc.stats.hp.current}
+              max={pc.stats.hp.max}
+              color1={hpColor1}
+              color2={theme.palette.error.main}
+              crisis
+              crisisTooltip={t("Set to Crisis")}
+              onSetCrisis={isInteractive ? setHpToCrisis : undefined}
+              onApply={applyStat("hp")}
+              steps={[1, 5, 10, 20]}
+              tooltip={hpTooltip}
+              isInteractive={isInteractive}
+              showControls={controlsVisible("hp")}
+              barClickable={canOpen}
+              onBarClick={() => openResourceDialog("hp")}
+            />,
+          )}
+          {withToggle(
+            "mp",
+            <ResourceCell
+              label={t("MP")}
+              Icon={MpResourceIcon}
+              value={pc.stats.mp.current}
+              max={pc.stats.mp.max}
+              color1={mpColor1}
+              color2={theme.palette.info.main}
+              onApply={applyStat("mp")}
+              steps={[1, 5, 10, 20]}
+              tooltip={mpTooltip}
+              isInteractive={isInteractive}
+              showControls={controlsVisible("mp")}
+              barClickable={canOpen}
+              onBarClick={() => openResourceDialog("mp")}
+            />,
+          )}
         </Box>
 
         <Box
           sx={{
             display: "grid",
-            gridTemplateColumns: isMobile ? "1fr" : "1fr 1fr",
-            gap: 1,
+            gridTemplateColumns: gridColumns,
+            gap: gridGap,
             "@container (max-width: 420px)": { gridTemplateColumns: "1fr" },
           }}
         >
-          <IpCell
-            value={pc.stats.ip.current}
-            max={pc.stats.ip.max}
-            onApply={applyStat("ip")}
-            tooltip={ipTooltip}
-            isInteractive={isInteractive}
-            barClickable={canOpen}
-            onBarClick={() => openResourceDialog("ip")}
-          />
-          <FpCell
-            value={pc.info.fabulapoints ?? 0}
-            onApply={applyFp}
-            onBarClick={openFpDialog}
-            tooltip={fpTooltip}
-            isInteractive={isInteractive}
-            barClickable={canOpen}
-          />
+          {withToggle(
+            "ip",
+            <IpCell
+              value={pc.stats.ip.current}
+              max={pc.stats.ip.max}
+              onApply={applyStat("ip")}
+              tooltip={ipTooltip}
+              isInteractive={isInteractive}
+              showControls={controlsVisible("ip")}
+              barClickable={canOpen}
+              onBarClick={() => openResourceDialog("ip")}
+            />,
+          )}
+          {withToggle(
+            "fp",
+            <FpCell
+              value={pc.info.fabulapoints ?? 0}
+              onApply={applyFp}
+              onBarClick={openFpDialog}
+              tooltip={fpTooltip}
+              isInteractive={isInteractive}
+              showControls={controlsVisible("fp")}
+              barClickable={canOpen}
+            />,
+          )}
         </Box>
 
-        <ZenitRow
-          value={pc.info.zenit ?? 0}
-          onApply={applyZenit}
-          onBarClick={openZenitDialog}
-          tooltip={zenitTooltip}
-          isInteractive={isInteractive}
-          barClickable={canOpen}
-        />
+        {!compact && (
+          <ZenitRow
+            value={pc.info.zenit ?? 0}
+            onApply={applyZenit}
+            onBarClick={openZenitDialog}
+            tooltip={zenitTooltip}
+            isInteractive={isInteractive}
+            barClickable={canOpen}
+          />
+        )}
       </Box>
       {resourceDialog && (
         <EditResourcesModal
@@ -1174,6 +1335,6 @@ export default function PcControlsPanel({
           onApply={applyZenitDialogChange}
         />
       )}
-    </SectionCard>
+    </Root>
   );
 }
