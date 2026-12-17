@@ -1,18 +1,19 @@
+import { selectedToggleSx } from "../../components/common/selectedToggleSx";
 import {
+  addDoc,
+  deleteDoc,
+  doc,
+  useAuthState,
+  auth,
   query,
   orderBy,
   limit,
   collection,
   where,
-  doc,
-  addDoc,
-  deleteDoc,
   startAfter,
-} from "firebase/firestore";
-import { useAuthState } from "react-firebase-hooks/auth";
-
-import { firestore } from "../../firebase";
-import { auth } from "../../firebase";
+  useCollectionData as useCollectionDataCloud,
+  firestore as cloudFirestore,
+} from "@platform/cloud";
 
 import {
   IconButton,
@@ -22,7 +23,6 @@ import {
   Grid,
   Snackbar,
   Paper,
-  TextField,
   Slider,
   Avatar,
   Button,
@@ -31,62 +31,128 @@ import {
   Select,
   MenuItem,
   CircularProgress,
+  Fab,
+  Chip,
+  Box,
+  ButtonBase,
+  useMediaQuery,
+  Divider,
 } from "@mui/material";
 import Layout from "../../components/Layout";
+import AppBarSearch from "../../components/appbar/AppBarSearch";
 import { SignIn } from "../../components/auth";
-import NpcPretty from "../../components/npc/Pretty";
-// import NpcUgly from "../../components/npc/Ugly";
+import NpcActorCard from "../../components/shared/actors/npc/NpcActorCard";
 import {
   ArrowRight,
   ArrowLeft,
-  Search,
+  Cloud as CloudIcon,
   ContentCopy,
   Share,
   Download,
   Report,
+  KeyboardArrowUp,
+  DeleteSweep,
+  ViewList,
+  UnfoldLess,
+  UnfoldMore,
 } from "@mui/icons-material";
-import { useCollectionData } from "react-firebase-hooks/firestore";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useNavigate } from "react-router";
 
-import allToken from "../icons/All-token.webp";
-import beastToken from "../icons/Beast-token.webp";
-import constructToken from "../icons/Construct-token.webp";
-import demonToken from "../icons/Demon-token.webp";
-import elementalToken from "../icons/Elemental-token.webp";
-import humanToken from "../icons/Human-token.webp";
-import monsterToken from "../icons/Monster-token.webp";
-import plantToken from "../icons/Plant-token.webp";
-import undeadToken from "../icons/Undead-token.webp";
+import allToken from "/images/routes/icons/species/All-token.webp";
+import beastToken from "/images/routes/icons/species/Beast-token.webp";
+import constructToken from "/images/routes/icons/species/Construct-token.webp";
+import demonToken from "/images/routes/icons/species/Demon-token.webp";
+import elementalToken from "/images/routes/icons/species/Elemental-token.webp";
+import humanToken from "/images/routes/icons/species/Human-token.webp";
+import monsterToken from "/images/routes/icons/species/Monster-token.webp";
+import plantToken from "/images/routes/icons/species/Plant-token.webp";
+import undeadToken from "/images/routes/icons/species/Undead-token.webp";
 import useDownloadImage from "../../hooks/useDownloadImage";
+import { usePersistentState } from "../../hooks/usePersistentState";
+import MasonryCard from "../npc-gallery/listPreview/MasonryCard";
+import MobileListBar from "../npc-gallery/listPreview/MobileListBar";
+import PreviewWidthToggle from "../npc-gallery/listPreview/PreviewWidthToggle";
+import NpcListDrawer from "../npc-gallery/NpcListDrawer";
+import { scrollToCardId } from "../npc-gallery/listPreview/utils";
+import {
+  MASONRY_WIDTHS,
+  MOBILE_LIST_BAR_HEIGHT,
+  SIDEBAR_WIDTH,
+} from "../npc-gallery/listPreview/constants";
+import { useAppBarTop } from "../npc-gallery/listPreview/useAppBarTop";
+import { useDockedBarInset } from "../../hooks/useDockedBarInset";
+import MasonryColumns from "../../components/common/MasonryColumns";
 import Export from "../../components/Export";
+import {
+  NPC_CURRENT_SCHEMA_VERSION,
+  applyNpcPostLoadTransforms,
+} from "../../libs/actor";
 import { useTranslate, languageOptions } from "../../translation/translate";
 
 import ReportContentDialog from "../../components/appbar/ReportContentDialog";
+
+const TOOL_BUTTON_SX = {
+  width: 36,
+  height: 36,
+  border: 1,
+  borderColor: "divider",
+  borderRadius: 1,
+};
+
+const COMPACT_PAGE_BUTTON_SX = {
+  minWidth: 0,
+  px: { xs: 1, sm: 1.5 },
+  fontSize: { xs: 0, sm: "inherit" },
+  "& .MuiButton-startIcon, & .MuiButton-endIcon": {
+    mx: { xs: 0, sm: undefined },
+  },
+};
 
 export default function NpcCompedium() {
   const { t } = useTranslate();
   const [user, loading] = useAuthState(auth);
 
   return (
-    <Layout>
-      {loading && <Skeleton />}
-
-      {!loading && !user && (
-        <>
-          <Typography sx={{ my: 1 }}>
-            {t("You have to be logged in to access this feature")}
-          </Typography>
-          <SignIn />
-        </>
-      )}
-
-      {user && <Personal user={user} />}
+    <Layout fullWidth>
+      <Box sx={{ px: { xs: 2, md: 3 } }}>
+        {loading && <Skeleton />}
+        {!loading && !user && (
+          <Paper
+            elevation={3}
+            sx={{
+              p: 2,
+              mb: 2,
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              gap: 2,
+              flexWrap: "wrap",
+            }}
+          >
+            <CloudIcon color="primary" />
+            <Typography
+              variant="body2"
+              sx={{
+                color: "text.primary",
+                flex: 1,
+                minWidth: 200,
+              }}
+            >
+              {t("You have to be logged in to access this feature")}
+            </Typography>
+            <SignIn />
+          </Paper>
+        )}
+        {user && <Personal user={user} />}
+      </Box>
     </Layout>
   );
 }
 
 function Personal({ user }) {
   const { t } = useTranslate();
+  const navigate = useNavigate();
 
   const [openReportDialog, setOpenReportDialog] = useState(false);
   const [selectedReportNpc, setSelectedReportNpc] = useState({
@@ -94,21 +160,91 @@ function Personal({ user }) {
     name: "",
     author: "",
   });
-  const [collapse, setCollapse] = useState(true);
+  const [showScrollTop, setShowScrollTop] = useState(false);
+  useEffect(() => {
+    const onScroll = () => setShowScrollTop(window.scrollY > 300);
+    window.addEventListener("scroll", onScroll);
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  const [collapse, setCollapse] = usePersistentState(
+    "npcCompendium.collapse",
+    true,
+  );
+
+  const desktop = useMediaQuery("(min-width: 900px)");
+  const appBarHeight = useAppBarTop();
+  const dockedBarInset = useDockedBarInset();
+  const [listDrawerOpen, setListDrawerOpen] = useState(false);
+  const [sidebarOpen, setSidebarOpen] = usePersistentState(
+    "npcCompendium.sidebar",
+    false,
+  );
+  const [highlightId, setHighlightId] = useState(null);
+  const [masonrySize, setMasonrySize] = usePersistentState(
+    "masonry.size",
+    "phone",
+  );
+  const sidebarShifts = desktop && sidebarOpen;
+  const focusCard = (id) => {
+    scrollToCardId(id);
+    setHighlightId(id);
+  };
+  const toolbarRef = useRef(null);
+  const [toolbarBottom, setToolbarBottom] = useState(appBarHeight + 16);
+  useEffect(() => {
+    const el = toolbarRef.current;
+    if (!el || !desktop) return undefined;
+    const update = () => setToolbarBottom(appBarHeight + el.offsetHeight + 4);
+    update();
+    const observer = new window.ResizeObserver(update);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [desktop, appBarHeight]);
+  const contentRef = useRef(null);
+  const toolbarPaperRef = useRef(null);
+  const [contentBox, setContentBox] = useState(null);
+  useEffect(() => {
+    const content = contentRef.current;
+    const paper = toolbarPaperRef.current;
+    if (!content || !paper || !desktop) return undefined;
+    const update = () => {
+      const c = content.getBoundingClientRect();
+      const p = paper.getBoundingClientRect();
+      const left = Math.round(c.left - p.left);
+      const width = Math.round(c.width);
+      setContentBox((prev) =>
+        prev && prev.left === left && prev.width === width
+          ? prev
+          : { left, width },
+      );
+    };
+    update();
+    const observer = new window.ResizeObserver(update);
+    observer.observe(content);
+    observer.observe(paper);
+    content.addEventListener("transitionend", update);
+    window.addEventListener("resize", update);
+    return () => {
+      observer.disconnect();
+      content.removeEventListener("transitionend", update);
+      window.removeEventListener("resize", update);
+    };
+  }, [desktop]);
+  const cardScrollMargin = desktop
+    ? toolbarBottom
+    : appBarHeight + MOBILE_LIST_BAR_HEIGHT + 8;
   const [lastItem, setLastItem] = useState(undefined);
   const [prevLastItem, setPrevLastItem] = useState([]);
-  const personalRef = collection(firestore, "npc-personal");
+  const personalRef = useMemo(
+    () => collection(cloudFirestore, "npc-personal"),
+    [],
+  );
   const [selectedType, setSelectedType] = useState("All");
   const [name, setName] = useState("");
   const [rank, setRank] = useState("");
   const [language, setLanguage] = useState("en");
   const [levels, setLevels] = useState([5, 60]);
-
-  /*
-  useEffect(() => {
-    console.log("User ID: ", user.uid);
-  }, []);
-  */
 
   const [searchParams, setSearchParams] = useState({
     type: "All",
@@ -118,55 +254,92 @@ function Personal({ user }) {
     language: "en",
   });
 
-  console.log(searchParams);
+  const personalQuery = useMemo(() => {
+    const constraints = [where("published", "==", true)];
 
-  const constraints = [where("published", "==", true)];
-
-  if (searchParams.level[0] !== 5 || searchParams.level[1] !== 60) {
-    constraints.push(where("lvl", ">=", searchParams.level[0]));
-    constraints.push(where("lvl", "<=", searchParams.level[1]));
-    constraints.push(orderBy("lvl", "asc"));
-  }
-
-  if (searchParams.name !== "") {
-    constraints.push(
-      where("searchString", "array-contains-any", [
-        ...searchParams.name
-          .replace(/[\W_]+/g, " ")
-          .toLowerCase()
-          .split(" "),
-      ])
-    );
-  }
-
-  if (searchParams.rank !== "") {
-    constraints.push(where("rank", "==", searchParams.rank));
-  }
-
-  if (searchParams.type !== "All") {
-    constraints.push(where("species", "==", searchParams.type));
-  }
-
-  constraints.push(where("language", "==", searchParams.language));
-
-  constraints.push(orderBy("publishedAt", "desc"));
-
-  if (lastItem) {
     if (searchParams.level[0] !== 5 || searchParams.level[1] !== 60) {
-      constraints.push(startAfter(lastItem.lvl, lastItem.publishedAt));
-    } else {
-      constraints.push(startAfter(lastItem.publishedAt));
+      constraints.push(where("lvl", ">=", searchParams.level[0]));
+      constraints.push(where("lvl", "<=", searchParams.level[1]));
+      constraints.push(orderBy("lvl", "asc"));
     }
-  }
 
-  constraints.push(limit(6));
+    if (searchParams.name !== "") {
+      constraints.push(
+        where("searchString", "array-contains-any", [
+          ...searchParams.name
+            .replace(/[\W_]+/g, " ")
+            .toLowerCase()
+            .split(" "),
+        ]),
+      );
+    }
 
-  const personalQuery = query(personalRef, ...constraints);
-  const [personalList, loading, err] = useCollectionData(personalQuery);
+    if (searchParams.rank !== "") {
+      constraints.push(where("rank", "==", searchParams.rank));
+    }
+
+    if (searchParams.type !== "All") {
+      constraints.push(where("species", "==", searchParams.type));
+    }
+
+    constraints.push(where("language", "==", searchParams.language));
+
+    constraints.push(orderBy("publishedAt", "desc"));
+
+    if (lastItem) {
+      if (searchParams.level[0] !== 5 || searchParams.level[1] !== 60) {
+        constraints.push(startAfter(lastItem.lvl, lastItem.publishedAt));
+      } else {
+        constraints.push(startAfter(lastItem.publishedAt));
+      }
+    }
+
+    constraints.push(limit(6));
+
+    return query(personalRef, ...constraints);
+  }, [personalRef, searchParams, lastItem]);
+  const [personalList, loading, err] = useCollectionDataCloud(personalQuery);
 
   if (err) {
-    console.log(err);
+    console.error(err);
   }
+
+  const activeFilters = [
+    selectedType !== "All" && t(selectedType),
+    (levels[0] !== 5 || levels[1] !== 60) &&
+      `${t("Lvl:")} ${levels[0]}–${levels[1]}`,
+    rank && rank,
+    language !== "en" && language.toUpperCase(),
+  ].filter(Boolean);
+
+  const runSearch = (query = name) => {
+    setPrevLastItem([]);
+    setLastItem(undefined);
+    setSearchParams({
+      type: selectedType,
+      name: query.toLowerCase(),
+      level: levels,
+      rank: rank ? rank : "",
+      language: language,
+    });
+  };
+
+  const clearFilters = () => {
+    setSelectedType("All");
+    setName("");
+    setRank("");
+    setLanguage("en");
+    setLevels([5, 60]);
+    setPrevLastItem([]);
+    setLastItem(undefined);
+    setSearchParams({
+      type: "All",
+      name: "",
+      level: [5, 60],
+      rank: "",
+      language: "en",
+    });
+  };
 
   const nextPage = () => {
     setPrevLastItem([...prevLastItem, lastItem]);
@@ -185,18 +358,47 @@ function Personal({ user }) {
     setPrevLastItem(newPrevLastItem);
   };
 
+  const pageButtons = (buttonSx) => (
+    <Box sx={{ display: "flex", gap: 1 }}>
+      <Button
+        variant="outlined"
+        startIcon={<ArrowLeft />}
+        disabled={loading || !prevLastItem.length}
+        onClick={() => {
+          prevPage();
+          setHighlightId(null);
+        }}
+        sx={buttonSx}
+      >
+        {t("Prev Items")}
+      </Button>
+      <Button
+        variant="outlined"
+        endIcon={<ArrowRight />}
+        disabled={loading || !(personalList && personalList.length > 5)}
+        onClick={() => {
+          nextPage();
+          setHighlightId(null);
+        }}
+        sx={buttonSx}
+      >
+        {t("Next Items")}
+      </Button>
+    </Box>
+  );
+
   const copyNpc = function (npc) {
     return async function () {
-      const data = Object.assign({}, npc);
+      const data = JSON.parse(JSON.stringify(npc));
       data.uid = user.uid;
       delete data.id;
       data.published = false;
 
-      const ref = collection(firestore, "npc-personal");
+      const ref = collection(cloudFirestore, "npc-personal");
 
       addDoc(ref, data)
         .then(function (docRef) {
-          window.location.href = `/npc-gallery/${docRef.id}`;
+          navigate(`/npc-gallery/${docRef.id}`);
         })
         .catch(function (error) {
           console.error("Error adding document: ", error);
@@ -206,7 +408,7 @@ function Personal({ user }) {
 
   const deleteNpc = function (npc) {
     return function () {
-      deleteDoc(doc(firestore, "npc-personal", npc.id));
+      deleteDoc(doc(cloudFirestore, "npc-personal", npc.id));
     };
   };
 
@@ -224,61 +426,49 @@ function Personal({ user }) {
   };
 
   const enemyType = (token, name, label) => {
-    const isMobile = window.innerWidth < 900;
+    const selected = selectedType === name;
     return (
-      <Grid
-        item
-        xs={4}
-        md={1.3}
-        alignItems="center"
-        justifyContent="center"
+      <ButtonBase
+        key={name}
+        onClick={() => setSelectedType(name)}
+        aria-pressed={selected}
+        aria-label={label}
         sx={{
           display: "flex",
           flexDirection: "column",
           alignItems: "center",
-          justifyContent: "center",
+          gap: 0.5,
+          px: { xs: 0.5, md: 1.5 },
+          py: 0.5,
+          borderRadius: 2,
+          bgcolor: selected ? "action.selected" : "transparent",
+          fontWeight: selected ? 700 : 400,
+          fontSize: { xs: "0.9rem", md: "1rem" },
+          whiteSpace: "nowrap",
         }}
       >
         <Avatar
-          alt="icon"
+          alt=""
           src={token}
           sx={{
-            width:
-              selectedType === name
-                ? isMobile
-                  ? 80
-                  : 130
-                : isMobile
-                ? 60
-                : 100,
-            height:
-              selectedType === name
-                ? isMobile
-                  ? 80
-                  : 130
-                : isMobile
-                ? 60
-                : 100,
-            border: selectedType === name ? "6px solid purple" : "none",
-            cursor: "pointer",
-          }}
-          onClick={() => {
-            setSelectedType(name);
+            width: { xs: 48, md: 52 },
+            height: { xs: 48, md: 52 },
+            border: 2,
+            borderColor: selected ? "primary.main" : "transparent",
+            filter: selected ? "none" : "grayscale(1)",
+            opacity: selected ? 1 : 0.8,
           }}
         />
-        <div
-          style={{
-            color: selectedType === name ? "purple" : "#999999",
-            fontWeight: selectedType === name ? 700 : 400,
-          }}
-        >
-          {label}
-        </div>
-      </Grid>
+        {label}
+      </ButtonBase>
     );
   };
 
   const marks = [
+    {
+      value: 5,
+      label: t("Lvl 5"),
+    },
     {
       value: 10,
       label: t("Lvl 10"),
@@ -305,8 +495,6 @@ function Personal({ user }) {
     },
   ];
 
-  const isMobile = window.innerWidth < 900;
-
   const handleCloseReportDialog = () => {
     setOpenReportDialog(false);
     setSelectedReportNpc({ id: "", name: "", author: "" });
@@ -316,16 +504,32 @@ function Personal({ user }) {
     return (
       <Paper elevation={3} sx={{ marginBottom: 5, padding: 4 }}>
         {t(
-          "Apologies, fultimator has reached its read quota at the moment, please try again tomorrow. (Around 12-24 hours)"
+          "Apologies, fultimator has reached its read quota at the moment, please try again tomorrow. (Around 12-24 hours)",
         )}
       </Paper>
     );
   }
 
-  return (
+  const filterPanel = (
     <>
-      <Paper elevation={3} sx={{ marginBottom: 5, padding: 4 }}>
-        <Grid container spacing={1} sx={{ py: 1 }} justifyContent="center">
+      <Box
+        sx={{
+          display: "flex",
+          flexDirection: "column",
+          gap: 2.5,
+        }}
+      >
+        <Box
+          sx={{
+            display: { xs: "grid", md: "flex" },
+            gridTemplateColumns: "repeat(3, 1fr)",
+            justifyItems: "center",
+            gap: { xs: 0.5, md: 0.75 },
+            flexWrap: { md: "wrap" },
+            justifyContent: { md: "space-between" },
+            "& > *": { flex: { md: 1 } },
+          }}
+        >
           {enemyType(allToken, "All", t("All"))}
           {enemyType(beastToken, "Beast", t("Beast"))}
           {enemyType(constructToken, "Construct", t("Construct"))}
@@ -335,38 +539,25 @@ function Personal({ user }) {
           {enemyType(monsterToken, "Monster", t("Monster"))}
           {enemyType(plantToken, "Plant", t("Plant"))}
           {enemyType(undeadToken, "Undead", t("Undead"))}
-        </Grid>
-
-        <Grid container spacing={1} sx={{ py: 0 }} justifyContent="center">
-          <Grid
-            item
-            xs={12}
-            md={3}
-            lg={4}
-            alignItems="center"
-            justifyContent="center"
-            sx={{ display: "flex" }}
-          >
-            <TextField
-              id="outlined-basic"
-              label={t("Adversary Name")}
-              variant="outlined"
-              size="small"
-              fullWidth
-              value={name}
-              onChange={(evt) => {
-                setName(evt.target.value);
-              }}
-            />
-          </Grid>
-
-          <Grid
-            item
-            xs={12}
-            md={3}
-            alignItems="center"
-            justifyContent="center"
-            sx={{ display: "flex", marginLeft: 5, marginRight: 5 }}
+        </Box>
+        <Box
+          sx={{
+            display: "grid",
+            gridTemplateColumns: {
+              xs: "minmax(0, 1fr)",
+              sm: "repeat(2, minmax(0, 1fr))",
+              lg: "1fr 170px 170px auto",
+            },
+            alignItems: "center",
+            gap: 1.5,
+            flex: { lg: 1 },
+          }}
+        >
+          <Box
+            sx={{
+              gridColumn: { sm: "1 / -1", lg: "auto" },
+              px: { xs: 3, md: 4 },
+            }}
           >
             <Slider
               getAriaLabel={() => "Level"}
@@ -374,118 +565,225 @@ function Personal({ user }) {
               step={5}
               min={5}
               marks={marks}
-              onChange={(val, val2) => {
-                setLevels(val2);
-              }}
-              sx={{ width: 300 }}
+              onChange={(_, value) => setLevels(value)}
               max={60}
-              valueLabelDisplay="auto"
-              getAriaValueText={(value) => {
-                return `${t("Lvl:")}${value}`;
+              size="small"
+              valueLabelDisplay="on"
+              getAriaValueText={(value) => `${t("Lvl:")}${value}`}
+              sx={{
+                display: "block",
+                mt: 3,
+                mb: 1,
+                "& .MuiSlider-mark": {
+                  height: 10,
+                  width: 2,
+                  backgroundColor: "text.disabled",
+                },
+                "& .MuiSlider-markActive": { backgroundColor: "primary.main" },
+                "& .MuiSlider-markLabel": { fontSize: "0.75rem" },
               }}
             />
-          </Grid>
-          <Grid
-            item
-            xs={6}
-            md={2}
-            alignItems="center"
-            justifyContent="center"
-            sx={{ display: "flex" }}
-          >
-            <FormControl fullWidth size="small">
-              <InputLabel id="rank">{t("Rank:")}</InputLabel>
-              <Select
-                labelId="rank"
-                id="select-rank"
-                value={rank}
-                label={t("Rank:")}
-                onChange={(evt, val2) => {
-                  setRank(evt.target.value);
-                }}
-              >
-                <MenuItem value={""}>{t("All")}</MenuItem>
-                <MenuItem value={"soldier"}>{t("Soldier")}</MenuItem>
-                <MenuItem value={"elite"}>{t("Elite")}</MenuItem>
-                <MenuItem value={"champion1"}>{t("Champion(1)")}</MenuItem>
-                <MenuItem value={"champion2"}>{t("Champion(2)")}</MenuItem>
-                <MenuItem value={"champion3"}>{t("Champion(3)")}</MenuItem>
-                <MenuItem value={"champion4"}>{t("Champion(4)")}</MenuItem>
-                <MenuItem value={"champion5"}>{t("Champion(5)")}</MenuItem>
-                <MenuItem value={"champion6"}>{t("Champion(6)")}</MenuItem>
-                <MenuItem value={"companion"}>{t("Companion")}</MenuItem>
-                <MenuItem value={"groupvehicle"}>{t("Group Vehicle")}</MenuItem>
-              </Select>
-            </FormControl>
-          </Grid>
+          </Box>
 
-          <Grid item xs={6} md={2} alignItems="center" sx={{ display: "flex" }}>
-            <FormControl fullWidth size="small">
-              <InputLabel id="Language">{t("Language:")}</InputLabel>
-              <Select
-                labelId="language"
-                id="select-language"
-                value={language}
-                label={t("Language:")}
-                onChange={(evt) => {
-                  setLanguage(evt.target.value);
-                }}
-              >
-                {languageOptions.map((option) => (
-                  <MenuItem key={option.code} value={option.code}>
-                    {option.label}
-                  </MenuItem>
-                ))}
-              </Select>
-            </FormControl>
-          </Grid>
-          <Grid item xs={6} md={2} alignItems="center" sx={{ display: "flex" }}>
+          <FormControl size="small" sx={{ width: "100%" }}>
+            <InputLabel id="rank">{t("Rank:")}</InputLabel>
+            <Select
+              labelId="rank"
+              id="select-rank"
+              value={rank}
+              label={t("Rank:")}
+              onChange={(evt) => setRank(evt.target.value)}
+            >
+              <MenuItem value={""}>{t("All")}</MenuItem>
+              <MenuItem value={"soldier"}>{t("Soldier")}</MenuItem>
+              <MenuItem value={"elite"}>{t("Elite")}</MenuItem>
+              <MenuItem value={"champion1"}>{t("Champion (1)")}</MenuItem>
+              <MenuItem value={"champion2"}>{t("Champion (2)")}</MenuItem>
+              <MenuItem value={"champion3"}>{t("Champion (3)")}</MenuItem>
+              <MenuItem value={"champion4"}>{t("Champion (4)")}</MenuItem>
+              <MenuItem value={"champion5"}>{t("Champion (5)")}</MenuItem>
+              <MenuItem value={"champion6"}>{t("Champion (6)")}</MenuItem>
+              <MenuItem value={"companion"}>{t("Companion")}</MenuItem>
+              <MenuItem value={"groupvehicle"}>{t("Group Vehicle")}</MenuItem>
+            </Select>
+          </FormControl>
+
+          <FormControl size="small" sx={{ width: "100%" }}>
+            <InputLabel id="language">{t("Language:")}</InputLabel>
+            <Select
+              labelId="language"
+              id="select-language"
+              value={language}
+              label={t("Language:")}
+              onChange={(evt) => setLanguage(evt.target.value)}
+            >
+              {languageOptions.map((option) => (
+                <MenuItem key={option.code} value={option.code}>
+                  {option.label}
+                </MenuItem>
+              ))}
+            </Select>
+          </FormControl>
+          <Box
+            sx={{
+              display: "flex",
+              gap: 1,
+              gridColumn: { xs: "1 / -1", lg: "auto" },
+            }}
+          >
             <Button
               variant="outlined"
-              fullWidth
-              onClick={() => {
-                setCollapse(!collapse);
-              }}
+              color="warning"
+              startIcon={<DeleteSweep />}
+              disabled={!activeFilters.length && !name}
+              onClick={clearFilters}
+              sx={{ flex: 1 }}
+            >
+              {t("Clear")}
+            </Button>
+            <Button
+              variant="outlined"
+              onClick={() => setCollapse(!collapse)}
+              sx={{ flex: 1 }}
             >
               {collapse ? t("Collapse") : t("Expand")}
             </Button>
-          </Grid>
-          <Grid
-            item
-            xs={6}
-            md={2}
-            sx={{}}
-            alignItems="center"
-            justifyContent="center"
+          </Box>
+        </Box>
+      </Box>
+    </>
+  );
+
+  return (
+    <>
+      <AppBarSearch
+        value={name}
+        onChange={setName}
+        onSubmit={runSearch}
+        placeholder={t("Adversary Name")}
+        chips={activeFilters}
+        panel={filterPanel}
+      />
+      <Box
+        ref={toolbarRef}
+        sx={{
+          mb: 2.5,
+          position: { md: "sticky" },
+          top: { md: appBarHeight },
+          zIndex: 2,
+          ml: { md: -3 },
+          ...dockedBarInset,
+          mt: { md: `calc(${appBarHeight}px - 4.5em)` },
+          pl: sidebarShifts
+            ? `clamp(0px, calc(1200px + 2 * ${SIDEBAR_WIDTH} - 100vw), ${SIDEBAR_WIDTH})`
+            : 0,
+          transition:
+            "padding-left 0.2s ease, margin-right 0.3s ease, padding-right 0.3s ease",
+        }}
+      >
+        <Paper
+          ref={toolbarPaperRef}
+          square={desktop}
+          elevation={desktop ? 3 : 1}
+          sx={{
+            px: { xs: 2, md: 0 },
+            py: 1,
+            backgroundImage: "none",
+            backgroundColor: (theme) => theme.palette.background.paper,
+          }}
+        >
+          <Box
+            sx={
+              desktop && contentBox
+                ? {
+                    ml: `${contentBox.left}px`,
+                    width: `${contentBox.width}px`,
+                  }
+                : undefined
+            }
           >
-            <Button
-              fullWidth
-              variant="contained"
-              startIcon={<Search />}
-              onClick={() => {
-                setPrevLastItem([]);
-                setLastItem(undefined);
-                setSearchParams({
-                  type: selectedType,
-                  name: name.toLowerCase(),
-                  level: levels,
-                  rank: rank ? rank : "",
-                  language: language,
-                });
+            <Box
+              sx={{
+                display: "grid",
+                gridTemplateColumns: { xs: "1fr auto", md: "1fr auto 1fr" },
+                alignItems: "center",
+                gap: 1.5,
+                rowGap: 1,
+                "& .MuiToggleButton-root, & .MuiButton-root": { height: 36 },
               }}
             >
-              {t("Search")}
-            </Button>
-          </Grid>
-        </Grid>
-      </Paper>
-
-      {isMobile ? (
-        <div>
-          {personalList?.map((npc, i) => {
-            return (
+              <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
+                {desktop && (
+                  <Tooltip title={t("Adversaries")}>
+                    <IconButton
+                      aria-label={t("Adversaries")}
+                      aria-pressed={sidebarOpen}
+                      onClick={() => setSidebarOpen(!sidebarOpen)}
+                      sx={[TOOL_BUTTON_SX, sidebarOpen && selectedToggleSx]}
+                    >
+                      <ViewList />
+                    </IconButton>
+                  </Tooltip>
+                )}
+                <Tooltip title={collapse ? t("Collapse") : t("Expand")}>
+                  <IconButton
+                    aria-label={collapse ? t("Collapse") : t("Expand")}
+                    onClick={() => setCollapse(!collapse)}
+                    sx={TOOL_BUTTON_SX}
+                  >
+                    {collapse ? <UnfoldLess /> : <UnfoldMore />}
+                  </IconButton>
+                </Tooltip>
+                <Divider orientation="vertical" flexItem />
+                <Typography
+                  variant="body1"
+                  sx={{ fontWeight: 600, whiteSpace: "nowrap" }}
+                >
+                  {t("Adversaries")}: {personalList?.length ?? 0}
+                </Typography>
+              </Box>
+              <Box sx={{ justifySelf: { xs: "end", md: "center" } }}>
+                {pageButtons(COMPACT_PAGE_BUTTON_SX)}
+              </Box>
+              {desktop && (
+                <PreviewWidthToggle
+                  value={masonrySize}
+                  onChange={setMasonrySize}
+                  sx={{ justifySelf: "end" }}
+                />
+              )}
+            </Box>
+          </Box>
+        </Paper>
+      </Box>
+      <Box
+        ref={contentRef}
+        sx={{
+          ml: sidebarShifts ? SIDEBAR_WIDTH : 0,
+          transition: "margin-left 0.2s ease",
+        }}
+      >
+        {!desktop && (
+          <MobileListBar
+            top={appBarHeight}
+            title={t("Adversaries")}
+            currentName={personalList?.find((n) => n.id === highlightId)?.name}
+            currentIndex={
+              (personalList?.findIndex((n) => n.id === highlightId) ?? -1) + 1
+            }
+            count={personalList?.length ?? 0}
+            onOpen={() => setListDrawerOpen(true)}
+          />
+        )}
+        <MasonryColumns columnWidth={MASONRY_WIDTHS[masonrySize]}>
+          {personalList?.map((npc) => (
+            <MasonryCard
+              key={npc.id}
+              id={npc.id}
+              active={highlightId === npc.id}
+              scrollMarginTop={cardScrollMargin}
+            >
               <Npc
-                key={i}
                 npc={npc}
                 copyNpc={copyNpc}
                 deleteNpc={deleteNpc}
@@ -496,124 +794,61 @@ function Personal({ user }) {
                 }}
                 collapseGet={collapse}
               />
-            );
-          })}
-        </div>
-      ) : (
+            </MasonryCard>
+          ))}
+        </MasonryColumns>
         <div
-          style={{ display: "flex", flexDirection: "row-reverse", rowGap: 30 }}
+          style={{
+            display: "flex",
+            justifyContent: "center",
+            marginBottom: 50,
+          }}
         >
-          <div style={{ marginLeft: 10, width: "50%" }}>
-            {personalList?.map((npc, i) => {
-              if (i % 2 === 0) return "";
-              return (
-                <Npc
-                  key={i}
-                  npc={npc}
-                  copyNpc={copyNpc}
-                  deleteNpc={deleteNpc}
-                  shareNpc={shareNpc}
-                  reportNpc={() => {
-                    setSelectedReportNpc(npc);
-                    setOpenReportDialog(true);
-                  }}
-                  collapseGet={collapse}
-                />
-              );
-            })}
-          </div>
-          <div style={{ marginRight: 10, width: "50%" }}>
-            {personalList?.map((npc, i) => {
-              if (i % 2 !== 0) return "";
-              return (
-                <Npc
-                  key={i}
-                  npc={npc}
-                  copyNpc={copyNpc}
-                  deleteNpc={deleteNpc}
-                  shareNpc={shareNpc}
-                  reportNpc={() => {
-                    setSelectedReportNpc(npc);
-                    setOpenReportDialog(true);
-                  }}
-                  collapseGet={collapse}
-                />
-              );
-            })}
-          </div>
+          {!loading ? (
+            <>
+              <Box
+                sx={{
+                  display: "flex",
+                  flexDirection: "column",
+                  alignItems: "center",
+                  gap: 1.5,
+                  "& .MuiButton-root": { height: 36 },
+                }}
+              >
+                {!(personalList && personalList.length > 5) && (
+                  <Typography sx={{ fontWeight: 700 }}>
+                    {t("No more adversaries found.")}
+                  </Typography>
+                )}
+                {pageButtons()}
+              </Box>
+              <ReportContentDialog
+                open={openReportDialog}
+                onClose={handleCloseReportDialog}
+                userUUID={user.uid}
+                contentId={selectedReportNpc.id}
+                contentName={selectedReportNpc.name}
+                contentAuthor={selectedReportNpc.uid}
+                contentType="NPC"
+              />
+            </>
+          ) : (
+            <CircularProgress />
+          )}
         </div>
-      )}
-
-      <div
-        style={{
-          display: "flex",
-          justifyContent: "center",
-          marginBottom: 50,
-        }}
-      >
-        {!loading ? (
-          <>
-            {personalList && personalList.length > 5 ? (
-              <>
-                {prevLastItem.length ? (
-                  <Button
-                    variant="contained"
-                    sx={{ marginRight: 4 }}
-                    startIcon={<ArrowLeft />}
-                    onClick={prevPage}
-                    size="large"
-                  >
-                    {t("Prev Items")}
-                  </Button>
-                ) : (
-                  ""
-                )}
-                <Button
-                  variant="contained"
-                  sx={{}}
-                  endIcon={<ArrowRight />}
-                  onClick={nextPage}
-                  size="large"
-                >
-                  {t("Next Items")}
-                </Button>
-              </>
-            ) : (
-              <div style={{ textAlign: "center" }}>
-                <Typography fontWeight={700} marginBottom={4}>
-                  {t(" No more adversaries found.")}
-                </Typography>
-                {prevLastItem.length ? (
-                  <Button
-                    variant="contained"
-                    sx={{}}
-                    startIcon={<ArrowLeft />}
-                    onClick={prevPage}
-                    size="large"
-                  >
-                    {t("Prev Items")}
-                  </Button>
-                ) : (
-                  ""
-                )}
-              </div>
-            )}
-            <ReportContentDialog
-              open={openReportDialog}
-              onClose={handleCloseReportDialog}
-              userUUID={user.uid}
-              contentId={selectedReportNpc.id}
-              contentName={selectedReportNpc.name}
-              contentAuthor={selectedReportNpc.uid}
-              contentType="NPC"
-              onSuccess={() => console.log("success")}
-            />
-          </>
-        ) : (
-          <CircularProgress />
-        )}
-      </div>
-
+      </Box>
+      <NpcListDrawer
+        persistent={desktop}
+        top={appBarHeight}
+        open={desktop ? sidebarOpen : listDrawerOpen}
+        onClose={() =>
+          desktop ? setSidebarOpen(false) : setListDrawerOpen(false)
+        }
+        items={personalList ?? []}
+        activeId={highlightId}
+        onSelect={focusCard}
+        footer={pageButtons({ flex: 1, minHeight: 44 })}
+      />
       <Snackbar
         anchorOrigin={{ vertical: "top", horizontal: "right" }}
         open={open}
@@ -621,12 +856,25 @@ function Personal({ user }) {
         onClose={handleClose}
         message={t("Copied to Clipboard!")}
       />
+      {showScrollTop && (
+        <Tooltip title={t("Scroll to top")}>
+          <Fab
+            size="small"
+            color="primary"
+            onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+            sx={{ position: "fixed", bottom: 24, right: 24, zIndex: 1200 }}
+          >
+            <KeyboardArrowUp />
+          </Fab>
+        </Tooltip>
+      )}
     </>
   );
 }
 
-function Npc({ npc, copyNpc, shareNpc, reportNpc, collapseGet }) {
+function Npc({ npc: rawNpc, copyNpc, shareNpc, reportNpc, collapseGet }) {
   const { t } = useTranslate();
+  const npc = applyNpcPostLoadTransforms(rawNpc);
   const ref = useRef();
   const [downloadImage] = useDownloadImage(npc.name, ref);
 
@@ -638,15 +886,25 @@ function Npc({ npc, copyNpc, shareNpc, reportNpc, collapseGet }) {
   const [collapse, setCollapse] = useState(false);
 
   return (
-    <Grid item xs={12} md={12} sx={{ marginBottom: 3 }}>
-      <NpcPretty
+    <Grid
+      sx={{
+        marginBottom: 3,
+        display: "flex",
+        alignItems: "center",
+        flexWrap: "wrap",
+      }}
+      size={{
+        xs: 12,
+        md: 12,
+      }}
+    >
+      <NpcActorCard
         npc={npc}
-        ref={ref}
-        npcImage={""}
+        cardRef={ref}
+        npcImage={npc.imgurl}
         collapse={collapse}
-        onClick={() => {
-          setCollapse(!collapse);
-        }}
+        variant="interactive"
+        onClick={() => setCollapse(!collapse)}
       />
       <Tooltip title={t("Copy to adversary designer")}>
         <IconButton onClick={copyNpc(npc)}>
@@ -669,9 +927,26 @@ function Npc({ npc, copyNpc, shareNpc, reportNpc, collapseGet }) {
         </IconButton>
       </Tooltip>
       <Export name={`${npc.name}`} dataType="npc" data={npc} />
-      <span style={{ fontSize: 14 }}>
-        {t("Created By:")} {npc.createdBy}
-      </span>
+      <Box sx={{ ml: "auto", display: "flex", alignItems: "center", gap: 1 }}>
+        <span style={{ fontSize: 14 }}>
+          {t("Created By:")} {npc.createdBy}
+        </span>
+        <Tooltip
+          title={`Schema version ${rawNpc.schemaVersion ?? 0} of ${NPC_CURRENT_SCHEMA_VERSION}`}
+        >
+          <Chip
+            label={
+              NPC_CURRENT_SCHEMA_VERSION > 0
+                ? `v${rawNpc.schemaVersion ?? 0}/${NPC_CURRENT_SCHEMA_VERSION}`
+                : `V${rawNpc.schemaVersion ?? 0}`
+            }
+            size="small"
+            color="default"
+            variant="outlined"
+            sx={{ fontSize: "0.85rem" }}
+          />
+        </Tooltip>
+      </Box>
     </Grid>
   );
 }
