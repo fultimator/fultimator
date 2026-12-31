@@ -578,7 +578,7 @@ export const SharedClassCard = React.memo(function SharedClassCard({
               onClick={onHeaderClick}
               sx={headerBoxSx(customTheme, scale, onHeaderClick)}
             >
-              <Typography>{t(item.name)}</Typography>
+              <Typography>{item.name ? t(item.name) : t("Class")}</Typography>
               {book && (
                 <Chip
                   label={t(book)}
@@ -652,27 +652,30 @@ export const SharedClassCard = React.memo(function SharedClassCard({
           </Box>
         )}
 
-        {benefitLines.length > 0 && (
-          <Box
+        <Box
+          sx={{
+            background,
+            px: 2,
+            py: 1,
+            borderBottom:
+              hasSpells || item.skills?.length > 0
+                ? `1px solid ${customTheme.secondary}`
+                : undefined,
+          }}
+        >
+          <Typography
+            variant="body2"
             sx={{
-              background,
-              px: 2,
-              py: 1,
-              borderBottom: `1px solid ${customTheme.secondary}`,
+              fontWeight: "bold",
+              mb: benefitLines.length > 0 ? 0.5 : 0,
+              textTransform: "uppercase",
+              fontSize: "0.75rem",
+              letterSpacing: "0.05em",
             }}
           >
-            <Typography
-              variant="body2"
-              sx={{
-                fontWeight: "bold",
-                mb: 0.5,
-                textTransform: "uppercase",
-                fontSize: "0.75rem",
-                letterSpacing: "0.05em",
-              }}
-            >
-              {t("Free Benefits")}
-            </Typography>
+            {t("Free Benefits")}
+          </Typography>
+          {benefitLines.length > 0 && (
             <Stack spacing={0.25}>
               {benefitLines.map((line, i) => (
                 <Typography key={i} variant="body2">
@@ -686,8 +689,8 @@ export const SharedClassCard = React.memo(function SharedClassCard({
                 </Typography>
               ))}
             </Stack>
-          </Box>
-        )}
+          )}
+        </Box>
 
         {hasSpells && (
           <Accordion

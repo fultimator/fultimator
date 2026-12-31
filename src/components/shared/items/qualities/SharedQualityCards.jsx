@@ -4,6 +4,7 @@ import { Box, Chip, Grid, Typography } from "@mui/material";
 import {
   useCardSetup,
   headerGridSx,
+  bodyBoxSx,
   CARD_DEFAULTS,
   isImageMode,
 } from "/src/components/shared/items/core-utils";
@@ -151,7 +152,7 @@ export const SharedQualityCard = React.memo(function SharedQualityCard({
         </Grid>
 
         {item.quality && (
-          <Box sx={{ px: 2, py: 0.75, fontSize: "0.875rem" }}>
+          <Box sx={bodyBoxSx()}>
             <StyledMarkdown allowedElements={["strong", "em"]} unwrapDisallowed>
               {item.quality}
             </StyledMarkdown>

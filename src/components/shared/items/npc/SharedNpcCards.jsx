@@ -10,6 +10,7 @@ import {
   useCardSetup,
   headerBoxSx,
   headerGridSx,
+  bodyBoxSx,
   CARD_DEFAULTS,
 } from "/src/components/shared/items/core-utils";
 import { StyledMarkdown } from "/src/components/shared/items/markdown";
@@ -176,9 +177,9 @@ export const SharedAttackCard = React.memo(function SharedAttackCard({
         </Grid>
 
         {(item.description || item.effect || item.special?.length > 0) && (
-          <Grid container sx={{ px: 2, py: "4px" }}>
+          <Grid container alignItems="center" sx={{ px: 2, py: 0.75 }}>
             <Grid size={12}>
-              <Typography variant="body2">
+              <Typography variant="body2" sx={{ lineHeight: 1.5 }}>
                 {item.description}
                 {item.description &&
                   (item.effect || item.special?.length > 0) && (
@@ -278,6 +279,8 @@ export const SharedSpecialRuleCard = React.memo(function SharedSpecialRuleCard({
             borderBottom: `1px solid ${customTheme.secondary}`,
             px: 2,
             py: "6px",
+            display: "flex",
+            alignItems: "center",
           }}
         >
           <Typography sx={{ fontWeight: "bold", fontSize: scale.body }}>
@@ -285,7 +288,7 @@ export const SharedSpecialRuleCard = React.memo(function SharedSpecialRuleCard({
           </Typography>
         </Box>
         {item.effect && (
-          <Box sx={{ px: 2, py: 0.5, fontSize: "0.875rem" }}>
+          <Box sx={bodyBoxSx()}>
             <StyledMarkdown
               allowedElements={["p", "strong", "em", "ul", "ol", "li", "br"]}
               unwrapDisallowed
@@ -380,6 +383,8 @@ export const SharedActionCard = React.memo(function SharedActionCard({
             borderBottom: `1px solid ${customTheme.secondary}`,
             px: 2,
             py: "6px",
+            display: "flex",
+            alignItems: "center",
           }}
         >
           <Typography sx={{ fontWeight: "bold", fontSize: scale.body }}>
@@ -387,7 +392,7 @@ export const SharedActionCard = React.memo(function SharedActionCard({
           </Typography>
         </Box>
         {item.effect && (
-          <Box sx={{ px: 2, py: 0.5, fontSize: "0.875rem" }}>
+          <Box sx={bodyBoxSx()}>
             <StyledMarkdown
               allowedElements={["p", "strong", "em", "ul", "ol", "li", "br"]}
               unwrapDisallowed

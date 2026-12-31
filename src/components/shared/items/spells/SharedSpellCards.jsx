@@ -201,7 +201,7 @@ export const SharedSpellCard = React.memo(function SharedSpellCard({
         {((item.isOffensive ?? item.type === "offensive") ||
           effectText ||
           descriptionText) && (
-          <Box sx={{ px: 2, py: 0.75 }}>
+          <Box sx={bodyBoxSx()}>
             <Typography
               variant="body2"
               component="div"
@@ -424,7 +424,7 @@ export const SharedPlayerSpellCard = React.memo(function SharedPlayerSpellCard({
           </Grid>
         </Grid>
 
-        <Box sx={{ px: 2, py: 0.75 }}>
+        <Box sx={bodyBoxSx()}>
           <Typography
             variant="body2"
             component="div"
@@ -804,6 +804,20 @@ export const SharedGiftCard = React.memo(function SharedGiftCard({
           </Box>
         </Box>
         <Box sx={bodyBoxSx()}>
+          {giftEntry.description && (
+            <Typography
+              variant="body2"
+              component="div"
+              sx={{
+                color: "text.secondary",
+                fontStyle: "italic",
+                lineHeight: 1.5,
+                mb: giftEntry.effect ? 0.5 : 0,
+              }}
+            >
+              {md(t(giftEntry.description))}
+            </Typography>
+          )}
           {giftEntry.effect && (
             <Typography
               variant="body2"
@@ -813,16 +827,6 @@ export const SharedGiftCard = React.memo(function SharedGiftCard({
               {md(t(giftEntry.effect))}
             </Typography>
           )}
-          {giftEntry.description &&
-            giftEntry.description !== giftEntry.effect && (
-              <Typography
-                variant="body2"
-                component="div"
-                sx={{ color: "text.secondary", lineHeight: 1.5 }}
-              >
-                {md(t(giftEntry.description))}
-              </Typography>
-            )}
         </Box>
       </RowsWithOptionalImage>
     </CardContentWrapper>
@@ -923,7 +927,7 @@ export const SharedDanceCard = React.memo(function SharedDanceCard({
           </Box>
         </Box>
         <Box sx={bodyBoxSx()}>
-          {item.description && item.description !== item.effect && (
+          {item.description && (
             <Typography
               variant="body2"
               component="div"
@@ -1412,7 +1416,7 @@ export const SharedAlchemyCard = React.memo(function SharedAlchemyCard({
               {item.category}
             </Typography>
           )}
-          {item.description && item.description !== item.effect && (
+          {item.description && (
             <Typography
               variant="body2"
               component="div"
@@ -1729,7 +1733,7 @@ export const SharedInvocationCard = React.memo(function SharedInvocationCard({
               />
             )}
           </Box>
-          {item.description && item.description !== item.effect && (
+          {item.description && (
             <Typography
               variant="body2"
               component="div"
@@ -1835,7 +1839,7 @@ export const SharedCookingCard = React.memo(function SharedCookingCard({
           </Typography>
         </Box>
         <Box sx={bodyBoxSx()}>
-          {item.description && item.description !== item.effect && (
+          {item.description && (
             <Typography
               variant="body2"
               component="div"
@@ -2762,7 +2766,7 @@ export const SharedSymbolCard = React.memo(function SharedSymbolCard({
           </Typography>
         </Box>
         <Box sx={bodyBoxSx()}>
-          {item.description && item.description !== item.effect && (
+          {item.description && (
             <Typography
               variant="body2"
               component="div"

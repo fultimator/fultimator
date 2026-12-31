@@ -144,7 +144,14 @@ export function nameRowSx(customTheme) {
 }
 
 export function bodyBoxSx() {
-  return { px: 2, py: 0.75, fontSize: "0.875rem" };
+  return {
+    px: 2,
+    py: 0.75,
+    fontSize: "0.875rem",
+    display: "flex",
+    flexDirection: "column",
+    justifyContent: "center",
+  };
 }
 
 export function useCardSetup({

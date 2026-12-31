@@ -3,48 +3,37 @@ import remarkBreaks from "remark-breaks";
 import { styled } from "@mui/system";
 
 const StyledMarkdownBase = styled(ReactMarkdown)({
-  "& ul, & ol": {
-    paddingLeft: "1.5em",
+  "& .fu-md-p, & p": {
+    display: "block",
     margin: 0,
-    marginTop: "0.5em",
-    marginBottom: "0.5em",
-  },
-  "& p": {
-    margin: 0,
-    marginTop: "0.5em",
-    marginBottom: "0.5em",
     lineHeight: 1.5,
+    "& + .fu-md-p, & + p": {
+      marginTop: "0.5em",
+    },
   },
-  "& ul": { listStyle: "disc", lineHeight: 1.6 },
-  "& ol": { listStyle: "decimal", lineHeight: 1.6 },
-  "& li": { display: "list-item", lineHeight: 1.6 },
+  "& .fu-md-ul, & .fu-md-ol, & ul, & ol": {
+    display: "block",
+    paddingLeft: "1.5em",
+    margin: "0.5em 0",
+    "&:first-child": { marginTop: 0 },
+    "&:last-child": { marginBottom: 0 },
+  },
+  "& .fu-md-ul, & ul": { listStyle: "disc", lineHeight: 1.6 },
+  "& .fu-md-ol, & ol": { listStyle: "decimal", lineHeight: 1.6 },
+  "& .fu-md-li, & li": { display: "list-item", lineHeight: 1.6 },
   "& strong": { fontWeight: 600 },
   "& em": { fontStyle: "italic" },
   display: "inline",
+  "&:has(> .fu-md-p, > .fu-md-ul, > .fu-md-ol, > p, > ul, > ol)": {
+    display: "block",
+  },
 });
 
 const defaultMarkdownComponents = {
-  p: ({ node: _node, ...props }) => (
-    <span
-      {...props}
-      style={{ display: "block", margin: "0.5em 0", lineHeight: 1.5 }}
-    />
-  ),
-  ul: ({ node: _node, ...props }) => (
-    <span
-      {...props}
-      style={{ display: "block", paddingLeft: "1.5em", margin: "0.5em 0" }}
-    />
-  ),
-  ol: ({ node: _node, ...props }) => (
-    <span
-      {...props}
-      style={{ display: "block", paddingLeft: "1.5em", margin: "0.5em 0" }}
-    />
-  ),
-  li: ({ node: _node, ...props }) => (
-    <span {...props} style={{ display: "list-item", lineHeight: 1.6 }} />
-  ),
+  p: ({ node: _node, ...props }) => <span {...props} className="fu-md-p" />,
+  ul: ({ node: _node, ...props }) => <span {...props} className="fu-md-ul" />,
+  ol: ({ node: _node, ...props }) => <span {...props} className="fu-md-ol" />,
+  li: ({ node: _node, ...props }) => <span {...props} className="fu-md-li" />,
 };
 
 export const StyledMarkdown = ({ children, ...props }) => (
