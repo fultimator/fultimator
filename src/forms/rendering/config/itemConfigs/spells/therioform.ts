@@ -17,7 +17,7 @@ export const therioformFields: ItemFieldConfig<PlayerSpellFormState> = [
   {
     key: "effect",
     kind: "editable",
-    label: "spell.therioform.effect",
+    label: "shared.effect",
     component: "textarea",
     defaultValue: "",
     group: "effect",

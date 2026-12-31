@@ -15,6 +15,10 @@ import {
 import { OffensiveSpellIcon } from "/src/components/icons";
 import CustomTextarea from "/src/components/common/CustomTextarea";
 import attributes from "/src/libs/attributes";
+import {
+  TARGET_OPTIONS,
+  deriveMaxTargetsFromTarget,
+} from "/src/forms/rendering/config/itemConfigs/spells/options";
 
 // const DURATION_OPTIONS = ["Scene", "Instantaneous", "Special"];
 // const TARGET_OPTIONS = [
@@ -48,22 +52,29 @@ export default function DefaultSpellSection({ formState, setFormState, t }) {
     handleChange("duration", newValue);
   };
 
+  const duration = [t("Scene"), t("Instantaneous"), t("Special")];
+  const targetOptions = TARGET_OPTIONS.map((opt) => ({
+    key: opt.value,
+    label: t(opt.value),
+  }));
+  const target = targetOptions.map((opt) => opt.label);
+
   const handleTargetChange = (event, newValue) => {
     setInputTarget(newValue);
-    handleChange("targetDescription", newValue);
+    const matched = targetOptions.find(
+      (opt) => opt.label === newValue || opt.key === newValue,
+    );
+    const derivedMaxTargets = deriveMaxTargetsFromTarget(
+      matched?.key ?? newValue,
+    );
+    setFormState((prev) => ({
+      ...prev,
+      targetDescription: newValue,
+      ...(derivedMaxTargets !== undefined
+        ? { maxTargets: derivedMaxTargets }
+        : {}),
+    }));
   };
-
-  const duration = [t("Scene"), t("Instantaneous"), t("Special")];
-  const target = [
-    t("Self"),
-    t("One creature"),
-    t("Up to two creatures"),
-    t("Up to three creatures"),
-    t("Up to four creatures"),
-    t("Up to five creatures"),
-    t("One equipped weapon"),
-    t("Special"),
-  ];
 
   return (
     <Grid container spacing={2}>

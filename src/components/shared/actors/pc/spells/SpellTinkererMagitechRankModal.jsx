@@ -2,6 +2,7 @@ import UnifiedSpellModal from "/src/components/shared/actors/pc/spells/modals/Un
 import { TabbedSchemaFormRenderer } from "/src/forms/rendering/TabbedSchemaFormRenderer";
 import {
   playerSpellFieldConfig,
+  playerSpellGroupLabels,
   playerSpellTabs,
 } from "/src/forms/rendering/config/itemConfigs/spells";
 
@@ -15,6 +16,7 @@ function MagitechSettingsSection({ formState, setFormState }) {
     <TabbedSchemaFormRenderer
       tabs={playerSpellTabs}
       config={magitechFieldConfig}
+      groupLabels={playerSpellGroupLabels}
       state={{ spellType: "tinkerer-magitech", ...formState }}
       onChange={setFormState}
       surface="edit"

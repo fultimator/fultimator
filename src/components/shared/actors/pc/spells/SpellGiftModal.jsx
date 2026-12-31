@@ -3,6 +3,7 @@ import GiftContentSection from "/src/components/shared/actors/pc/spells/sections
 import { TabbedSchemaFormRenderer } from "/src/forms/rendering/TabbedSchemaFormRenderer";
 import {
   playerSpellFieldConfig,
+  playerSpellGroupLabels,
   playerSpellTabs,
 } from "/src/forms/rendering/config/itemConfigs/spells";
 
@@ -16,6 +17,7 @@ function GiftSettingsSection({ formState, setFormState }) {
     <TabbedSchemaFormRenderer
       tabs={playerSpellTabs}
       config={giftFieldConfig}
+      groupLabels={playerSpellGroupLabels}
       state={{ spellType: "gift", ...formState }}
       onChange={setFormState}
       surface="edit"

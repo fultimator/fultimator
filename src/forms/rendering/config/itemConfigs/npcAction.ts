@@ -1,6 +1,6 @@
 import type { GroupLabels, ItemFieldConfig, FieldConfig } from "../fieldConfig";
 import type { NpcAction } from "../../../schema/itemSchemas/npcAction";
-import { metaFieldConfig } from "../metaFieldConfig";
+import { META_GROUP, metaFieldConfig } from "../metaFieldConfig";
 import { SHARED_LABEL_KEYS, prefixedLabel } from "./sharedLabelKeys";
 import {
   behaviorsTabField,
@@ -59,24 +59,6 @@ export const npcActionFieldConfig: ItemFieldConfig<NpcActionFormState> = [
     validationHints: { min: 0 },
   },
   {
-    key: "subtype",
-    kind: "editable",
-    label: "shared.qaSubtype",
-    component: "select",
-    defaultValue: "",
-    group: G.core,
-    order: 1.5,
-    gridSize: 8,
-    componentProps: {
-      options: [
-        { value: "", label: "shared.qaSubtype.none" },
-        { value: "roleSkill", label: "shared.qaSubtype.roleSkill" },
-        { value: "negativeSkill", label: "shared.qaSubtype.negativeSkill" },
-        { value: "bossSkill", label: "shared.qaSubtype.bossSkill" },
-      ],
-    },
-  },
-  {
     key: "effect",
     kind: "editable",
     label: prefixedLabel(NPC_ACTION_LABEL_PREFIX, SHARED_LABEL_KEYS.effect),
@@ -87,5 +69,23 @@ export const npcActionFieldConfig: ItemFieldConfig<NpcActionFormState> = [
     fullWidth: true,
   },
   ...(metaFieldConfig as unknown as ItemFieldConfig<NpcActionFormState>),
+  {
+    key: "subtype",
+    kind: "editable",
+    label: "shared.qaSubtype",
+    component: "select",
+    defaultValue: "",
+    group: META_GROUP,
+    order: 104,
+    gridSize: 12,
+    componentProps: {
+      options: [
+        { value: "", label: "shared.qaSubtype.none" },
+        { value: "roleSkill", label: "shared.qaSubtype.roleSkill" },
+        { value: "negativeSkill", label: "shared.qaSubtype.negativeSkill" },
+        { value: "bossSkill", label: "shared.qaSubtype.bossSkill" },
+      ],
+    },
+  },
   behaviorsTabField as unknown as FieldConfig<NpcActionFormState>,
 ];

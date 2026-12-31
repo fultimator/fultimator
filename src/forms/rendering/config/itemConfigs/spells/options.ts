@@ -56,6 +56,23 @@ export const TARGET_OPTIONS = [
   { value: "Special", label: "Special" },
 ];
 
+export const TARGET_MAX_TARGETS: Record<string, number> = {
+  Self: 1,
+  "One creature": 1,
+  "Up to two creatures": 2,
+  "Up to three creatures": 3,
+  "Up to four creatures": 4,
+  "Up to five creatures": 5,
+  "One equipped weapon": 1,
+};
+
+export function deriveMaxTargetsFromTarget(
+  target: string | null | undefined,
+): number | undefined {
+  if (!target) return undefined;
+  return TARGET_MAX_TARGETS[target];
+}
+
 export const WELLSPRING_OPTIONS = [
   "Air",
   "Earth",

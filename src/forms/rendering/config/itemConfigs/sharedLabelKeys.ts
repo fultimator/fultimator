@@ -24,7 +24,7 @@ export const SHARED_LABEL_KEYS = {
   rework: "shared.rework",
   isEquipped: "shared.isEquipped",
   spCost: "shared.spCost",
-  value: "shared.value",
+  value: "shared.cost",
   quantity: "shared.quantity",
   ipCost: "shared.ipCost",
   "quality.preset": "shared.quality.preset",

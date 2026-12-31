@@ -14,6 +14,7 @@ import DeleteConfirmationDialog from "/src/components/common/DeleteConfirmationD
 import { TabbedSchemaFormRenderer } from "/src/forms/rendering/TabbedSchemaFormRenderer";
 import {
   playerSpellFieldConfig,
+  playerSpellGroupLabels,
   playerSpellTabs,
 } from "/src/forms/rendering/config/itemConfigs/spells";
 import { spellList } from "/src/libs/classes";
@@ -95,6 +96,7 @@ export default function SpellDefaultModal({
         <TabbedSchemaFormRenderer
           tabs={playerSpellTabs}
           config={editSpellFieldConfig}
+          groupLabels={playerSpellGroupLabels}
           state={formState}
           onChange={setFormState}
           surface="edit"

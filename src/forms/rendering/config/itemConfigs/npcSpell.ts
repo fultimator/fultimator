@@ -2,7 +2,11 @@ import type { GroupLabels, ItemFieldConfig, FieldConfig } from "../fieldConfig";
 import type { NpcSpell } from "../../../schema/itemSchemas/npcSpell";
 import { metaFieldConfig } from "../metaFieldConfig";
 import { typeOptions } from "../typeOptions";
-import { DURATION_OPTIONS, TARGET_OPTIONS } from "./spells/options";
+import {
+  DURATION_OPTIONS,
+  TARGET_OPTIONS,
+  deriveMaxTargetsFromTarget,
+} from "./spells/options";
 import { SHARED_LABEL_KEYS, prefixedLabel } from "./sharedLabelKeys";
 import {
   behaviorsTabField,
@@ -254,6 +258,10 @@ export const npcSpellFieldConfig: ItemFieldConfig<NpcSpellFormState> = [
     group: G.details,
     order: 35,
     gridSize: 6,
+    onChangeEffects: {
+      maxTargets: (s) =>
+        deriveMaxTargetsFromTarget(s.targetDescription) ?? s.maxTargets,
+    },
     componentProps: { options: TARGET_OPTIONS, freeSolo: true },
   },
   {

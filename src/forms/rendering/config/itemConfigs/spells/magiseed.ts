@@ -97,13 +97,11 @@ export const magiseedFields: ItemFieldConfig<PlayerSpellFormState> = [
   },
   {
     key: "gardenDescription",
-    kind: "editable",
+    kind: "computed",
     label: "magiseed_garden_appearance",
-    component: "textarea",
     defaultValue: "",
     group: "description",
     order: 71,
-    fullWidth: true,
     dependencies: isMagiseed,
   },
   {

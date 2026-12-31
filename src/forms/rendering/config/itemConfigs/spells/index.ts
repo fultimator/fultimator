@@ -1,8 +1,12 @@
-import type { ItemFieldConfig, FieldConfig } from "../../fieldConfig";
+import type {
+  GroupLabels,
+  ItemFieldConfig,
+  FieldConfig,
+} from "../../fieldConfig";
 import { metaFieldConfig } from "../../metaFieldConfig";
 import type { PlayerSpellFormState } from "./types";
 import { SPELL_TYPE_OPTIONS } from "./options";
-import { defaultFields } from "./default";
+import { defaultFields, defaultVisibilityFields } from "./default";
 import { arcanistFields } from "./arcanist";
 import { tinkererFields } from "./tinkerer";
 import { pilotVehicleFields } from "./pilotVehicle";
@@ -18,12 +22,35 @@ import { magiseedFields } from "./magiseed";
 import { SHARED_LABEL_KEYS, prefixedLabel } from "../sharedLabelKeys";
 import {
   behaviorsTabField,
+  behaviorGroupLabels,
   DEFAULT_ITEM_TABS,
 } from "../../shared/behaviorFields";
 
 export type { PlayerSpellFormState, PlayerSpellUiType } from "./types";
 export { DEFAULT_ITEM_TABS as playerSpellTabs };
 const SPELL_LABEL_PREFIX = "spell";
+
+const SPELL_TYPES_WITHOUT_DESCRIPTION = new Set([
+  "magiseed",
+  "wellspring",
+  "pilot-vehicle",
+  "magichant",
+  "magichant-key",
+  "therioform",
+]);
+
+export const playerSpellGroupLabels: GroupLabels = {
+  core: "section.core",
+  accuracy: "section.accuracy",
+  damage: "section.damage",
+  details: "section.details",
+  description: "section.body",
+  effect: "section.effect",
+  arcanist: "section.details",
+  visibility: "Options",
+  meta: "section.meta",
+  ...behaviorGroupLabels,
+};
 
 export const playerSpellFieldConfig: ItemFieldConfig<PlayerSpellFormState> = [
   {
@@ -58,6 +85,7 @@ export const playerSpellFieldConfig: ItemFieldConfig<PlayerSpellFormState> = [
     gridSize: "grow",
     validationHints: { required: true },
   },
+  ...defaultFields,
   {
     key: "description",
     kind: "editable",
@@ -67,10 +95,9 @@ export const playerSpellFieldConfig: ItemFieldConfig<PlayerSpellFormState> = [
     group: "description",
     order: 60,
     fullWidth: true,
-    dependencies: (s) => s.spellType !== "magiseed",
+    dependencies: (s) => !SPELL_TYPES_WITHOUT_DESCRIPTION.has(s.spellType),
   },
-
-  ...defaultFields,
+  ...defaultVisibilityFields,
   ...arcanistFields,
   ...tinkererFields,
   ...pilotVehicleFields,
