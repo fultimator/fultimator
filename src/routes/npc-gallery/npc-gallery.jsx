@@ -42,6 +42,7 @@ import {
   Fab,
 } from "@mui/material";
 import Layout from "../../components/Layout";
+import LocalStorageErrorCard from "../../components/common/LocalStorageErrorCard";
 import SettingRow from "../../components/common/SettingRow";
 import { SignIn } from "../../components/auth";
 import NpcActorCard from "../../components/shared/actors/npc/NpcActorCard";
@@ -1754,7 +1755,13 @@ function Personal() {
             <SignIn />
           </Paper>
         )}
-        {layout === "list" ? (
+        {err ? (
+          <LocalStorageErrorCard
+            error={err}
+            isLocal={dbMode === "local"}
+            fallbackTitle="local_storage_load_error_npcs"
+          />
+        ) : layout === "list" ? (
           <NpcListPreview
             items={filteredList}
             selectMode={selectMode}

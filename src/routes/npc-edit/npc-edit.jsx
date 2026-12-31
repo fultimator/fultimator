@@ -5,7 +5,8 @@ import React, {
   useRef,
   useState,
 } from "react";
-import { useParams, useLocation } from "react-router";
+import { useParams, useLocation, useNavigate } from "react-router";
+import LocalStorageErrorCard from "../../components/common/LocalStorageErrorCard";
 import { useDatabase } from "../../hooks/useDatabase";
 import { useDatabaseContext } from "../../context/useDatabaseContext";
 import {
@@ -150,7 +151,14 @@ export default function NpcEdit() {
   }
 
   // Single hook call - both adapters are always instantiated so this is unconditionally stable.
-  const [npc] = db.useDocumentData(ref);
+  const [npc, , npcError] = db.useDocumentData(ref);
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    if (npcError) {
+      console.error("Failed to load NPC:", npcError);
+    }
+  }, [npcError]);
 
   // Local NPCs are always owned by whoever is running the app.
   // Cloud NPCs require a matching Firebase UID.
@@ -484,6 +492,19 @@ export default function NpcEdit() {
     if (reason === "clickaway") return;
     setOpenShareSnackbar(false);
   };
+
+  if (npcError) {
+    return (
+      <Layout>
+        <LocalStorageErrorCard
+          error={npcError}
+          isLocal={isLocalNpc}
+          fallbackTitle="local_storage_load_error_npc"
+          onBack={() => navigate("/npc-gallery")}
+        />
+      </Layout>
+    );
+  }
 
   return (
     <NpcProvider npcData={npcTemp}>

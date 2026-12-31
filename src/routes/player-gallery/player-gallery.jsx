@@ -77,6 +77,7 @@ import NpcListPreview from "../npc-gallery/NpcListPreview";
 import NpcListDrawer from "../npc-gallery/NpcListDrawer";
 import AppBarSearch from "../../components/appbar/AppBarSearch";
 import Layout from "../../components/Layout";
+import LocalStorageErrorCard from "../../components/common/LocalStorageErrorCard";
 import { SignIn } from "../../components/auth";
 import {
   ContentPaste,
@@ -1798,7 +1799,13 @@ function Personal() {
             <CircularProgress />
           </div>
         )}
-        {layout === "list" ? (
+        {err ? (
+          <LocalStorageErrorCard
+            error={err}
+            isLocal={dbMode === "local"}
+            fallbackTitle="local_storage_load_error_players"
+          />
+        ) : layout === "list" ? (
           <NpcListPreview
             items={gridItems}
             columns={playerColumns}

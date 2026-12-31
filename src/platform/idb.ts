@@ -37,12 +37,17 @@ export function getDb(): Promise<IDBPDatabase> {
       terminated() {
         dbPromise = null;
       },
-    }).then((db) => {
-      db.onclose = () => {
+    })
+      .then((db) => {
+        db.onclose = () => {
+          dbPromise = null;
+        };
+        return db;
+      })
+      .catch((err) => {
         dbPromise = null;
-      };
-      return db;
-    });
+        throw err;
+      });
   }
   return dbPromise;
 }

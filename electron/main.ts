@@ -178,13 +178,26 @@ app.on("activate", () => {
 
 console.log("Electron app is starting...");
 
-app
-  .whenReady()
-  .then(() => {
-    console.log("App is ready, creating window...");
-    registerAppProtocol();
-    createWindow();
-  })
-  .catch((err) => {
-    console.error("Error during app initialization:", err);
+const gotSingleInstanceLock = app.requestSingleInstanceLock();
+
+if (!gotSingleInstanceLock) {
+  app.quit();
+} else {
+  app.on("second-instance", () => {
+    if (win) {
+      if (win.isMinimized()) win.restore();
+      win.focus();
+    }
   });
+
+  app
+    .whenReady()
+    .then(() => {
+      console.log("App is ready, creating window...");
+      registerAppProtocol();
+      createWindow();
+    })
+    .catch((err) => {
+      console.error("Error during app initialization:", err);
+    });
+}

@@ -69,12 +69,17 @@ function getChatDb(): Promise<IDBPDatabase> {
       terminated() {
         chatDbPromise = null;
       },
-    }).then((db) => {
-      db.onclose = () => {
+    })
+      .then((db) => {
+        db.onclose = () => {
+          chatDbPromise = null;
+        };
+        return db;
+      })
+      .catch((err) => {
         chatDbPromise = null;
-      };
-      return db;
-    });
+        throw err;
+      });
   }
   return chatDbPromise;
 }

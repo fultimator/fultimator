@@ -27,6 +27,7 @@ import {
 } from "../../components/shared/actors";
 import powered_by_fu from "/images/routes/powered_by_fu.png";
 import Layout from "../../components/Layout";
+import LocalStorageErrorCard from "../../components/common/LocalStorageErrorCard";
 import {
   Download,
   Lock,
@@ -78,8 +79,10 @@ export default function CharacterSheet() {
   const localRef = localDb.doc("player-personal", params.playerId);
   const cloudRef = cloudDb.doc("player-personal", params.playerId);
 
-  const [localPlayerData] = localDb.useDocumentData(localRef);
-  const [cloudPlayerData] = cloudDb.useDocumentData(cloudRef);
+  const [localPlayerData, , localPlayerError] =
+    localDb.useDocumentData(localRef);
+  const [cloudPlayerData, , cloudPlayerError] =
+    cloudDb.useDocumentData(cloudRef);
 
   const requestedMode =
     location?.state?.dbMode === "local" || location?.state?.dbMode === "cloud"
@@ -106,6 +109,13 @@ export default function CharacterSheet() {
   const db = isUsingLocalDb ? localDb : cloudDb;
   const ref = isUsingLocalDb ? localRef : cloudRef;
   const playerData = isUsingLocalDb ? localPlayerData : cloudPlayerData;
+  const playerError = isUsingLocalDb ? localPlayerError : cloudPlayerError;
+
+  useEffect(() => {
+    if (playerError) {
+      console.error("Failed to load character sheet:", playerError);
+    }
+  }, [playerError]);
   const [player, setPlayer] = useState(null);
   const [isSheetEditMode, setIsSheetEditMode] = useState(false);
   const [isUpdated, setIsUpdated] = useState(false);
@@ -499,6 +509,18 @@ export default function CharacterSheet() {
       });
       return true;
     });
+
+  if (playerError) {
+    return (
+      <Layout>
+        <LocalStorageErrorCard
+          error={playerError}
+          isLocal={isUsingLocalDb}
+          onBack={() => navigate("/pc-gallery")}
+        />
+      </Layout>
+    );
+  }
 
   if (!player) {
     return null;

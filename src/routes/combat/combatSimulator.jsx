@@ -5,7 +5,8 @@ import React, {
   useCallback,
   useMemo,
 } from "react";
-import { useParams } from "react-router";
+import { useNavigate, useParams } from "react-router";
+import LocalStorageErrorCard from "../../components/common/LocalStorageErrorCard";
 import Layout from "../../components/Layout";
 import {
   Typography,
@@ -126,6 +127,7 @@ const CombatSim = ({ user, setIsDirty, isDirty }) => {
 
   // ========== Base States ==========
   const { id } = useParams(); // Get the encounter ID from the URL
+  const navigate = useNavigate();
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down("md"));
   const inputRef = useRef(null);
@@ -135,12 +137,17 @@ const CombatSim = ({ user, setIsDirty, isDirty }) => {
   // ========== DB (active adapter - uid auto-injected in cloud mode) ==========
   const [encounterData, setEncounterData] = useState(null);
   const [loadingEncounter, setLoadingEncounter] = useState(true);
+  const [encounterError, setEncounterError] = useState(null);
 
   useEffect(() => {
     setLoadingEncounter(true);
+    setEncounterError(null);
     db.getDoc(db.doc("encounters", id))
       .then((data) => setEncounterData(data ?? null))
-      .catch((e) => console.error("Error loading encounter:", e))
+      .catch((e) => {
+        console.error("Error loading encounter:", e);
+        setEncounterError(e);
+      })
       .finally(() => setLoadingEncounter(false));
   }, [id]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -1903,6 +1910,19 @@ const CombatSim = ({ user, setIsDirty, isDirty }) => {
           {t("combat_sim_encounter_is_private")}
         </Typography>
       </Box>
+    );
+  }
+
+  // If loading encounter failed (e.g. local storage locked)
+  if (encounterError) {
+    return (
+      <LocalStorageErrorCard
+        error={encounterError}
+        isLocal={isLocalMode}
+        fallbackTitle="local_storage_load_error_encounter"
+        onBack={() => navigate("/combat-sim")}
+        backLabel="local_storage_back_to_encounters"
+      />
     );
   }
 

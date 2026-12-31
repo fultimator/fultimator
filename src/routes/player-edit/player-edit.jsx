@@ -6,7 +6,8 @@ import React, {
   useRef,
 } from "react";
 import { flushSync } from "react-dom";
-import { useLocation, useParams } from "react-router";
+import { useLocation, useNavigate, useParams } from "react-router";
+import LocalStorageErrorCard from "../../components/common/LocalStorageErrorCard";
 import PlayerActionsMenu from "../../components/shared/actors/pc/PlayerActionsMenu";
 import { useDatabase } from "../../hooks/useDatabase";
 import { useAppDrawerStore } from "../../store/appDrawerStore";
@@ -136,6 +137,7 @@ export default function PlayerEdit() {
   const ternary = theme.palette.ternary.main;
   const isSmallScreen = useMediaQuery("(max-width: 899px)");
   const location = useLocation();
+  const navigate = useNavigate();
 
   const [isSpecialSkillsModalOpen, setIsSpecialSkillsModalOpen] =
     useState(false);
@@ -196,6 +198,12 @@ export default function PlayerEdit() {
   const player = isUsingLocalDb ? localPlayer : cloudPlayer;
   const playerLoading = isUsingLocalDb ? localLoading : cloudLoading;
   const playerError = isUsingLocalDb ? localError : cloudError;
+
+  useEffect(() => {
+    if (playerError) {
+      console.error("Failed to load player:", playerError);
+    }
+  }, [playerError]);
 
   const [isUpdated, setIsUpdated] = useState(false); // State for unsaved changes
   const isUpdatedRef = useRef(false);
@@ -863,11 +871,11 @@ export default function PlayerEdit() {
   if (playerError) {
     return (
       <Layout>
-        <Box sx={{ p: 3 }}>
-          <Typography variant="h6">
-            {t("Could not load this player.")}
-          </Typography>
-        </Box>
+        <LocalStorageErrorCard
+          error={playerError}
+          isLocal={isUsingLocalDb}
+          onBack={() => navigate("/pc-gallery")}
+        />
       </Layout>
     );
   }
@@ -2136,7 +2144,10 @@ const Tab = styled(Button, {
   textTransform: "none",
   border: "none",
   whiteSpace: "nowrap",
-  "&:hover": {
+  "&&:hover": {
+    color: isActive
+      ? theme.palette.primary.contrastText
+      : theme.palette.text.primary,
     backgroundColor: isActive
       ? theme.palette.primary.main
       : theme.palette.action.hover,

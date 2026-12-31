@@ -46,6 +46,7 @@ import SettingsIcon from "@mui/icons-material/Settings";
 import StorageIcon from "@mui/icons-material/Storage";
 import CloudIcon from "@mui/icons-material/Cloud";
 import Layout from "../../components/Layout";
+import LocalStorageErrorCard from "../../components/common/LocalStorageErrorCard";
 import { useTheme } from "@mui/material/styles";
 import AppBarSearch from "../../components/appbar/AppBarSearch";
 import MasonryColumns from "../../components/common/MasonryColumns";
@@ -122,14 +123,17 @@ const CombatSimEncounters = () => {
   const location = useLocation();
   const [encountersList, setEncountersList] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(null);
 
   const fetchEncounters = useCallback(async () => {
     if (dbMode === "cloud" && !cloudUser) {
       setEncountersList([]);
+      setLoadError(null);
       setLoading(false);
       return;
     }
     setLoading(true);
+    setLoadError(null);
     try {
       const constraints =
         dbMode === "cloud" ? [db.where("uid", "==", cloudUser.uid)] : [];
@@ -139,6 +143,7 @@ const CombatSimEncounters = () => {
       setEncountersList(docs ?? []);
     } catch (e) {
       console.error("Error loading encounters:", e);
+      setLoadError(e);
     } finally {
       setLoading(false);
     }
@@ -803,7 +808,13 @@ const CombatSimEncounters = () => {
             <SignIn />
           </Paper>
         )}
-        {encounters.length === 0 ? (
+        {loadError ? (
+          <LocalStorageErrorCard
+            error={loadError}
+            isLocal={dbMode === "local"}
+            fallbackTitle="local_storage_load_error_encounters"
+          />
+        ) : encounters.length === 0 ? (
           <Paper
             sx={{
               p: 3,
