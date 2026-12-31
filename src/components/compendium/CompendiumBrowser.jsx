@@ -45,6 +45,7 @@ import JSZip from "jszip";
 import { useTranslate } from "../../translation/translate";
 import { useCustomTheme } from "../../hooks/useCustomTheme";
 import useDownloadImage from "../../hooks/useDownloadImage";
+import { captureElementToCanvas } from "../../utility/screenshotFix";
 import {
   ITEM_TYPES,
   VIEWER_TO_PACK_TYPE,
@@ -188,7 +189,6 @@ const CompendiumBrowser = React.memo(function CompendiumBrowser({
     let failed = 0;
 
     setBulkImageProgress({ done: 0, total: indices.length });
-    const { default: html2canvas } = await import("html2canvas");
     for (let i = 0; i < indices.length; i++) {
       const idx = indices[i];
       const item = filteredItems[idx];
@@ -199,10 +199,7 @@ const CompendiumBrowser = React.memo(function CompendiumBrowser({
         continue;
       }
       try {
-        const canvas = await html2canvas(el, {
-          logging: false,
-          useCORS: true,
-          allowTaint: true,
+        const canvas = await captureElementToCanvas(el, {
           scale: 2,
           backgroundColor: background,
         });

@@ -19,7 +19,6 @@ import {
   DialogContent,
   DialogActions,
 } from "@mui/material";
-import html2canvas from "html2canvas";
 import Confetti from "react-confetti";
 import {
   PlayerSheetFull,
@@ -46,6 +45,7 @@ import {
   expandAccordionsForExport,
   applyPrintModeToClone,
   hideEditControlsInClone,
+  captureElementToCanvas,
 } from "../../utility/screenshotFix";
 import ExportDialog from "../../components/shared/actors/pc/export/ExportDialog";
 import deepEqual from "deep-equal";
@@ -298,10 +298,7 @@ export default function CharacterSheet() {
       element.style.maxHeight = "none";
       element.style.overflow = "visible";
 
-      const canvas = await html2canvas(element, {
-        useCORS: true,
-        allowTaint: true,
-        logging: false,
+      const canvas = await captureElementToCanvas(element, {
         scale,
         backgroundColor: bgColor,
         windowWidth: fullCharacterSheet ? 1400 : 600,

@@ -64,7 +64,7 @@ import {
   EditPublish,
 } from "/src/components/shared/actors/npc/editors";
 import Probs from "../probs/probs";
-import html2canvas from "html2canvas";
+import { captureElementToCanvas } from "../../utility/screenshotFix";
 import useDownload from "../../hooks/useDownload";
 import useNpcPrintPDF from "../../hooks/useNpcPrintPDF";
 import { buildAppPDF } from "../../hooks/usePrintPDF";
@@ -293,10 +293,7 @@ export default function NpcEdit() {
         : "#ffffff";
 
     try {
-      const canvas = await html2canvas(element, {
-        logging: false,
-        useCORS: true,
-        allowTaint: true,
+      const canvas = await captureElementToCanvas(element, {
         scale,
         backgroundColor: bgColor,
       });

@@ -1,6 +1,6 @@
 import { useCallback } from "react";
-import html2canvas from "html2canvas";
 import { useCustomTheme } from "./useCustomTheme";
+import { captureElementToCanvas } from "../utility/screenshotFix";
 
 const useDownloadImage = (name, ref) => {
   const theme = useCustomTheme();
@@ -11,12 +11,9 @@ const useDownloadImage = (name, ref) => {
 
     if (ref.current) {
       try {
-        const canvas = await html2canvas(ref.current, {
-          logging: false,
-          useCORS: true,
-          allowTaint: true,
+        const canvas = await captureElementToCanvas(ref.current, {
           scale: 2,
-          backgroundColor: `${background}`,
+          backgroundColor: background,
         });
         const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
 

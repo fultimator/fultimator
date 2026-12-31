@@ -178,3 +178,207 @@ export const applyPrintModeToClone = (clonedDoc, rootId) => {
     el.style.backgroundColor = "#ffffff";
   });
 };
+
+const COLOR_FN_RE = /(?<![\w-])(?:color-mix|color|oklch|oklab|lab|lch)\(/i;
+
+const COLOR_PROPS = [
+  "background-color",
+  "background-image",
+  "border-top-color",
+  "border-right-color",
+  "border-bottom-color",
+  "border-left-color",
+  "box-shadow",
+  "color",
+  "list-style-image",
+  "text-decoration-color",
+  "text-shadow",
+  "-webkit-text-stroke-color",
+];
+
+const formatRgba = (r, g, b, a) =>
+  a >= 0.9995
+    ? `rgb(${r}, ${g}, ${b})`
+    : `rgba(${r}, ${g}, ${b}, ${Number(a.toFixed(4))})`;
+
+const parseUnit = (token) => {
+  if (!token || token.toLowerCase() === "none") return 0;
+  const n = parseFloat(token);
+  if (!Number.isFinite(n)) return null;
+  return Math.max(0, Math.min(1, token.endsWith("%") ? n / 100 : n));
+};
+
+// Converts CSS Color 4 `color(srgb r g b [/ a])` to `rgb()`/`rgba()`.
+export const parseSrgbColorFunction = (value) => {
+  if (typeof value !== "string") return null;
+  const m = value
+    .trim()
+    .match(
+      /^color\(\s*srgb\s+([^\s/]+)\s+([^\s/]+)\s+([^\s/]+)(?:\s*\/\s*([^\s)]+))?\s*\)$/i,
+    );
+  if (!m) return null;
+  const r = parseUnit(m[1]);
+  const g = parseUnit(m[2]);
+  const b = parseUnit(m[3]);
+  const a = m[4] !== undefined ? parseUnit(m[4]) : 1;
+  if (r === null || g === null || b === null || a === null) return null;
+  return formatRgba(
+    Math.round(r * 255),
+    Math.round(g * 255),
+    Math.round(b * 255),
+    a,
+  );
+};
+
+// Replaces balanced CSS Color 4 function calls (including nested `color-mix()`).
+export const replaceUnsupportedColorFunctions = (value, resolver) => {
+  if (typeof value !== "string" || !COLOR_FN_RE.test(value)) return value;
+
+  let out = "";
+  let cursor = 0;
+  const finder = new RegExp(COLOR_FN_RE.source, "gi");
+
+  while (cursor < value.length) {
+    finder.lastIndex = cursor;
+    const match = finder.exec(value);
+    if (!match) {
+      out += value.slice(cursor);
+      break;
+    }
+
+    const start = match.index;
+    out += value.slice(cursor, start);
+
+    let depth = 1;
+    let i = start + match[0].length;
+    while (i < value.length && depth > 0) {
+      if (value[i] === "(") depth += 1;
+      else if (value[i] === ")") depth -= 1;
+      i += 1;
+    }
+
+    out += resolver(value.slice(start, i));
+    cursor = i;
+  }
+
+  return out;
+};
+
+let sharedCanvasCtx = null;
+
+function resolveColorViaCanvas(cssColor) {
+  try {
+    if (!sharedCanvasCtx && typeof document !== "undefined") {
+      const canvas = document.createElement("canvas");
+      canvas.width = 1;
+      canvas.height = 1;
+      sharedCanvasCtx = canvas.getContext("2d", { willReadFrequently: true });
+    }
+    const ctx = sharedCanvasCtx;
+    if (!ctx) return null;
+
+    const sentinel = "#010203";
+    ctx.fillStyle = sentinel;
+    ctx.fillStyle = cssColor;
+    const serialized = ctx.fillStyle;
+    if (
+      typeof serialized !== "string" ||
+      (serialized === sentinel && cssColor.trim().toLowerCase() !== sentinel)
+    ) {
+      return null;
+    }
+    if (/^(?:#[0-9a-f]{3,8}|rgba?\()/i.test(serialized)) return serialized;
+    const parsedSrgb = parseSrgbColorFunction(serialized);
+    if (parsedSrgb) return parsedSrgb;
+
+    ctx.clearRect(0, 0, 1, 1);
+    ctx.fillRect(0, 0, 1, 1);
+    const [r, g, b, a] = ctx.getImageData(0, 0, 1, 1).data;
+    return formatRgba(r, g, b, a / 255);
+  } catch {
+    return null;
+  }
+}
+
+// Resolves CSS Color 4 values in html2canvas's cloned DOM so html2canvas v1.4.1 can parse them.
+export const sanitizeColorsForHtml2Canvas = (clonedDoc, clonedRoot = null) => {
+  if (!clonedDoc) return;
+
+  const cache = new Map();
+  const resolveExpr = (expr) => {
+    let resolved = cache.get(expr);
+    if (resolved === undefined) {
+      resolved =
+        parseSrgbColorFunction(expr) ||
+        resolveColorViaCanvas(expr) ||
+        "transparent";
+      cache.set(expr, resolved);
+    }
+    return resolved;
+  };
+
+  for (const host of [clonedDoc.documentElement, clonedDoc.body]) {
+    const style = host?.style;
+    if (!style) continue;
+    const updates = [];
+    for (let i = 0; i < style.length; i += 1) {
+      const prop = style[i];
+      if (!prop.startsWith("--")) continue;
+      const val = style.getPropertyValue(prop);
+      if (COLOR_FN_RE.test(val)) {
+        updates.push([
+          prop,
+          replaceUnsupportedColorFunctions(val, resolveExpr),
+        ]);
+      }
+    }
+    for (const [prop, resolved] of updates) {
+      style.setProperty(prop, resolved);
+    }
+  }
+
+  const view = clonedDoc.defaultView || window;
+  if (!view?.getComputedStyle) return;
+
+  const elements = new Set();
+  if (clonedDoc.documentElement) elements.add(clonedDoc.documentElement);
+  if (clonedDoc.body) elements.add(clonedDoc.body);
+
+  const root = clonedRoot || clonedDoc.body;
+  if (root) {
+    for (let el = root; el?.nodeType === 1; el = el.parentElement) {
+      elements.add(el);
+    }
+    root.querySelectorAll("*").forEach((el) => elements.add(el));
+  }
+
+  elements.forEach((el) => {
+    if (!el.style) return;
+    const computed = view.getComputedStyle(el);
+    for (const prop of COLOR_PROPS) {
+      const val = computed.getPropertyValue(prop);
+      if (val && COLOR_FN_RE.test(val)) {
+        el.style.setProperty(
+          prop,
+          replaceUnsupportedColorFunctions(val, resolveExpr),
+          "important",
+        );
+      }
+    }
+  });
+};
+
+export const captureElementToCanvas = async (element, options = {}) => {
+  const { default: html2canvas } = await import("html2canvas");
+  const { onclone, ...rest } = options;
+  return html2canvas(element, {
+    logging: false,
+    useCORS: true,
+    allowTaint: true,
+    ...rest,
+    onclone: (clonedDoc, clonedEl) => {
+      if (onclone) onclone(clonedDoc, clonedEl);
+      sanitizeColorsForHtml2Canvas(clonedDoc, clonedEl);
+    },
+  });
+};

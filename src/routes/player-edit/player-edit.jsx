@@ -80,7 +80,6 @@ import {
 } from "@mui/icons-material";
 import { usePrompt } from "../../hooks/usePrompt";
 import deepEqual from "deep-equal";
-import html2canvas from "html2canvas";
 import Confetti from "react-confetti";
 import useDownload from "../../hooks/useDownload";
 import HelpFeedbackDialog from "../../components/appbar/HelpFeedbackDialog";
@@ -99,6 +98,7 @@ import {
   expandAccordionsForExport,
   applyPrintModeToClone,
   hideEditControlsInClone,
+  captureElementToCanvas,
 } from "../../utility/screenshotFix";
 import usePrintPDF, { buildAppPDF } from "../../hooks/usePrintPDF";
 import ExportDialog from "../../components/shared/actors/pc/export/ExportDialog";
@@ -412,10 +412,7 @@ export default function PlayerEdit() {
       element.style.width = captureWidth;
       element.style.maxHeight = "none";
       element.style.overflow = "visible";
-      const canvas = await html2canvas(element, {
-        useCORS: true,
-        allowTaint: true,
-        logging: false,
+      const canvas = await captureElementToCanvas(element, {
         scale,
         backgroundColor: bgColor,
         windowWidth: compactView ? 600 : 1400,
