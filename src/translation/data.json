@@ -11107,7 +11107,7 @@
     "fr": "Une arme équipée",
     "es": "Un arma equipada",
     "pt-BR": "Uma arma equipada",
-    "ru": "One equipped **weapon**",
+    "ru": "One equipped weapon",
     "pl": "Jedna wyposażona broń",
     "zh-CN": "一件已装备的武器"
   },
@@ -35149,7 +35149,7 @@
   },
   {
     "key": "magichant_tone_calm_desc",
-    "en": "Each target recovers【**key recovery**】equal to【**10 + twice your current Willpower die size**】. This amount increases by 10 if you are **level 20 or higher**, or by 20 if you are **level 40 or higher**. If this tone causes MP recovery, it has **no effect** on the character who sings it.",
+    "en": "Each target recovers 【**key recovery**】 equal to 【**10 + twice your current Willpower die size**】. This amount increases by 10 if you are **level 20 or higher**, or by 20 if you are **level 40 or higher**. If this tone causes MP recovery, it has **no effect** on the character who sings it.",
     "it": "Ciascun bersaglio recupera【 **recupero della chiave**】 pari a【 **10 + il doppio della tua taglia di dado attuale di Volontà**】. Questo ammontare aumenta di 10 se sei di **livello 20 o superiore**, oppure di 20 se sei di **livello 40 o superiore**. Se questo tono causa il recupero di PM, **non ha effetto** sul personaggio che lo canta.",
     "de": "Each target recovers【**key recovery**】equal to【**10 + twice your current Willpower die size**】. This amount increases by 10 if you are **level 20 or higher**, or by 20 if you are **level 40 or higher**. If this tone causes MP recovery, it has **no effect** on the character who sings it.",
     "fr": "Chaque cible récupère un nombre de【**récupération de la clef**】égal à【**10 + le double de votre taille de dé de Volonté actuelle**】. Ce total augmente de 10 si vous êtes de **niveau 20 ou plus**, ou de 20 si vous êtes de **niveau 40 ou plus**. Si ce ton entraîne une récupération de PM, il n'a **aucun effet** sur le personnage qui chante.",
@@ -35173,7 +35173,7 @@
   },
   {
     "key": "magichant_tone_energetic_desc",
-    "en": "Until the start of your next turn, when a target succeeds on a Check that includes【**key Attribute**】and that Check allows them to advance or turn back a Clock, they may fill or erase an additional section of that Clock.",
+    "en": "Until the start of your next turn, when a target succeeds on a Check that includes 【**key Attribute**】 and that Check allows them to advance or turn back a Clock, they may fill or erase an additional section of that Clock.",
     "it": "Fino all’inizio del tuo prossimo turno, quando un bersaglio ha successo su un Test per riempire o svuotare un Orologio, se quel Test includeva【 **Caratteristica della chiave**】, quell’alleato può riempire o svuotare una sezione aggiuntiva di quell’Orologio.",
     "de": "Until the start of your next turn, when a target succeeds on a Check that includes【**key Attribute**】and that Check allows them to advance or turn back a Clock, they may fill or erase an additional section of that Clock.",
     "fr": "Jusqu'au début de votre prochain tour, lorsqu'une cible réussit un test qui comprend【**attribut de la clef**】et que celui-ci permet de faire avancer ou reculer un Cadran, elle peut en remplir ou en effacer une section supplémentaire.",
@@ -35245,7 +35245,7 @@
   },
   {
     "key": "magichant_tone_lively_desc",
-    "en": "Each target treats their【**key Attribute**】as being one die size higher (up to a maximum of **d12**) until the start of your next turn.",
+    "en": "Each target treats their 【**key Attribute**】 as being one die size higher (up to a maximum of **d12**) until the start of your next turn.",
     "it": "Ciascun bersaglio considera la propria taglia di dado di 【**Caratteristica della chiave**】incrementata di una taglia (fino a un massimo di **d12**) fino all’inizio del tuo prossimo turno.",
     "de": "Each target treats their【**key Attribute**】as being one die size higher (up to a maximum of **d12**) until the start of your next turn.",
     "fr": "Chaque cible fait comme si le dé de son【**attribut de la clef**】était supérieur d'un cran (jusqu'à un maximum de **d12**) jusqu'au début de votre prochain tour.",
@@ -35269,7 +35269,7 @@
   },
   {
     "key": "magichant_tone_menacing_desc",
-    "en": "The first time each target suffers damage before the start of your next turn, that damage becomes【**key type**】. This can trigger once for each target of the verse, separately.",
+    "en": "The first time each target suffers damage before the start of your next turn, that damage becomes 【**key type**】. This can trigger once for each target of the verse, separately.",
     "it": "La prima volta che ciascun bersaglio subisce danno prima dell’inizio del tuo prossimo turno, quel danno diventa da【 **tipo della chiave**】. Questo effetto si innesca separatamente solo una volta per ciascun bersaglio del verso.",
     "de": "The first time each target suffers damage before the start of your next turn, that damage becomes【**key type**】. This can trigger once for each target of the verse, separately.",
     "fr": "La première fois que chaque cible subit des dégâts avant le début de votre prochain tour, ceux-ci deviennent du type【**type de la clef**】. Cet effet peut se déclencher une fois pour chaque cible du couplet, séparément.",
@@ -35293,7 +35293,7 @@
   },
   {
     "key": "magichant_tone_solemn_desc",
-    "en": "Each target recovers from【**key status effect**】. Each target also gains Resistance to【**key type**】damage until the start of your next turn.",
+    "en": "Each target recovers from 【**key status effect**】. Each target also gains Resistance to 【**key type**】 damage until the start of your next turn.",
     "it": "Ciascun bersaglio guarisce dallo status【 **status della chiave**】. Inoltre, ciascun bersaglio ottiene Resistenza al danno da【 **tipo della chiave**】 fino all’inizio del tuo prossimo turno.",
     "de": "Each target recovers from【**key status effect**】. Each target also gains Resistance to【**key type**】damage until the start of your next turn.",
     "fr": "Chaque cible se remet de l'état【**état de la clef**】. Chaque cible reçoit en outre une résistance aux dégâts de【**type de la clef**】jusqu'au début de votre prochain tour.",
@@ -36613,7 +36613,7 @@
   },
   {
     "key": "CursedBreath_desc",
-    "en": "You deal **【HR + 15】 (choose type)** damage to the target, and the target suffers **(choose one: dazed, shaken, slow, weak).**",
+    "en": "You deal **【HR + 15】 (choose type)** damage to the target, and the target suffers **(choose one: dazed, shaken, slow, weak)**.",
     "it": "Il bersaglio subisce **【TM + 15】** danni da **(scegliere il tipo)** e lo status **(scegliere uno tra: confuso, debole, lento e scosso).**",
     "de": "You deal **【HR + 15】 (choose type)** damage to the target, and the target and suffers **(choose one: dazed, shaken, slow, weak).**",
     "fr": "La cible subit **【VH + 15】dégâts de **(choisissez un type)** ainsi que l'état **(choisissez un état : étourdi, traumatisé, ralenti ou affaibli)**.",
@@ -36637,7 +36637,7 @@
   },
   {
     "key": "Curse_desc",
-    "en": "The target suffers **(choose one: dazed, shaken, slow, weak).**",
+    "en": "The target suffers **(choose one: dazed, shaken, slow, weak)**.",
     "it": "Il bersaglio subisce lo status (**scegliere uno tra: confuso, debole, lento** e **scosso**).",
     "de": "The target suffers **(choose one: dazed, shaken, slow, weak).**",
     "fr": "La cible subit l'état **(choisissez un état : étourdi, traumatisé, ralenti ou affaibli)**.",
@@ -36925,7 +36925,7 @@
   },
   {
     "key": "ArcaneCircle_desc",
-    "en": "After you willingly **dismiss** an Arcanum on your turn during a conflict (see next page), if that Arcanum had not been **summoned** during this same turn and you have an **arcane** weapon equipped, you may immediately perform the **Spell** action for free. The spell you cast this way must have a **total Mind Point cost of**【**SL × 5**】**or lower** (you must still pay the spell's MP cost).",
+    "en": "After you willingly **dismiss** an Arcanum on your turn during a conflict (see next page), if that Arcanum had not been **summoned** during this same turn and you have an **arcane** weapon equipped, you may immediately perform the **Spell** action for free. The spell you cast this way must have a **total Mind Point cost of **【**SL × 5**】 **or lower** (you must still pay the spell's MP cost).",
     "it": "Dopo aver **congedato** volontariamente un Arcanum nel tuo turno durante un conflitto (vedi prossima pagina), se quell’Arcanum non era stato **evocato** durante il medesimo turno e hai un’arma della Categoria **arcana** equipaggiata, puoi eseguire gratuitamente l’azione di **Incantesimo**. L’incantesimo che lanci in questo modo deve avere un **costo totale in Punti Mente pari o inferiore a【 LA × 5】** (devi comunque pagarne il costo in Punti Mente).",
     "de": "After you willingly **dismiss** an Arcanum on your turn during a conflict (see next page), if that Arcanum had not been **summoned** during this same turn and you have an **arcane** weapon equipped, you may immediately perform the **Spell** action for free. The spell you cast this way must have a **total Mind Point cost of**【**SL × 5**】**or lower** (you must still pay the spell's MP cost).",
     "fr": "Après avoir volontairement **renvoyé** un Arcanum durant votre tour de jeu lors d’un conflit (page suivante), si l’Arcanum en question n’avait pas été **invoqué** au même tour et si vous êtes équipé d’une arme **arcanique**, vous pouvez aussitôt réaliser gratuitement l’action **sort**. Le coût du sort que vous lancez de la sorte doit être **inférieur ou égal à 【NC × 5】 Points de Magie** (et vous devez toujours le payer).",
@@ -37885,7 +37885,7 @@
   },
   {
     "key": "RitualElementalism_desc",
-    "en": "You may perform Rituals whose effects fall within the **Elementalism** discipline. Elementalism Rituals use【**INS + WLP**】for the Magic Check.",
+    "en": "You may perform Rituals whose effects fall within the **Elementalism** discipline. Elementalism Rituals use 【**INS + WLP**】 for the Magic Check.",
     "it": "Puoi eseguire Rituali i cui effetti rientrino nella disciplina di **Elementalismo**. I Rituali di Elementalismo utilizzano 【**INT + VOL**】 per il Test di Magia.",
     "de": "You may perform Rituals whose effects fall within the **Elementalism** discipline. Elementalism Rituals use【**INS + WLP**】for the Magic Check.",
     "fr": "Vous pouvez réaliser des rituels dont les effets relèvent de la discipline **Élémentalisme**. Le test de magie des rituels d’Élémentalisme utilise les attributs **【INT + VOL】**.",
@@ -37957,7 +37957,7 @@
   },
   {
     "key": "EntropicMagic_desc",
-    "en": "Each time you acquire this Skill, learn one Entropist spell. Offensive (⚡) Entropist spells use 【**INS + WLP**】 for the Magic Check.",
+    "en": "Each time you acquire this Skill, learn one Entropist spell. \\nOffensive (⚡) Entropist spells use 【**INS + WLP**】 for the Magic Check.",
     "it": "Ogni volta che acquisisci questa Abilità, impari un incantesimo da Entropista. Gli incantesimi offensivi (⚡) da Entropista utilizzano 【**INT + VOL**】 per il Test di Magia.",
     "de": "Each time you acquire this Skill, learn one Entropist spell. Offensive (⚡) Entropist spells use 【**INS + WLP**】 for the Magic Check.",
     "fr": "Chaque fois que vous obtenez cette compétence, vous apprenez un sort d’Entropiste (voir les deux pages suivantes). Le test de magie des sorts d’Entropistes offensifs (⚡) utilise **【INT + VOL】**.",
@@ -38005,7 +38005,7 @@
   },
   {
     "key": "RitualEntropism_desc",
-    "en": "You may perform Rituals whose effects fall within the **Entropism** discipline. Entropism Rituals use【**INS + WLP**】for the Magic Check. Rules for Rituals can be found on (Core Rulebook, page 118) of the core rulebook.",
+    "en": "You may perform Rituals whose effects fall within the **Entropism** discipline. Entropism Rituals use 【**INS + WLP**】 for the Magic Check. Rules for Rituals can be found on (Core Rulebook, page 118) of the core rulebook.",
     "it": "Puoi eseguire Rituali i cui effetti rientrino nella disciplina di **Entropismo**. I Rituali di Entropismo utilizzano 【**INT + VOL**】 per il Test di Magia.",
     "de": "You may perform Rituals whose effects fall within the **Entropism** discipline. Entropism Rituals use【**INS + WLP**】for the Magic Check. Rules for Rituals can be found on (Core Rulebook, page 118) of the core rulebook.",
     "fr": "Vous pouvez réaliser des rituels dont les effets relèvent de la discipline **Entropisme**. Le test de magie des rituels d’Élémentalisme utilise les attributs **【INT + VOL】**.",
@@ -38053,7 +38053,7 @@
   },
   {
     "key": "Adrenaline_desc",
-    "en": "As long as you are in **Crisis**, you deal 【**SL × 2**】extra damage (be it with attacks, spells, Arcana, items or any other method).",
+    "en": "As long as you are in **Crisis**, you deal 【**SL × 2**】 extra damage (be it with attacks, spells, Arcana, items or any other method).",
     "it": "Finché sei in **Crisi**, infliggi  【**LA × 2**】 danni extra (che sia con attacchi, incantesimi, Arcana, oggetti o qualsiasi altro metodo).",
     "de": "As long as you are in **Crisis**, you deal 【**SL × 2**】extra damage (be it with attacks, spells, Arcana, items or any other method).",
     "fr": "Tant que vous êtes en **Crise**, vous infligez **【NC × 2】** dégâts supplémentaires (avec vos attaques, sorts, Arcana, objets ou autres méthodes).",
@@ -38101,7 +38101,7 @@
   },
   {
     "key": "IndomitableSpirit_desc",
-    "en": "When you spend one or more Fabula Points, you get an additional benefit — choose one option: you recover【**SL × 5**】Hit Points; **or** you recover【**SL × 5**】Mind Points; **or** you recover from a single status effect of your choice.",
+    "en": "When you spend one or more Fabula Points, you get an additional benefit — choose one option: you recover 【**SL × 5**】 Hit Points; **or** you recover 【**SL × 5**】 Mind Points; **or** you recover from a single status effect of your choice.",
     "it": "Quando spendi uno o più Punti Fabula, ottieni un beneficio aggiuntivo, scegliendo un’opzione tra: recuperi 【**LA × 5**】 Punti Vita; **oppure** recuperi 【**LA × 5**】 Punti Mente; **oppure** guarisci da un singolo status a tua scelta.",
     "de": "When you spend one or more Fabula Points, you get an additional benefit — choose one option: you recover【**SL × 5**】Hit Points; **or** you recover【**SL × 5**】Mind Points; **or** you recover from a single status effect of your choice.",
     "fr": "Quand vous dépensez au moins 1 Point Fabula, vous recevez un avantage supplémentaire. Choisissez une option : vous récupérez **【NC × 5】** Points de Vie **ou** vous récupérez **【NC × 5】** Points de Magie **ou** vous vous débarrassez d’un état de votre choix.",
@@ -38149,7 +38149,7 @@
   },
   {
     "key": "Withstand_desc",
-    "en": "When you perform the **Guard** action, if you choose **not** to provide cover to another creature, you recover Hit Points equal to【**5 + (SL, multiplied by the highest strength among your Bonds)**】and choose **Might** or **Willpower**: you treat the chosen Attribute as being one die size higher (up to a maximum of **d12**) until the end of your next turn.",
+    "en": "When you perform the **Guard** action, if you choose **not** to provide cover to another creature, you recover Hit Points equal to 【**5 + (SL, multiplied by the highest strength among your Bonds)**】 and choose **Might** or **Willpower**: you treat the chosen Attribute as being one die size higher (up to a maximum of **d12**) until the end of your next turn.",
     "it": "Quando esegui l’azione di **Guardia**, se scegli di **non** coprire un’altra creatura, recuperi Punti Vita pari a 【**LA, moltiplicato per la forza più alta tra i tuoi Legami**】 e scegli **Vigore** o **Volontà**: fino al termine del tuo prossimo turno, consideri la Caratteristica scelta incrementata di una taglia di dado (massimo **d12**).",
     "de": "When you perform the **Guard** action, if you choose **not** to provide cover to another creature, you recover Hit Points equal to【5 + **(SL, multiplied by the highest strength among your Bonds)**】and choose **Might** or **Willpower**: you treat the chosen Attribute as being one die size higher (up to a maximum of **d12**) until the end of your next turn.",
     "fr": "Quand vous effectuez l’action **Garde**, si vous choisissez de **ne pas** couvrir une autre créature, vous récupérez un nombre de Points de Vie égal à **【NC × la plus haute intensité parmi vos liens】** et vous devez choisir entre **Puissance** et **Volonté** : vous faites comme si la taille de dé de l’attribut choisi était supérieure d’un cran (jusqu’à un maximum de **d12**) jusqu’à la fin de votre prochain tour.",
@@ -38197,7 +38197,7 @@
   },
   {
     "key": "DefensiveMastery_desc",
-    "en": "As long as you have a **shield** or a **martial armor** equipped, all damage you suffer is reduced by【**SL**】(applied **before** damage Affinities).",
+    "en": "As long as you have a **shield** or a **martial armor** equipped, all damage you suffer is reduced by 【**SL**】 (applied **before** damage Affinities).",
     "it": "Finché hai un’**armatura marziale** o uno **scudo** equipaggiati, tutto il danno che subisci viene ridotto di 【**LA**】 (**prima** di applicare eventuali Affinità).",
     "de": "As long as you have a **shield** or a **martial armor** equipped, all damage you suffer is reduced by【**SL**】(applied **before** damage Affinities).",
     "fr": "Tant que vous êtes équipé d’un **bouclier** ou d’une **armure martiale**, tous les dégâts que vous subissez sont réduits de **【NC】** (à appliquer **avant** les affinités aux dégâts).",
@@ -38221,7 +38221,7 @@
   },
   {
     "key": "DualShieldbearer_desc",
-    "en": "You may now equip a **shield** in your **main hand** slot. As long as you have two shields equipped, you gain the benefits of both items and may treat them as the following combined two-handed melee **brawling** weapon: **Twin Shields**【**MIG + MIG**】【**HR + 5**】 **physical** Deals extra damage equal to your 【**SL**】 in **Defensive Mastery**.",
+    "en": "You may now equip a **shield** in your **main hand** slot. As long as you have two shields equipped, you gain the benefits of both items and may treat them as the following combined two-handed melee **brawling** weapon: **Twin Shields** 【**MIG + MIG**】 【**HR + 5**】 **physical** Deals extra damage equal to your 【**SL**】 in **Defensive Mastery**.",
     "it": "Puoi equipaggiare uno **scudo** nel tuo slot **mano principale**. Finché hai due scudi equipaggiati, ottieni i benefici di entrambi gli oggetti e puoi considerarli come la seguente arma combinata da **mischia** a due mani della Categoria **da rissa**: Scudi Gemelli  【**VIG + VIG**】 【**TM + 5**】 fisico. Infligge danni extra pari al tuo 【**LA**】 nell’Abilità **Maestria Difensiva**.",
     "de": "You may now equip a **shield** in your **main hand** slot. As long as you have two shields equipped, you gain the benefits of both items and may treat them as the following combined two-handed melee **brawling** weapon: **Twin Shields**【**MIG + MIG**】【**HR + 5**】 **physical** Deals extra damage equal to your 【**SL**】 in **Defensive Mastery**.",
     "fr": "Vous pouvez désormais vous équiper d’un **bouclier** dans votre **emplacement** de **main directrice**. Tant que vous êtes équipé de deux boucliers, vous bénéficiez des effets des deux et pouvez les traiter comme l’arme de **lutte** à deux mains combinée suivante : Boucliers jumeaux 【PUI + PUI】【VH + 5】 physiques, Infligent un nombre de dégâts supplémentaires égal à votre **【NC】** en **maîtrise défensive**.",
@@ -38245,7 +38245,7 @@
   },
   {
     "key": "Fortress_desc",
-    "en": "Permanently increase your maximum Hit Points by【**SL × 3**】.",
+    "en": "Permanently increase your maximum Hit Points by 【**SL × 3**】.",
     "it": "Aumenti permanentemente i tuoi Punti Vita massimi di 【**LA × 3**】.",
     "de": "Permanently increase your maximum Hit Points by【**SL × 3**】.",
     "fr": "Votre maximum de Points de Vie augmente définitivement de **【NC × 3】**.",
@@ -38341,7 +38341,7 @@
   },
   {
     "key": "KnowledgeIsPower_desc",
-    "en": "When you perform an Accuracy Check, you may replace **one** of the Attribute dice with **Insight** (such as【**INS + INS**】for a **pistol** or【**INS + MIG**】for a **waraxe**).",
+    "en": "When you perform an Accuracy Check, you may replace **one** of the Attribute dice with **Insight** (such as 【**INS + INS**】 for a **pistol** or 【**INS + MIG**】 for a **waraxe**).",
     "it": "Quando effettui un Test di Precisione, puoi sostituire **uno** dei dadi di Caratteristica con Intuito (ad esempio 【**INT + INT**】 per una **pistola** o 【**INT + VIG**】 per un’**ascia da guerra**).",
     "de": "When you perform an Accuracy Check, you may replace **one** of the Attribute dice with **Insight** (such as【**INS + INS**】for a **pistol** or【**INS + MIG**】for a **waraxe**).",
     "fr": "Quand vous effectuez un test de précision, vous pouvez remplacer un des dés d’attribut par Intuition (par exemple **【INT + INT】** pour un **pistolet** ou **【INT + PUI】** pour une **hache de guerre**).",
@@ -38461,7 +38461,7 @@
   },
   {
     "key": "MyTrustInYou_desc",
-    "en": "After another Player Character who is able to hear you performs a Check, you may spend 1 Fabula Point and invoke one of their **Traits** or **Bonds** in order to let them reroll dice or improve the Result of the Check (following the normal rules). Then, if you have a **Bond** towards that character, they recover【**SL × 10**】Mind Points.",
+    "en": "After another Player Character who is able to hear you performs a Check, you may spend 1 Fabula Point and invoke one of their **Traits** or **Bonds** in order to let them reroll dice or improve the Result of the Check (following the normal rules). Then, if you have a **Bond** towards that character, they recover 【**SL × 10**】 Mind Points.",
     "it": "Dopo che un altro PG in grado di sentirti effettua un Test, puoi spendere 1 Punto Fabula e invocare uno dei suoi **Tratti** o **Legami** per dargli la possibilità di ritirare i dadi o aumentare il Risultato del Test (come da regole standard). Poi, se hai un **Legame** verso quel personaggio, questi recupera 【**LA × 10**】 Punti Mente.",
     "de": "After another Player Character who is able to hear you performs a Check, you may spend 1 Fabula Point and invoke one of their **Traits** or **Bonds** in order to let them reroll dice or improve the Result of the Check (following the normal rules). Then, if you have a **Bond** towards that character, they recover【**SL × 10**】Mind Points.",
     "fr": "Après qu’un personnage joueur capable de vous entendre a effectué un test, vous pouvez dépenser 1 Point Fabula et invoquer l’un de ses traits ou de ses liens pour lui permettre de relancer des dés ou d’améliorer le résultat de son test (conformément aux règles habituelles). Ensuite, si vous avez un **lien** avec ce personnage, il récupère **【NC × 10】** Points de Magie.",
@@ -38485,7 +38485,7 @@
   },
   {
     "key": "Persuasive_desc",
-    "en": "When you successfully perform a Check to fill or erase sections of a Clock, if your approach relied on **charm**, **diplomacy**, **deception**, or **intimidation**, you may spend up to【**SL × 20**】Mind Points. If you do, fill or erase an additional section of that Clock for every 20 Mind Points you spend this way.",
+    "en": "When you successfully perform a Check to fill or erase sections of a Clock, if your approach relied on **charm**, **diplomacy**, **deception**, or **intimidation**, you may spend up to 【**SL × 20**】 Mind Points. If you do, fill or erase an additional section of that Clock for every 20 Mind Points you spend this way.",
     "it": "Quando hai successo su un Test per riempire o svuotare un Orologio, se il tuo approccio si basava su **diplomazia, fascino, inganno** o **intimidazione**, puoi spendere fino a 【**LA × 20**】 Punti Mente. Se lo fai, riempi o svuota una sezione aggiuntiva di quell’Orologio per ogni 20 Punti Mente spesi in questo modo.",
     "de": "When you successfully perform a Check to fill or erase sections of a Clock, if your approach relied on **charm**, **diplomacy**, **deception**, or **intimidation**, you may spend up to【**SL × 20**】Mind Points. If you do, fill or erase an additional section of that Clock for every 20 Mind Points you spend this way.",
     "fr": "Quand vous réussissez un test pour remplir ou effacer des sections d’un Cadran, si votre approche relève du **charme**, de la **diplomatie**, de la **tromperie** ou de l’**intimidation**, vous pouvez dépenser jusqu’à **【NC × 20】** Points de Magie. Ensuite, remplissez ou effacez une section du même Cadran pour chaque tranche de 20 PM dépensée de la sorte.",
@@ -38533,7 +38533,7 @@
   },
   {
     "key": "CheapShot_desc",
-    "en": "When you hit a creature with an attack, if the attack **only** targeted that creature and they are suffering from **one or more status effects**, you may have it deal extra damage equal to【**SL + the number of status effects on the creature**】.",
+    "en": "When you hit a creature with an attack, if the attack **only** targeted that creature and they are suffering from **one or more status effects**, you may have it deal extra damage equal to 【**SL + the number of status effects on the creature**】.",
     "it": "Quando colpisci una creatura con un attacco, se quell’attacco bersagliava **soltanto** quella creatura ed essa è afflitta da **uno o più status**, puoi far sì che l’attacco infligga danni extra pari a 【**LA + il numero di status presenti sulla creatura**】.",
     "de": "When you hit a creature with an attack, if the attack **only** targeted that creature and they are suffering from **one or more status effects**, you may have it deal extra damage equal to【**SL + the number of status effects on the creature**】.",
     "fr": "Quand une de vos attaques touche une créature, s’il s’agissait de la **seule** créature visée et si elle est sous l’effet d’au moins **un état**, vous pouvez lui infliger des dégâts supplémentaires égaux à **【NC + nombres d’états dont la créature est victime】**.",
@@ -38557,7 +38557,7 @@
   },
   {
     "key": "Dodge_desc",
-    "en": "As long as you have no **shields** and no **martial armor** equipped, your Defense score is increased by【**SL**】.",
+    "en": "As long as you have no **shields** and no **martial armor** equipped, your Defense score is increased by 【**SL**】.",
     "it": "Finché non hai **armature marziali** né **scudi** equipaggiati, il tuo punteggio di Difesa viene aumentato di 【**LA**】.",
     "de": "As long as you have no **shields** and no **martial armor** equipped, your Defense score is increased by【**SL**】.",
     "fr": "Tant que vous n’êtes équipé ni de **boucliers** ni d’une **armure martiale**, le **【NC】** s’ajoute à votre valeur de Défense.",
@@ -38581,7 +38581,7 @@
   },
   {
     "key": "HighSpeed_desc",
-    "en": "At the start of a conflict, you may spend 10 Mind Points. If you do, choose one option and apply it before the start of the first round: perform a **free attack** with a weapon you have equipped; **or** perform a **Hinder** or **Objective** action. You also gain a bonus equal to【**SL**】to all Checks you perform as part of the chosen option.",
+    "en": "At the start of a conflict, you may spend 10 Mind Points. If you do, choose one option and apply it before the start of the first round: perform a **free attack** with a weapon you have equipped; **or** perform a **Hinder** or **Objective** action. You also gain a bonus equal to 【**SL**】 to all Checks you perform as part of the chosen option.",
     "it": "All’inizio di un conflitto, puoi spendere 10 Punti Mente. Se lo fai, scegli un’opzione e applicala prima dell’inizio del primo round: esegui un **attacco gratuito** con un’arma equipaggiata; oppure esegui un’azione di **Intralcio** o **Obiettivo**. Inoltre, ottieni un bonus pari a 【**LA**】 ai Test che effettui come parte dell’opzione scelta.",
     "de": "At the start of a conflict, you may spend 10 Mind Points. If you do, choose one option and apply it before the start of the first round: perform a **free attack** with a weapon you have equipped; **or** perform a **Hinder** or **Objective** action. You also gain a bonus equal to【**SL**】to all Checks you perform as part of the chosen option.",
     "fr": "Au début d’un conflit, vous pouvez dépenser 10 Points de Magie. Dans ce cas, choisissez une option et appliquez-la avant le début du premier round : effectuez une **attaque gratuite** avec une arme dont vous êtes équipé, ou effectuez une action **Gêne** ou **Objectif**. Vous bénéficiez en outre d’un bonus égal à **【NC】** à tous les tests que vous effectuez dans le cadre de l’option choisie.",
@@ -38629,7 +38629,7 @@
   },
   {
     "key": "SoulSteal_desc",
-    "en": "During a conflict, you may use an action to perform a 【**DEX + WLP**】 Check against the Magic Defense of an enemy you can see. If you succeed and the target is a **soldier**, you regain 【**SL**】 Inventory Points; if they are an **elite** or **champion**, the GM gives you their\nsoul treasure, an item worth an amount of zenit **equal to or lower than 【the target’s level multiplied by 30, or by 50 if they are a Villain】**. This **soul treasure** appears in your backpack; a creature can be successfully stolen from with this Skill only once.\nYou gain a bonus equal to 【**SL**】 to your 【**DEX + WLP**】 Checks for this Skill.",
+    "en": "During a conflict, you may use an action to perform a 【**DEX + WLP**】 Check against the Magic Defense of an enemy you can see. If you succeed and the target is a **soldier**, you regain 【**SL**】 Inventory Points; if they are an **elite** or **champion**, the GM gives you their soul treasure, an item worth an amount of zenit **equal to or lower than 【the target’s level multiplied by 30, or by 50 if they are a Villain】**. This **soul treasure** appears in your backpack; a creature can be successfully stolen from with this Skill only once.\nYou gain a bonus equal to 【**SL**】 to your 【**DEX + WLP**】 Checks for this Skill.",
     "it": "Puoi usare un’azione per effettuare un Test di 【**DES + VOL**】 contro la Difesa Magica di una creatura a te visibile. Se hai successo e il bersaglio è di rango **soldato**, ricarichi 【**LA**】 Punti Inventario; se invece è di rango **élite** o **campione**, il Game Master ti consegna il suo **tesoro spirituale**, un oggetto dal valore in zenit **pari o inferiore a** 【**il livello del bersaglio moltiplicato per 30, o per 50 se è un Cattivo**】. Questo **tesoro spirituale** appare nel tuo **zaino**; una creatura può essere derubata con successo da questa Abilità soltanto una volta. Inoltre, ottieni un bonus pari a 【**LA**】 ai tuoi Test di 【**DES + VOL**】 per questa Abilità.",
     "de": "During a conflict, you may use an action to perform a 【**DEX + WLP**】 Check against the Magic Defense of an enemy you can see. If you succeed and the target is a **soldier**, you regain 【**SL**】 Inventory Points; if they are an **elite** or **champion**, the GM gives you their\nsoul treasure, an item worth an amount of zenit **equal to or lower than 【the target’s level multiplied by 30, or by 50 if they are a Villain】**. This **soul treasure** appears in your backpack; a creature can be successfully stolen from with this Skill only once.\nYou gain a bonus equal to 【**SL**】 to your 【**DEX + WLP**】 Checks for this Skill.",
     "fr": "Vous pouvez utiliser une action pour effectuer un test de **【DEX + VOL】** contre la Défense magique d’une créature que vous voyez. Si vous réussissez et si la cible est un **soldat**, vous récupérez **【NC】** Points d’Inventaire. S’il s’agit d’un personnage d’**élite** ou d’un **champion**, le MJ vous donne le **trésor spirituel** de la cible, un objet valant une quantité de zénits **inférieure ou égale à 【niveau de la cible × 30, ou 50 si c’est un Méchant】**. Ce **trésor spirituel** apparaît dans votre **sac à dos** ; on ne peut détrousser une même créature à l’aide de cette compétence qu’une fois. Vous bénéficiez d’un bonus égal au **【NC】** à vos tests de **【DEX + VOL】** pour cette compétence.",
@@ -38725,7 +38725,7 @@
   },
   {
     "key": "RangedWeaponMastery_desc",
-    "en": "You gain a bonus equal to【**SL**】to all Accuracy Checks with **ranged** weapons.",
+    "en": "You gain a bonus equal to 【**SL**】 to all Accuracy Checks with **ranged** weapons.",
     "it": "Ottieni un bonus pari a 【**LA**】 a tutti i Test di Precisione con armi a **distanza**.",
     "de": "You gain a bonus equal to【**SL**】to all Accuracy Checks with **ranged** weapons.",
     "fr": "Vous bénéficiez d’un bonus de **【NC】** à tous les tests de précision effectués avec des armes **à distance**.",
@@ -38749,7 +38749,7 @@
   },
   {
     "key": "WarningShot_desc",
-    "en": "When you hit one or more targets with a **ranged** attack that would deal damage, you may have the attack deal no damage. If you do, choose one option: inflict **shaken** on each target hit by the attack; **or** inflict **slow** on each target hit by the attack; **or** each target hit by the attack loses【**SL × 10**】Mind Points. Describe your maneuver!",
+    "en": "When you hit one or more targets with a **ranged** attack that would deal damage, you may have the attack deal no damage. If you do, choose one option: inflict **shaken** on each target hit by the attack; **or** inflict **slow** on each target hit by the attack; **or** each target hit by the attack loses 【**SL × 10**】 Mind Points. Describe your maneuver!",
     "it": "Quando colpisci uno o più bersagli con un attacco a **distanza** che infliggerebbe danno, puoi invece decidere di non infliggere danno. Se lo fai, scegli un’opzione: infliggi lo status **lento** a ciascun bersaglio colpito; **oppure** infliggi lo status **scosso** a ciascun bersaglio colpito; **oppure** ciascun bersaglio colpito perde 【**LA × 10**】 Punti Mente.",
     "de": "When you hit one or more targets with a **ranged** attack that would deal damage, you may have the attack deal no damage. If you do, choose one option: inflict **shaken** on each target hit by the attack; **or** inflict **slow** on each target hit by the attack; **or** each target hit by the attack loses【**SL × 10**】Mind Points. Describe your maneuver!",
     "fr": "Quand vous touchez une ou plusieurs cibles avec une attaque **à distance** qui leur inflige des dégâts, vous pouvez renoncer aux dégâts en question. Dans ce cas, choisissez une option : infligez l’état **traumatisé** à chaque cible touchée par l’attaque, **ou** infligez l’état **ralenti** à chaque cible touchée par l’attaque, **ou** chaque cible touchée par l’attaque perd **【NC × 10】** Points de Magie. Décrivez votre manœuvre !",
@@ -38797,7 +38797,7 @@
   },
   {
     "key": "RitualSpiritism_desc",
-    "en": "You may perform Rituals whose effects fall within the **Spiritism** discipline. Spiritism Rituals use【**INS + WLP**】for the Magic Check.",
+    "en": "You may perform Rituals whose effects fall within the **Spiritism** discipline. Spiritism Rituals use 【**INS + WLP**】 for the Magic Check.",
     "it": "Puoi eseguire Rituali i cui effetti rientrino nella disciplina di **Spiritismo**. I Rituali di Spiritismo utilizzano 【**INT + VOL**】 per il Test di Magia.",
     "de": "You may perform Rituals whose effects fall within the **Spiritism** discipline. Spiritism Rituals use【**INS + WLP**】for the Magic Check.",
     "fr": "Vous pouvez réaliser des rituels dont les effets relèvent de la discipline **Spiritisme**. Le test de magie des rituels de Spiritisme utilise **【INT + VOL】** .",
@@ -38821,7 +38821,7 @@
   },
   {
     "key": "SpiritualMagic_desc",
-    "en": "Each time you acquire this Skill, learn one Spiritist spell. Offensive (⚡) Spiritist spells use【**INS + WLP**】for the Magic Check.",
+    "en": "Each time you acquire this Skill, learn one Spiritist spell. Offensive (⚡) Spiritist spells use 【**INS + WLP**】 for the Magic Check.",
     "it": "Ogni volta che acquisisci questa Abilità, impari un incantesimo da Spiritista. Gli incantesimi offensivi (⚡) da Spiritista utilizzano 【**INT + VOL**】 per il Test di Magia.",
     "de": "Each time you acquire this Skill, learn one Spiritist spell. Offensive (⚡) Spiritist spells use【**INS + WLP**】for the Magic Check.",
     "fr": "Chaque fois que vous obtenez cette compétence, vous apprenez un sort de Spirite. Le test de magie des sorts de Spirite offensifs (⚡) utilise **【INT + VOL】** .",
@@ -38977,7 +38977,7 @@
   },
   {
     "key": "PotionRain_desc",
-    "en": "When you create a **potion** that restores a **single** creature's HP and/or MP, you may have it affect up to【**SL**】additional creatures. If you do, the potion only restores half the normal amount of HP and MP to each creature.",
+    "en": "When you create a **potion** that restores a **single** creature's HP and/or MP, you may have it affect up to 【**SL**】 additional creatures. If you do, the potion only restores half the normal amount of HP and MP to each creature.",
     "it": "Quando crei una **pozione** che fa recuperare PV e/o PM a una **singola** creatura, puoi applicarne gli effetti a fino a 【**LA**】 creature aggiuntive. Se lo fai, la pozione fa recuperare a ciascuna creatura metà del normale ammontare di PV e PM.",
     "de": "When you create a **potion** that restores a **single** creature's HP and/or MP, you may have it affect up to【**SL**】additional creatures. If you do, the potion only restores half the normal amount of HP and MP to each creature.",
     "fr": "Lorsque vous créez une **potion** restaurant les PV et/ou PM d’une **seule** créature, vous pouvez étendre ses effets à **【NC】** créatures supplémentaires. Dans ce cas, elle ne restaure que la moitié des PV et PM normaux pour chaque créature.",
@@ -39001,7 +39001,7 @@
   },
   {
     "key": "SecretFormula_desc",
-    "en": "When you create a **potion** or **magisphere** whose effects restore HP and/or MP, each restored amount is increased by【**SL × 5**】. When you create an **elemental shard**, **potion**, or **magisphere** that deals damage, that item deals【**SL**】extra damage.",
+    "en": "When you create a **potion** or **magisphere** whose effects restore HP and/or MP, each restored amount is increased by 【**SL × 5**】. When you create an **elemental shard**, **potion**, or **magisphere** that deals damage, that item deals 【**SL**】 extra damage.",
     "it": "Quando crei una **pozione** o **magisfera** che permette di recuperare PV e/o PM, ciascun effetto di recupero viene incrementato di 【**LA × 5**】. Quando crei una **scheggia elementale, pozione** o **magisfera** che infligge danno, quell’oggetto infligge 【**LA**】 danni extra.",
     "de": "When you create a **potion** or **magisphere** whose effects restore HP and/or MP, each restored amount is increased by【**SL × 5**】. When you create an **elemental shard**, **potion**, or **magisphere** that deals damage, that item deals【**SL**】extra damage.",
     "fr": "Lorsque vous créez une **potion** ou une **magisphère** dont les effets restaurent des PV et/ou des PM, la quantité de points restaurée augmente de **【NC × 5】** . Lorsque vous créez un **fragment élémentaire**, une **potion** ou une **magisphère** qui inflige des dégâts, cet objet inflige **【NC】** dégâts supplémentaires.",
@@ -39025,7 +39025,7 @@
   },
   {
     "key": "Visionary_desc",
-    "en": "When you work on a **Project**, up to【**SL × 100**】zenit of material costs are automatically paid; additionally, you generate an additional【**SL**】**progress** every day. If multiple characters with this Skill work on the same Project, the effects will be cumulative.",
+    "en": "When you work on a **Project**, up to 【**SL × 100**】 zenit of material costs are automatically paid; additionally, you generate an additional 【**SL**】 **progress** every day. If multiple characters with this Skill work on the same Project, the effects will be cumulative.",
     "it": "Quando lavori a un **Progetto**, fino a 【**LA × 100**】 zenit di materiali vengono pagati automaticamente; inoltre, ogni giorno generi **progresso** addizionale pari a 【**LA**】. Se più personaggi con questa Abilità lavorano allo stesso Progetto, gli effetti sono cumulativi.",
     "de": "When you work on a **Project**, up to【**SL × 100**】zenit of material costs are automatically paid; additionally, you generate an additional【**SL**】**progress** every day. If multiple characters with this Skill work on the same Project, the effects will be cumulative.",
     "fr": "Quand vous travaillez sur un **projet**, jusqu’à **【NC × 100】** zénits de coût de matériaux sont automatiquement payés. En outre, vous générez **【NC】 Points de Progression** en plus chaque jour. Si plusieurs personnages dotés de cette compétence travaillent sur le même projet, les effets se cumulent.",
@@ -39049,7 +39049,7 @@
   },
   {
     "key": "FaithfulCompanion_desc",
-    "en": "Together with your group, create a **level 5 beast**, **construct**, **elemental** or **plant** NPC (see page **302**) that becomes your **companion**: this creature has **no initiative score** and **does not level up**, can have a **maximum of two basic attacks**, gains a bonus equal to【**SL**】to Accuracy Checks and Magic Checks, and their maximum Hit Points are equal to【**(SL, multiplied by the companion's base Might size) + half your level**】. Your companion doesn't get an independent turn during conflicts, but you can use an action to have them perform an action (once per turn). If your companion is affected by any **turn-related effects** (page **77**), these are based on **your** turn. Your companion joins and leaves scenes when you do, and gains your same benefits for **rests**. If reduced to 0 HP, your companion flees the scene and rejoins you at the start of the next scene in which you are present, with current HP equal to their **Crisis** score.",
+    "en": "Together with your group, create a **level 5 beast**, **construct**, **elemental** or **plant** NPC (see page **302**) that becomes your **companion**: this creature has **no initiative score** and **does not level up**, can have a **maximum of two basic attacks**, gains a bonus equal to 【**SL**】 to Accuracy Checks and Magic Checks, and their maximum Hit Points are equal to 【**(SL, multiplied by the companion's base Might size) + half your level**】. Your companion doesn't get an independent turn during conflicts, but you can use an action to have them perform an action (once per turn). If your companion is affected by any **turn-related effects** (page **77**), these are based on **your** turn. Your companion joins and leaves scenes when you do, and gains your same benefits for **rests**. If reduced to 0 HP, your companion flees the scene and rejoins you at the start of the next scene in which you are present, with current HP equal to their **Crisis** score.",
     "it": "Insieme al resto del gruppo, crea il tuo **compagno**: una creatura di **livello 5** di Specie **bestia, costrutto, elementale** o **pianta**. La creatura **non ha punteggio di Iniziativa** e **non sale di livello**, può avere **fino a due attacchi base**, ottiene un bonus pari a 【**LA**】 ai Test di Precisione e di Magia, e possiede Punti Vita massimi pari a 【**(LA moltiplicato per la taglia base del dado di Vigore del compagno) + metà del tuo livello**】. Durante i conflitti, il tuo compagno non svolge un turno individuale, ma nel tuo turno puoi usare un’azione per fargli eseguire un’azione (solo una volta per turno). Se abbandoni una scena, il tuo compagno la abbandona insieme a te. Se il tuo compagno viene ridotto a 0 Punti Vita, fugge dalla scena e si ricongiunge con te all’inizio della prossima scena di cui fai parte, con PV pari al suo valore di **Crisi**. Quando **riposi**, anche il tuo compagno riceve tutti i benefici del riposo.",
     "de": "Together with your group, create a **level 5 beast**, **construct**, **elemental** or **plant** NPC (see page **302**) that becomes your **companion**: this creature has **no initiative score** and **does not level up**, can have a **maximum of two basic attacks**, gains a bonus equal to【**SL**】to Accuracy Checks and Magic Checks, and their maximum Hit Points are equal to【**(SL, multiplied by the companion's base Might size) + half your level**】. Your companion doesn't get an independent turn during conflicts, but you can use an action to have them perform an action (once per turn). If your companion is affected by any **turn-related effects** (page **77**), these are based on **your** turn. Your companion joins and leaves scenes when you do, and gains your same benefits for **rests**. If reduced to 0 HP, your companion flees the scene and rejoins you at the start of the next scene in which you are present, with current HP equal to their **Crisis** score.",
     "fr": "Vous et votre groupe concevez ensemble un PNJ de **niveau 5** et de type **bête**, **créature artificielle**, **élémentaire** ou **plante** (voir page **302**) qui devient votre **compagnon**. Cette créature n’a **pas de valeur d’initiative** et **ne gagne pas de niveau**. Elle peut avoir **jusqu’à deux attaques de base**, bénéficie d’un bonus égal à **【NC】** aux tests de précision et aux tests de magie, et son maximum de Points de Vie est égal à **【(NC × la taille de son dé de base de Puissance) + la moitié de votre niveau】** . Votre compagnon n'a pas de tour indépendant pendant les conflits, mais vous pouvez utiliser une action pour lui faire effectuer une action (une fois par tour). Si votre compagnon est affecté par des effets liés au tour (page **77**), ceux-ci sont basés sur votre tour. Votre compagnon rejoint et quitte les scènes en même temps que vous, et bénéficie des mêmes avantages pour les repos. S'il est réduit à 0 Point de Vie, votre compagnon fuit la scène et vous rejoint au début de la prochaine scène dans laquelle vous êtes présent, avec un nombre de PV égal à son score de **Crise**.",
@@ -39073,7 +39073,7 @@
   },
   {
     "key": "Resourceful_desc",
-    "en": "You recover【**SL**】Inventory Points after each **travel roll** (see page **106**).",
+    "en": "You recover 【**SL**】 Inventory Points after each **travel roll** (see page **106**).",
     "it": "Ricarichi 【**LA**】 Punti Inventario dopo ciascun **tiro di viaggio**.",
     "de": "You recover【**SL**】Inventory Points after each **travel roll** (see page **106**).",
     "fr": "Vous récupérez **【NC】** Points d’Inventaire après chaque **test de voyage**.",
@@ -39097,7 +39097,7 @@
   },
   {
     "key": "TavernTalk_desc",
-    "en": "When you **rest** inside an inn or tavern, you may ask the Game Master up to【**SL**】questions about your surroundings and the people who live here; the Game Master will answer truthfully and you describe how you gathered the information.",
+    "en": "When you **rest** inside an inn or tavern, you may ask the Game Master up to 【**SL**】 questions about your surroundings and the people who live here; the Game Master will answer truthfully and you describe how you gathered the information.",
     "it": "Quando ti **riposi** in un ostello o taverna, puoi porre al Game Master fino a 【**LA**】 domande sui dintorni e sulle persone che ci vivono; il Game Master risponderà dicendo la verità e tu descriverai in che modo hai ottenuto queste informazioni.",
     "de": "When you **rest** inside an inn or tavern, you may ask the Game Master up to【**SL**】questions about your surroundings and the people who live here; the Game Master will answer truthfully and you describe how you gathered the information.",
     "fr": "Quand vous vous **reposez** dans une auberge ou une taverne, vous pouvez poser au meneur de jeu jusqu’à **【NC】** questions au sujet de votre environnement et des gens qui vivent là. Le meneur de jeu répond sincèrement, et vous décrivez comment vous avez rassemblé l’information.",
@@ -39121,7 +39121,7 @@
   },
   {
     "key": "TreasureHunter_desc",
-    "en": "When your group journeys on the world map, you will make a **discovery** on a roll of【**SL + 1**】**or lower** on the **travel roll** (instead of only on a **1**).",
+    "en": "When your group journeys on the world map, you will make a **discovery** on a roll of 【**SL + 1**】 **or lower** on the **travel roll** (instead of only on a **1**).",
     "it": "Quando il tuo gruppo viaggia sulla mappa del mondo, fate una **scoperta** con un esito **pari o inferiore a** 【**LA + 1**】 sul **tiro di viaggio** (anziché soltanto con **1**).",
     "de": "When your group journeys on the world map, you will make a **discovery** on a roll of【**SL + 1**】**or lower** on the **travel roll** (instead of only on a **1**).",
     "fr": "Quand votre groupe voyage sur la carte du monde, vous faites une **découverte** sur un résultat de **【NC + 1】** ou moins au **test de voyage** (au lieu de seulement 1).",
@@ -39193,7 +39193,7 @@
   },
   {
     "key": "BoneCrusher_desc",
-    "en": "When you hit one or more targets with a **melee** attack that would deal damage, you may have the attack deal no damage. If you do, choose one option: inflict **dazed** on each target hit by the attack; **or** inflict **weak** on each target hit by the attack; **or** each target hit by the attack loses【**SL × 10**】Mind Points. Describe your maneuver!",
+    "en": "When you hit one or more targets with a **melee** attack that would deal damage, you may have the attack deal no damage. If you do, choose one option: inflict **dazed** on each target hit by the attack; **or** inflict **weak** on each target hit by the attack; **or** each target hit by the attack loses 【**SL × 10**】 Mind Points. Describe your maneuver!",
     "it": "Quando colpisci uno o più bersagli con un attacco in **mischia** che infliggerebbe danno, puoi invece decidere di non infliggere danno. Se lo fai, scegli un’opzione: infliggi lo status **confuso** a ciascun bersaglio colpito; **oppure** infliggi lo status **debole** a ciascun bersaglio colpito; **oppure** ciascun bersaglio colpito perde 【**LA × 10**】 Punti Mente.",
     "de": "When you hit one or more targets with a **melee** attack that would deal damage, you may have the attack deal no damage. If you do, choose one option: inflict **dazed** on each target hit by the attack; **or** inflict **weak** on each target hit by the attack; **or** each target hit by the attack loses【**SL × 10**】Mind Points. Describe your maneuver!",
     "fr": "Quand vous touchez une ou plusieurs cibles avec une attaque de **corps à corps** qui leur inflige des dégâts, vous pouvez renoncer aux dégâts en question. Dans ce cas, choisissez une option : infligez l’état **étourdi** à chaque cible touchée par l’attaque, **ou** infligez l’état **affaibli** à chaque cible touchée par l’attaque, **ou** chaque cible touchée par l’attaque perd **【NC × 10】** Points de Magie. Décrivez votre manœuvre !",
@@ -39265,7 +39265,7 @@
   },
   {
     "key": "MeleeWeaponMastery_desc",
-    "en": "You gain a bonus equal to【**SL**】to all Accuracy Checks with **melee** weapons.",
+    "en": "You gain a bonus equal to 【**SL**】 to all Accuracy Checks with **melee** weapons.",
     "it": "Ottieni un bonus pari a 【**LA**】 a tutti i Test di Precisione con armi da **mischia**.",
     "de": "You gain a bonus equal to【**SL**】to all Accuracy Checks with **melee** weapons.",
     "fr": "Vous bénéficiez d’un bonus de **【NC】** à tous les tests de précision effectués avec des armes de **corps à corps**.",
@@ -39421,7 +39421,7 @@
   },
   {
     "key": "BeyondTheRealmsOfDeath_desc",
-    "en": "After another creature you can see loses Hit Points, if they are in **Crisis** and are not **undead**, you gain **1 Grave Point**. You may never have more than **【SL + 1】** Grave Points.\nWhen you are reduced to 0 Hit Points, you **lose all Grave Points**; then, if you lost at least 1 Grave Point this way and this is the **first time** you are reduced to 0 HP during this scene, your current Hit Points instead become equal to **【SL, multiplied by the amount of Grave Points you lost this way】** .",
+    "en": "After another creature you can see loses Hit Points, if they are in **Crisis** and are not **undead**, you gain **1 Grave Point**. You may never have more than 【**SL + 1**】 Grave Points.\nWhen you are reduced to 0 Hit Points, you **lose all Grave Points**; then, if you lost at least 1 Grave Point this way and this is the **first time** you are reduced to 0 HP during this scene, your current Hit Points instead become equal to **【SL, multiplied by the amount of Grave Points you lost this way】** .",
     "it": "Quando un'altra creatura a te visibile perde PV mentre è in **Crisi**, se non è un **non morto**, guadagni **1 Punto Sepolcro**. Non puoi mai avere più di 【**LA + 1**】 Punti Sepolcro. Quando vieni ridotto a 0 Punti Vita, **perdi tutti i Punti Sepolcro**; poi, se hai perso almeno 1 Punto Sepolcro in questo modo e questa è la **prima** volta che vieni ridotto a 0 PV in questa scena, non ti **Arrendi** né **Sacrifichi**: invece, recuperi un ammontare di PV pari a 【**LA, moltiplicato per il numero di Punti Sepolcro persi in questo modo**】.",
     "de": "After another creature you can see loses Hit Points, if they are in **Crisis** and are not **undead**, you gain **1 Grave Point**. You may never have more than **【SL + 1】** Grave Points.\nWhen you are reduced to 0 Hit Points, you **lose all Grave Points**; then, if you lost at least 1 Grave Point this way and this is the **first time** you are reduced to 0 HP during this scene, your current Hit Points instead become equal to **【SL, multiplied by the amount of Grave Points you lost this way】** .",
     "fr": "Lorsqu'une autre créature que vous pouvez voir perd des PV alors qu'elle est en **Crise**, si ce n'est pas un **mort-vivant**, vous gagnez **1 Point de Sépulture**. Vous ne pouvez jamais en avoir plus de 【**SL + 1**】 Lorsque vous atteignez 0 PV, vous **perdez tous les Points de Sépulture** ; puis, si vous perdez au moins 1 Point de Sépulture de cette manière et que c'est la **première fois** que vous tombez à 0 PV au cours de cette scène, vous ne **vous Rendez** ni ne vous **Sacrifiez** pas. À la place, vous récupérez un nombre de PV égal à【**NC, multiplié par le nombre de Points de Sépulture que vous venez de perdre**】.",
@@ -39469,7 +39469,7 @@
   },
   {
     "key": "FearIsTheKey_desc",
-    "en": "After you cause one or more enemies to lose Hit Points, if you have acquired the Beyond the Realms of Death Skill and at least one of them is suffering from **shaken** and/or **weak**, you gain 1 Grave Point and recover **【SL × 2】** Mind Points.",
+    "en": "After you cause one or more enemies to lose Hit Points, if you have acquired the Beyond the Realms of Death Skill and at least one of them is suffering from **shaken** and/or **weak**, you gain 1 Grave Point and recover 【**SL × 2**】 Mind Points.",
     "it": "Dopo che fai sì che uno o più nemici perdano Punti Vita, se hai acquisito l'Abilità **Oltre i Reami della Morte** e almeno uno di essi è afflitto dallo status **debole** e/o **scosso**, guadagni 1 Punto Sepolcro e recuperi 【**LA × 2**】 Punti Vita e Punti Mente.",
     "de": "After you cause one or more enemies to lose Hit Points, if you have acquired the Beyond the Realms of Death Skill and at least one of them is suffering from **shaken** and/or **weak**, you gain 1 Grave Point and recover **【SL × 2】** Mind Points.",
     "fr": "Après avoir provoqué une perte de Points de Vie chez un ou plusieurs ennemis, si vous avez obtenu la Compétence **Au-delà du royaume des morts** et qu'au moins l'un d'entre eux subits un état **affaibli** et/ou **traumatisé,** vous gagnez 1 Point de Sépulture et récupérez【**NC × 2**】Points de Vie et Points de Magie.",
@@ -39565,7 +39565,7 @@
   },
   {
     "key": "Resonance_desc",
-    "en": "After you affect one or more enemies with a **verse**, if you have an **arcane** weapon equipped, you may choose one option: until the start of your next turn, your allies deal【**SL**】extra damage to those enemies; **or** until the start of your next turn, you recover【**SL**】Mind Points **every time** one of those enemies suffers damage (if the same source deals damage to two or more of those enemies at the same time, you recover【**SL**】MP for each damaged enemy).",
+    "en": "After you affect one or more enemies with a **verse**, if you have an **arcane** weapon equipped, you may choose one option: until the start of your next turn, your allies deal 【**SL**】 extra damage to those enemies; **or** until the start of your next turn, you recover 【**SL**】 Mind Points **every time** one of those enemies suffers damage (if the same source deals damage to two or more of those enemies at the same time, you recover 【**SL**】 MP for each damaged enemy).",
     "it": "Dopo che uno o più nemici subiscono gli effetti di un tuo **verso**, se hai un’arma della Categoria **arcana** equipaggiata, puoi scegliere un’opzione: fino all’inizio del tuo prossimo turno, i tuoi alleati infliggono 【**LA**】 danni extra a quei nemici; **oppure** fino all’inizio del tuo prossimo turno, recuperi 【**LA**】 Punti Mente **ogni volta** che uno di quei nemici subisce danno (se la medesima fonte danneggia due o più di quei nemici contemporaneamente, recuperi 【**LA**】 Punti Mente per ciascun nemico danneggiato).",
     "de": "After you affect one or more enemies with a **verse**, if you have an **arcane** weapon equipped, you may choose one option: until the start of your next turn, your allies deal【**SL**】extra damage to those enemies; **or** until the start of your next turn, you recover【**SL**】Mind Points **every time** one of those enemies suffers damage (if the same source deals damage to two or more of those enemies at the same time, you recover【**SL**】MP for each damaged enemy).",
     "fr": "Après avoir affecté un ou plusieurs ennemis avec un **couplet**, si vous êtes équipé d’une arme **arcanique**, vous pouvez choisir une option : jusqu’au début de votre prochain tour, vos alliés infligent **【NC】** dégâts supplémentaires à ces ennemis ; **ou** jusqu’au début de votre prochain tour, vous récupérez **【NC】** Points de Magie **chaque fois** qu’un de ces ennemis subit des dégâts (si la même source inflige des dégâts à deux de ces ennemis ou plus en même temps, vous récupérez **【NC】** PM pour chaque ennemi endommagé).",
@@ -39613,7 +39613,7 @@
   },
   {
     "key": "SoundBarrier_desc",
-    "en": "After you sing a **verse** with **medium** or **high volume**, all **physical** damage you suffer until the start of your next turn is reduced by【**SL**】(applied **before** Affinities).",
+    "en": "After you sing a **verse** with **medium** or **high volume**, all **physical** damage you suffer until the start of your next turn is reduced by 【**SL**】 (applied **before** Affinities).",
     "it": "Dopo che canti un **verso** con volume **medio** o **alto**, tutto il danno **fisico** che subisci fino all’inizio del tuo prossimo turno viene ridotto di 【**LA**】 (**prima** di applicare Affinità).",
     "de": "After you sing a **verse** with **medium** or **high volume**, all **physical** damage you suffer until the start of your next turn is reduced by【**SL**】(applied **before** Affinities).",
     "fr": "Après avoir chanté un **couplet** à **volume intermédiaire** ou **élevé**, tous les dégâts **physiques** que vous subissez jusqu’au début de votre prochain tour sont réduits de **【NC】** (**avant** d’appliquer les affinités).",
@@ -39661,7 +39661,7 @@
   },
   {
     "key": "BishopsEdict_desc",
-    "en": "During a conflict, you may use an action and spend 10 Mind Points to choose one option: all MP costs are doubled; **or** all sources of damage deal【**SL × 3**】extra damage. The chosen effect lasts until the start of your next turn.",
+    "en": "During a conflict, you may use an action and spend 10 Mind Points to choose one option: all MP costs are doubled; **or** all sources of damage deal 【**SL × 3**】 extra damage. The chosen effect lasts until the start of your next turn.",
     "it": "Durante un conflitto, puoi usare un’azione e spendere 10 PM per scegliere un’opzione: tutti i costi in Punti Mente sono raddoppiati; **oppure** tutte le fonti di danno infliggono 【**LA × 3**】 danni extra. L’effetto scelto termina all’inizio del tuo prossimo turno.",
     "de": "During a conflict, you may use an action and spend 10 Mind Points to choose one option: all MP costs are doubled; **or** all sources of damage deal【**SL × 3**】extra damage. The chosen effect lasts until the start of your next turn.",
     "fr": "Pendant un conflit, vous pouvez utiliser une action et dépenser 10 Points de Magie pour choisir une option : tous les coûts en PM sont doublés **ou** toutes les sources de dégâts infligent **【NC × 3】** dégâts supplémentaires. L’effet choisi dure jusqu’au début de votre prochain tour.",
@@ -39685,7 +39685,7 @@
   },
   {
     "key": "ChargingCavalry_desc",
-    "en": "During a conflict, you may use an action and spend 10 mp to choose one ally that can hear you. That ally may immediately perform a **free attack** with a weapon they have equipped (or with a **basic attack** if they are an NPC). They gain a bonus equal to【**SL**】to the Accuracy Check, but treat their **High Roll (HR)** as 0 when calculating damage.",
+    "en": "During a conflict, you may use an action and spend 10 mp to choose one ally that can hear you. That ally may immediately perform a **free attack** with a weapon they have equipped (or with a **basic attack** if they are an NPC). They gain a bonus equal to 【**SL**】 to the Accuracy Check, but treat their **High Roll (HR)** as 0 when calculating damage.",
     "it": "Durante un conflitto, puoi usare un’azione e spendere 10 PM per scegliere un alleato in grado di sentirti. Quell’alleato può immediatamente eseguire un **attacco gratuito** con un’arma equipaggiata (o con un **attacco base** se è un PNG); ottiene un bonus pari a 【**LA**】 al Test di Precisione, ma considera il suo **TM** pari a 0 quando calcola il danno.",
     "de": "During a conflict, you may use an action and spend 10 mp to choose one ally that can hear you. That ally may immediately perform a **free attack** with a weapon they have equipped (or with a **basic attack** if they are an NPC). They gain a bonus equal to【**SL**】to the Accuracy Check, but treat their **High Roll (HR)** as 0 when calculating damage.",
     "fr": "Pendant un conflit, vous pouvez utiliser une action et dépenser 10 PM pour choisir un allié qui vous entend. Celui‑ci peut immédiatement effectuer une **attaque gratuite** avec une arme dont il est équipé (ou avec une **attaque de base** s’il s’agit d’un PNJ). Il bénéficie alors d’un bonus égal à votre **【NC】** à son test de précision, mais on considère sa **valeur haute** comme égale à 0 lorsqu’on calcule les dégâts.",
@@ -39733,7 +39733,7 @@
   },
   {
     "key": "KingsCastle_desc",
-    "en": "During a conflict, you may use an action and spend 10 mp to choose one option: no creature can recover Hit Points or Mind Points; **or** all effects that restore Mind Points restore【**SL × 5**】additional Mind Points. The chosen effect lasts until the start of your next turn.",
+    "en": "During a conflict, you may use an action and spend 10 MP to choose one option: no creature can recover Hit Points or Mind Points; **or** all effects that restore Mind Points restore 【**SL × 5**】 additional Mind Points. The chosen effect lasts until the start of your next turn.",
     "it": "Durante un conflitto, puoi usare un’azione e spendere 10 PM per scegliere un’opzione: tutte le creature non possono recuperare PV o PM; **oppure** gli effetti che causano il recupero di PV e/o PM causano rispettivamente il recupero di 【**LA × 10**】 PV e/o PM addizionali. L’effetto scelto termina all’inizio del tuo prossimo turno.",
     "de": "During a conflict, you may use an action and spend 10 mp to choose one option: no creature can recover Hit Points or Mind Points; **or** all effects that restore Mind Points restore【**SL × 5**】additional Mind Points. The chosen effect lasts until the start of your next turn.",
     "fr": "Pendant un conflit, vous pouvez utiliser une action et dépenser 10 PM pour choisir une option : aucune créature ne peut récupérer de Points de Vie ou de Points de Magie, **ou bien** tous les effets qui restaurent des Points de Magie en redonnent **【NC × 5】** de plus. L’effet choisi dure jusqu’au début de votre prochain tour.",
@@ -39757,7 +39757,7 @@
   },
   {
     "key": "QueensGambit_desc",
-    "en": "During a conflict, you may use an action to perform a **free attack** with a weapon you have equipped, treating your **High Roll (HR)** as 0 when calculating damage. After the attack is resolved, choose one option: one ally who is able to hear you recovers【**5 + (SL × 5)**】Hit Points; **or** you may immediately use a Skill you acquired among **Bishop's Edict**, **Charging Cavalry**, or **King's Castle** for free (spending the appropriate MP).",
+    "en": "During a conflict, you may use an action to perform a **free attack** with a weapon you have equipped, treating your **High Roll (HR)** as 0 when calculating damage. After the attack is resolved, choose one option: one ally who is able to hear you recovers 【**5 + (SL × 5)**】 Hit Points; **or** you may immediately use a Skill you acquired among **Bishop's Edict**, **Charging Cavalry**, or **King's Castle** for free (spending the appropriate MP).",
     "it": "Puoi usare un’azione per eseguire un **attacco gratuito** con un’arma equipaggiata; considera il tuo **TM** pari a 0 quando calcoli il danno. Dopo che l’attacco è risolto, scegli un’opzione: un alleato in grado di sentirti recupera 【**5 + (LA × 5)**】 Punti Vita; **oppure** usi immediatamente e **gratuitamente** un’Abilità che hai acquisito tra **Castello del Re**, **Cavallo in Carica** e **Editto dell’Alfiere** (spendendo i Punti Mente appropriati).",
     "de": "During a conflict, you may use an action to perform a **free attack** with a weapon you have equipped, treating your **High Roll (HR)** as 0 when calculating damage. After the attack is resolved, choose one option: one ally who is able to hear you recovers【**5 + (SL × 5)**】Hit Points; **or** you may immediately use a Skill you acquired among **Bishop's Edict**, **Charging Cavalry**, or **King's Castle** for free (spending the appropriate MP).",
     "fr": "Pendant un conflit, vous pouvez utiliser une action pour effectuer une **attaque gratuite** avec une arme dont vous êtes équipé, en considérant votre **valeur haute** comme 0 quand vous calculez les dégâts. Une fois cette attaque résolue, vous pouvez choisir une option : un allié capable de vous entendre récupère **【5 + (NC × 5)】** PV **ou** vous utilisez gratuitement une compétence que vous possédez, à choisir parmi **Décret du fou**, **Charge de cavalerie** et **Roque du roi** (en dépensant les PM nécessaires).",
@@ -39829,7 +39829,7 @@
   },
   {
     "key": "FreneticFootwork_desc",
-    "en": "After you perform a **dance** with a **duration** of “Until the start of your next turn”, you gain a bonus equal to【**SL × 2**】to all Opposed Checks that rely on **acrobatics**, **coordination**, or **speed** until the start of your next turn.",
+    "en": "After you perform a **dance** with a **duration** of “Until the start of your next turn”, you gain a bonus equal to 【**SL × 2**】 to all Opposed Checks that rely on **acrobatics**, **coordination**, or **speed** until the start of your next turn.",
     "it": "Dopo che esegui una **danza** con **durata** “Fino all’inizio del tuo prossimo turno”, ottieni un bonus pari a 【**LA × 2**】 a tutti i Test Contrapposti basati su **acrobazie, coordinazione** o **rapidità** fino all’inizio del tuo prossimo turno.",
     "de": "After you perform a **dance** with a **duration** of “Until the start of your next turn”, you gain a bonus equal to【**SL × 2**】to all Opposed Checks that rely on **acrobatics**, **coordination**, or **speed** until the start of your next turn.",
     "fr": "Après avoir réalisé une **danse** dont la **durée** est « jusqu’au début de votre prochain tour », vous recevez un bonus égal à **【NC × 2】** à tous les tests opposés qui s’appuient sur les **acrobaties**, la **coordination** ou la **vitesse** jusqu’au début de votre prochain tour.",
@@ -39877,7 +39877,7 @@
   },
   {
     "key": "Wardancer_desc",
-    "en": "After you perform a **dance**, your attacks with **brawling**, **dagger**, **flail**, and **thrown** weapons deal【**SL**】extra damage until the start of your next turn. If you have an **arcane** weapon equipped, offensive spells (⚡) you cast also deal【**SL**】extra damage until the start of your next turn.",
+    "en": "After you perform a **dance**, your attacks with **brawling**, **dagger**, **flail**, and **thrown** weapons deal 【**SL**】 extra damage until the start of your next turn. If you have an **arcane** weapon equipped, offensive spells (⚡) you cast also deal 【**SL**】 extra damage until the start of your next turn.",
     "it": "Dopo che esegui una danza, i tuoi attacchi con armi della Categoria **flagello, da lancio, pugnale** e **da rissa** infliggono 【**LA**】 danni extra fino all’inizio del tuo prossimo turno; inoltre, se hai un’arma **arcana** equipaggiata, gli incantesimi offensivi (⚡) da te lanciati infliggono 【**LA**】 danni extra fino all’inizio del tuo prossimo turno.",
     "de": "After you perform a **dance**, your attacks with **brawling**, **dagger**, **flail**, and **thrown** weapons deal【**SL**】extra damage until the start of your next turn. If you have an **arcane** weapon equipped, offensive spells (⚡) you cast also deal【**SL**】extra damage until the start of your next turn.",
     "fr": "Après avoir effectué une **danse**, vos attaques réalisées avec des armes de **lutte**, des **dagues**, des armes **articulées** et des armes de **jet** infligent **【NC】** dégâts supplémentaires jusqu’au début de votre prochain tour. Si vous êtes équipé d’une arme **arcanique**, les sorts offensifs (⚡) que vous lancez infligent eux aussi **【NC】** dégâts en plus jusqu’au début de votre prochain tour.",
@@ -39901,7 +39901,7 @@
   },
   {
     "key": "MagicSymbols_desc",
-    "en": "If an ally bears one of your **symbols**, that ally may perform the **Spell** action and destroy that symbol to cast a single spell among those **you** know, as long as it has a **total Mind Point cost equal to or lower than**【**SL × 10**】(that ally must still pay the MP cost).",
+    "en": "If an ally bears one of your **symbols**, that ally may perform the **Spell** action and destroy that symbol to cast a single spell among those **you** know, as long as it has a **total Mind Point cost equal to or lower than** 【**SL × 10**】(that ally must still pay the MP cost).",
     "it": "Se un alleato ha un tuo **simbolo** impresso su di sé, quell’alleato può eseguire l’azione di **Incantesimo** e distruggere quel **simbolo** per lanciare un qualsiasi incantesimo che tu conosci, a patto che abbia un **costo totale in Punti Mente pari o inferiore a** 【**LA × 10**】 (quell’alleato deve comunque pagarne il costo con i propri Punti Mente).",
     "de": "If an ally bears one of your **symbols**, that ally may perform the **Spell** action and destroy that symbol to cast a single spell among those **you** know, as long as it has a **total Mind Point cost equal to or lower than**【**SL × 10**】(that ally must still pay the MP cost).",
     "fr": "Si un allié porte un de vos **symboles**, il peut effectuer l’action **Sort** et détruire le symbole en question pour lancer un unique sort parmi ceux que **vous** connaissez, tant que son **coût en Points de Magie est inférieur ou égal à 【NC × 10】** (l’allié doit naturellement acquitter ce coût).",
@@ -39949,7 +39949,7 @@
   },
   {
     "key": "PersonalTouch_desc",
-    "en": "When a creature you can see that is bearing one of your **symbols** suffers damage or recovers Hit Points and/or Mind Points, you may have that creature suffer【**SL**】extra damage or recover【**SL**】additional Hit Points and/or Mind Points, respectively).",
+    "en": "When a creature you can see that is bearing one of your **symbols** suffers damage or recovers Hit Points and/or Mind Points, you may have that creature suffer 【**SL**】 extra damage or recover 【**SL**】 additional Hit Points and/or Mind Points, respectively).",
     "it": "Quando una creatura a te visibile su cui è impresso un tuo **simbolo** subisce danno o recupera Punti Vita e/o Punti Mente, puoi far sì che quella creatura subisca 【**LA**】 danni extra o recuperi rispettivamente 【**LA**】 Punti Vita e/o Punti Mente addizionali.",
     "de": "When a creature you can see that is bearing one of your **symbols** suffers damage or recovers Hit Points and/or Mind Points, you may have that creature suffer【**SL**】extra damage or recover【**SL**】additional Hit Points and/or Mind Points, respectively).",
     "fr": "Quand une créature que vous voyez et qui porte un de vos **symboles** subit des dégâts ou récupère des Points de Vie et/ou des Points de Magie, vous pouvez lui infliger **【NC】** dégâts supplémentaires ou lui faire récupérer **【NC】** Points de Vie ou Points de Magie supplémentaires, respectivement.",
@@ -39997,7 +39997,7 @@
   },
   {
     "key": "Symbolism_desc",
-    "en": "Each time you acquire this Skill, you learn **two symbols**. You may have **up to**【**SL + 1**】**symbols active at the same time**; if you create more while at your limit, you must first choose and destroy some of your previous **symbols**. You may perform the **Inventory** action and spend 2 Inventory Points to create a **symbol** you have learned and choose one option: apply that **symbol** to yourself; **or** apply that **symbol** to an ally you can see; **or** perform a **free attack** with a weapon you have equipped. This attack deals no damage, but you apply a copy of the chosen **symbol** to each enemy hit by the attack (each copy counts as a separate **symbol** towards your limit of【**SL + 1**】active **symbols**).",
+    "en": "Each time you acquire this Skill, you learn **two symbols**. You may have **up to** 【**SL + 1**】 **symbols active at the same time**; if you create more while at your limit, you must first choose and destroy some of your previous **symbols**. You may perform the **Inventory** action and spend 2 Inventory Points to create a **symbol** you have learned and choose one option: apply that **symbol** to yourself; **or** apply that **symbol** to an ally you can see; **or** perform a **free attack** with a weapon you have equipped. This attack deals no damage, but you apply a copy of the chosen **symbol** to each enemy hit by the attack (each copy counts as a separate **symbol** towards your limit of 【**SL + 1**】 active **symbols**).",
     "it": "Ogni volta che acquisisci questa Abilità, impari **due simboli**. Puoi avere **fino a** 【**LA + 1**】 **simboli attivi allo stesso tempo**; se crei **simboli** in eccesso, devi prima scegliere e distruggere altrettanti **simboli** da te creati in precedenza. Puoi eseguire l’azione di **Inventario** e spendere 2 Punti Inventario per creare un **simbolo** tra quelli che conosci e scegliere un’opzione: imprimi il **simbolo** su te stesso; **oppure** imprimi il **simbolo** su un alleato a te visibile; **oppure** esegui un **attacco gratuito** con un’arma equipaggiata. L’attacco non infligge danno, ma imprimi una copia del **simbolo** su ciascun nemico colpito (ogni copia conta come un **simbolo** separato ai fini del limite).",
     "de": "Each time you acquire this Skill, you learn **two symbols**. You may have **up to**【**SL + 1**】**symbols active at the same time**; if you create more while at your limit, you must first choose and destroy some of your previous **symbols**. You may perform the **Inventory** action and spend 2 Inventory Points to create a **symbol** you have learned and choose one option: apply that **symbol** to yourself; **or** apply that **symbol** to an ally you can see; **or** perform a **free attack** with a weapon you have equipped. This attack deals no damage, but you apply a copy of the chosen **symbol** to each enemy hit by the attack (each copy counts as a separate **symbol** towards your limit of【**SL + 1**】active **symbols**).",
     "fr": "Chaque fois que vous prenez cette compétence,vous apprenez **deux symboles**. Vous pouvez maintenir **jusqu’à 【NC + 1】 symboles actifs simultanément** ; si vous en créez davantage que votre limite, vous devez d’abord choisir et détruire l’un des précédents. Vous pouvez réaliser l’action **Inventaire** et dépenser 2 Points d’Inventaire pour créer un **symbole** que vous avez appris et choisir une option : **soit** appliquer à vous‑même ce **symbole**, **soit** l’appliquer sur un allié que vous voyez, **soit** effectuer une **attaque gratuite** avec une arme dont vous êtes équipé. Cette attaque n’inflige aucun dégât, mais vous appliquez une copie du **symbole** choisi à chaque ennemi touché (chaque copie compte comme un **symbole** séparé dans le maximum de **【NC + 1】 symboles** actifs que vous pouvez maintenir).",
@@ -40021,7 +40021,7 @@
   },
   {
     "key": "CognitiveFocus_desc",
-    "en": "At the start of your turn during a conflict, you may choose one ally who is able to hear you **or** one enemy you can see that is suffering from **dazed**, **enraged**, and/or **shaken**. Until the start of your next turn, the chosen creature becomes your **focus**. You gain a bonus equal to【**SL**】to Checks you perform to examine your **focus**, as well as to your Accuracy Checks and Magic Checks for attacks and offensive spells (⚡) that include your **focus** among the targets. When you cause your focus to recover Hit Points and/or Mind Points, they recover【**SL × 2**】additional HP and/or MP, respectively.",
+    "en": "At the start of your turn during a conflict, you may choose one ally who is able to hear you **or** one enemy you can see that is suffering from **dazed**, **enraged**, and/or **shaken**. Until the start of your next turn, the chosen creature becomes your **focus**. You gain a bonus equal to 【**SL**】 to Checks you perform to examine your **focus**, as well as to your Accuracy Checks and Magic Checks for attacks and offensive spells (⚡) that include your **focus** among the targets. When you cause your focus to recover Hit Points and/or Mind Points, they recover 【**SL × 2**】 additional HP and/or MP, respectively.",
     "it": "All’inizio del tuo turno durante un conflitto, puoi scegliere un alleato in grado di sentirti **oppure** un nemico a te visibile che sia afflitto dallo status **confuso, furente** e/o **scosso**. Fino all’inizio del tuo prossimo turno, la creatura scelta diventa il tuo **focus**. Ottieni un bonus pari a 【**LA**】 ai Test che effettui per esaminare il tuo **focus**, nonché ai tuoi Test di Precisione e Test di Magia per attacchi e incantesimi offensivi (⚡) che includono il tuo **focus** tra i bersagli. Quando fai recuperare Punti Vita e/o Punti Mente al tuo **focus**, gli fai recuperare rispettivamente 【**LA × 2**】 PV e/o PM addizionali.",
     "de": "At the start of your turn during a conflict, you may choose one ally who is able to hear you **or** one enemy you can see that is suffering from **dazed**, **enraged**, and/or **shaken**. Until the start of your next turn, the chosen creature becomes your **focus**. You gain a bonus equal to【**SL**】to Checks you perform to examine your **focus**, as well as to your Accuracy Checks and Magic Checks for attacks and offensive spells (⚡) that include your **focus** among the targets. When you cause your focus to recover Hit Points and/or Mind Points, they recover【**SL × 2**】additional HP and/or MP, respectively.",
     "fr": "Au début de votre tour pendant un conflit, vous pouvez choisir un allié capable de vous entendre **ou** un ennemi que vous pouvez voir et qui souffre de l’état **étourdi**, **enragé** et/ou **traumatisé**. Jusqu’au début de votre prochain tour, la créature choisie devient votre **sujet**. Vous gagnez un bonus égal à votre **【NC】** lors de vos tests effectués pour examiner votre **sujet**, ainsi qu’à vos tests de précision et de magie liés aux attaques et aux sorts offensifs (⚡) qui comprennent votre **sujet** parmi leurs cibles. Quand vous faites récupérer des Points de Vie et/ou de Magie à votre **sujet**, il en regagne **【NC × 2】** de plus.",
@@ -40045,7 +40045,7 @@
   },
   {
     "key": "Hypercognition_desc",
-    "en": "The total MP cost of your **spells** and **verses** (see **High Fantasy**, page **138**) that include your **focus** among their targets is reduced by【**SL**】, or by【**SL × 2**】if your **focus** is the only target (up to a minimum cost of 0 Mind Points).",
+    "en": "The total MP cost of your **spells** and **verses** (see **High Fantasy**, page **138**) that include your **focus** among their targets is reduced by 【**SL**】, or by 【**SL × 2**】 if your **focus** is the only target (up to a minimum cost of 0 Mind Points).",
     "it": "Il costo totale in Punti Mente dei tuoi **incantesimi** e **versi** che includono il tuo **focus** tra i bersagli è ridotto di 【**LA**】, oppure di 【**LA × 2**】 se il tuo **focus** è l’**unico** bersaglio (fino a un costo minimo di 0 Punti Mente).",
     "de": "The total MP cost of your **spells** and **verses** (see **High Fantasy**, page **138**) that include your **focus** among their targets is reduced by【**SL**】, or by【**SL × 2**】if your **focus** is the only target (up to a minimum cost of 0 Mind Points).",
     "fr": "Le coût total en PM de vos **sorts** et de vos **couplets** (cf. **Atlas de high fantasy** page **138**) comprenant votre **sujet** parmi leurs cibles est réduit de **【NC】** ou de **【NC × 2】** si votre **sujet** en est la seule cible (pour un coût minimal de 0 Point de Magie).",
@@ -40117,7 +40117,7 @@
   },
   {
     "key": "Psychokinesis_desc",
-    "en": "When you perform an Accuracy Check, you may replace one of the Attribute dice with **Willpower** (such as【**DEX + WLP**】for a **shortbow**). Additionally, your **melee** attacks with weapons belonging to the **arcane** or **sword** Categories may target **ﬂying** creatures.",
+    "en": "When you perform an Accuracy Check, you may replace one of the Attribute dice with **Willpower** (such as 【**DEX + WLP**】 for a **shortbow**). Additionally, your **melee** attacks with weapons belonging to the **arcane** or **sword** Categories may target **ﬂying** creatures.",
     "it": "Quando effettui un Test di Precisione, puoi sostituire **uno** dei dadi di Caratteristica con **Volontà** (ad esempio 【**DES + VOL**】 per un **arco corto**). Inoltre, i tuoi attacchi in **mischia** con armi appartenenti alle Categorie **arcana** o **spada** possono bersagliare le creature **volanti**.",
     "de": "When you perform an Accuracy Check, you may replace one of the Attribute dice with **Willpower** (such as【**DEX + WLP**】for a **shortbow**). Additionally, your **melee** attacks with weapons belonging to the **arcane** or **sword** Categories may target **ﬂying** creatures.",
     "fr": "Quand vous effectuez un test de précision, vous pouvez remplacer un des dés d’attribut par **Volonté** (par exemple **【DEX + VOL】** pour un **arc court**). En outre, les attaques de **corps à corps** que vous portez avec des armes de catégorie **arcanique** ou **épée** peuvent viser des créatures **volantes**.",
@@ -40141,7 +40141,7 @@
   },
   {
     "key": "Akromorphosis_desc",
-    "en": "Your **unarmed strikes** deal【**6 + (SL × 2)**】extra damage, and you gain a bonus equal to【**SL**】to your Accuracy Checks with them. At the start of your turn during a conflict, you may choose a weapon Category other than **brawling**. If you do, your **unarmed strikes** now belong to the chosen Category; if you choose **bow**, **firearm** or **thrown**, they become **ranged** weapons instead of **melee**; if you choose **dagger** or **sword**, they cannot be used with **Triple Slash** (see **High Fantasy** Atlas, page **161**). These changes last until the start of your next turn.",
+    "en": "Your **unarmed strikes** deal 【**6 + (SL × 2)**】 extra damage, and you gain a bonus equal to 【**SL**】 to your Accuracy Checks with them. At the start of your turn during a conflict, you may choose a weapon Category other than **brawling**. If you do, your **unarmed strikes** now belong to the chosen Category; if you choose **bow**, **firearm** or **thrown**, they become **ranged** weapons instead of **melee**; if you choose **dagger** or **sword**, they cannot be used with **Triple Slash** (see **High Fantasy** Atlas, page **161**). These changes last until the start of your next turn.",
     "it": "I tuoi **colpi senz’armi** infliggono 【**6 + (LA × 2)**】 danni extra e ottieni un bonus pari a 【**LA**】 ai tuoi Test di Precisione con essi. All’inizio del tuo turno durante un conflitto, puoi scegliere una Categoria di arma diversa da **rissa**. Se lo fai, i tuoi **colpi senz’armi** appartengono ora a quella Categoria; se scegli **arco, da fuoco** o **da lancio**, diventano armi a **distanza** anziché da **mischia**; se scegli pugnale o spada, non possono essere usati con **Triplo Fendente**. Questi cambiamenti terminano all’inizio del tuo prossimo turno.",
     "de": "Your **unarmed strikes** deal【**6 + (SL × 2)**】extra damage, and you gain a bonus equal to【**SL**】to your Accuracy Checks with them. At the start of your turn during a conflict, you may choose a weapon Category other than **brawling**. If you do, your **unarmed strikes** now belong to the chosen Category; if you choose **bow**, **firearm** or **thrown**, they become **ranged** weapons instead of **melee**; if you choose **dagger** or **sword**, they cannot be used with **Triple Slash** (see **High Fantasy** Atlas, page **161**). These changes last until the start of your next turn.",
     "fr": "Vos **attaques à mains nues** infligent **【6 + 【NC × 2】】** dégâts supplémentaires et vous bénéficiez d’un bonus égal à **【NC】** à leurs tests de précision. Au début de votre tour pendant un conflit, vous pouvez choisir une catégorie d’armes en dehors de lutte. Vos **attaques à mains nues** appartiennent désormais à la catégorie en question. Si vous choisissez **arc**, **arme à feu** ou **jet**, elles deviennent des armes **à distance** au lieu d’armes de **corps à corps**. Si vous choisissez **dague** ou **épée**, elles ne peuvent pas servir en conjonction avec **Triple entaille** (cf. **Atlas de high fantasy** page **161**). Ces changements durent jusqu’au début de votre prochain tour.",
@@ -40165,7 +40165,7 @@
   },
   {
     "key": "Biophagy_desc",
-    "en": "After one of your attacks or offensive spells (⚡) causes one or more enemies to lose Hit Points, if you are in **Crisis**, you may recover【**SL × 5**】Hit Points.",
+    "en": "After one of your attacks or offensive spells (⚡) causes one or more enemies to lose Hit Points, if you are in **Crisis**, you may recover 【**SL × 5**】 Hit Points.",
     "it": "Dopo che un tuo attacco o incantesimo offensivo (⚡) fa sì che uno o più nemici perdano Punti Vita, se sei in **Crisi**, puoi recuperare 【**LA × 5**】 Punti Vita.",
     "de": "After one of your attacks or offensive spells (⚡) causes one or more enemies to lose Hit Points, if you are in **Crisis**, you may recover【**SL × 5**】Hit Points.",
     "fr": "Après qu’une de vos attaques ou qu’un de vos sorts offensifs (⚡) fait perdre des Points de Vie à un ou plusieurs ennemis, si vous êtes en **Crise**, vous pouvez récupérer **【NC × 5】** Points de Vie.",
@@ -40213,7 +40213,7 @@
   },
   {
     "key": "Genoclepsis_desc",
-    "en": "When you deal damage to one or more NPCs, you learn their **Species and the GM chooses**【**SL**】**therioforms** appropriate to those NPCs: if you have acquired the **Theriomorphosis** Skill, you may immediately pay its HP cost and use it to manifest those **therioforms** (even if they are not among those you have learned).",
+    "en": "When you deal damage to one or more NPCs, you learn their **Species and the GM chooses** 【**SL**】 **therioforms** appropriate to those NPCs: if you have acquired the **Theriomorphosis** Skill, you may immediately pay its HP cost and use it to manifest those **therioforms** (even if they are not among those you have learned).",
     "it": "Quando infliggi danno a uno o più PNG, scopri la loro **Specie** e il GM sceglie 【**LA**】 **terioforme** che ritiene tematiche per quei PNG: se possiedi l’Abilità **Teriomorfosi**, puoi immediatamente usarla, pagando il relativo costo in PV per manifestarle (anche se non sono tra quelle che hai imparato).",
     "de": "When you deal damage to one or more NPCs, you learn their **Species and the GM chooses**【**SL**】**therioforms** appropriate to those NPCs: if you have acquired the **Theriomorphosis** Skill, you may immediately pay its HP cost and use it to manifest those **therioforms** (even if they are not among those you have learned).",
     "fr": "Quand vous infligez des dégâts à un ou plusieurs PNJ, vous apprenez leur **espèce et le MJ choisit 【NC】 thérioformes** adaptées à ces PNJ (cf. page suivante). Si vous avez acquis la compétence **Thériomorphose**, vous pouvez immédiatement en payer le coût en PV et l’utiliser pour manifester ces **thérioformes** (même si elles ne font pas partie de celles que vous avez apprises).",
@@ -40309,7 +40309,7 @@
   },
   {
     "key": "HeartInTheEngine_desc",
-    "en": "At the start of your turn during a conflict, if you are driving your **personal vehicle**, you may spend 10 Mind Points. If you do, choose one option: the next time you deal damage during this turn, deal【**SL × 2**】extra damage; **or** the next time you suffer damage before the start of your next turn, that damage is reduced by【**SL × 2**】(applied **before** damage Affinities); **or** you recover from a status effect of your choice among **slow** and **weak**.",
+    "en": "At the start of your turn during a conflict, if you are driving your **personal vehicle**, you may spend 10 Mind Points. If you do, choose one option: the next time you deal damage during this turn, deal 【**SL × 2**】 extra damage; **or** the next time you suffer damage before the start of your next turn, that damage is reduced by 【**SL × 2**】 (applied **before** damage Affinities); **or** you recover from a status effect of your choice among **slow** and **weak**.",
     "it": "All’inizio del tuo turno durante un conflitto, se sei alla guida del tuo **veicolo personale**, puoi spendere 10 PM. Se lo fai, scegli un’opzione: la prossima volta che infliggi danno durante questo turno, infliggi 【**LA × 2**】 danni extra; **oppure**, la prossima volta che subisci danno prima dell’inizio del tuo prossimo turno, quel danno è ridotto di 【**LA × 2**】 (**prima** di applicare le Affinità); **oppure**, guarisci da uno status a scelta tra **debole** e **lento**.",
     "de": "At the start of your turn during a conflict, if you are driving your **personal vehicle**, you may spend 10 Mind Points. If you do, choose one option: the next time you deal damage during this turn, deal【**SL × 2**】extra damage; **or** the next time you suffer damage before the start of your next turn, that damage is reduced by【**SL × 2**】(applied **before** damage Affinities); **or** you recover from a status effect of your choice among **slow** and **weak**.",
     "fr": "Au début de votre tour pendant un conflit, si vous pilotez votre **véhicule personnel**, vous pouvez dépenser 10 Points de Magie et choisir une option : la prochaine fois que vous infligez des dégâts durant ce tour, vous en infligez **【NC × 2】** de plus ; **OU** la prochaine fois que vous subissez des dégâts avant le début de votre prochain tour, ils diminuent de **【NC × 2】** (à appliquer **avant** les affinités aux dégâts) ; **OU** vous vous remettez de l’état **ralenti** ou **affaibli** (à vous de choisir).",
@@ -40357,7 +40357,7 @@
   },
   {
     "key": "StrongGrip_desc",
-    "en": "When you perform an Accuracy Check with a **weapon module**, you may replace **one** of the Attributes with **Might** (such as【**MIG + WLP**】for an **arcane module**).",
+    "en": "When you perform an Accuracy Check with a **weapon module**, you may replace **one** of the Attributes with **Might** (such as 【**MIG + WLP**】 for an **arcane module**).",
     "it": "Quando effettui un Test di Precisione con un **modulo arma**, puoi sostituire **uno** dei dadi di Caratteristica con **Vigore** (ad esempio 【**VIG + VOL**】 per un **modulo arcano**).",
     "de": "When you perform an Accuracy Check with a **weapon module**, you may replace **one** of the Attributes with **Might** (such as【**MIG + WLP**】for an **arcane module**).",
     "fr": "Quand vous réalisez un test de précision avec un **module d’arme**, vous pouvez remplacer **un** des attributs par **Puissance** (par exemple **【PUI + VOL】** pour un **module arcanique**).",
@@ -40453,7 +40453,7 @@
   },
   {
     "key": "Flare_desc",
-    "en": "You channel a single ray of fire towards your foe, its temperature so high that it will pierce through most defenses. You deal 【**HR + 25**】 **fire** damage to the target; this damage ignores Resistances",
+    "en": "You channel a single ray of fire towards your foe, its temperature so high that it will pierce through most defenses. You deal 【**HR + 25**】 **fire** damage to the target; this damage ignores Resistances.",
     "it": "Scagli un singolo raggio di fuoco verso il nemico, così rovente da penetrare quasi ogni difesa. Il bersaglio subisce【TM + 25】 danni da fuoco.\nI danni inflitti da questo incantesimo ignorano le Resistenze.",
     "de": "You channel a single ray of fire towards your foe, its temperature so high that it will pierce through most defenses. You deal 【**HR + 25*】 **fire** damage to the target; this damage ignores Resistances",
     "fr": "Vous faites jaillir vers votre adversaire un trait de feu d’une température si élevée qu’il perce la plupart des défenses. La cible subit **【VH + 25】** dégâts de **feu**. Les dégâts infligés par ce sort ignorent les résistances.",
@@ -40477,7 +40477,7 @@
   },
   {
     "key": "Fulgur_desc",
-    "en": "You weave electricity into a wave of crackling bolts. Each target hit by this spell suffers【**HR + 15**】**bolt** damage. **Opportunity:** Each target hit by this spell suffers **dazed**.",
+    "en": "You weave electricity into a wave of crackling bolts. Each target hit by this spell suffers 【**HR + 15**】 **bolt** damage. **Opportunity:** Each target hit by this spell suffers **dazed**.",
     "it": "Plasmi l’elettricità in un’onda di energia crepitante. Ciascun bersaglio colpito subisce 【TM + 15】 danni da fulmine.\nOpportunità: ciascun bersaglio colpito subisce lo status confuso.",
     "de": "You weave electricity into a wave of crackling bolts. Each target hit by this spell suffers【**HR + 15**】**bolt** damage. **Opportunity:** Each target hit by this spell suffers **dazed**.",
     "fr": "Vous agencez l’électricité en une vague d’éclairs qui crépitent. Chaque cible touchée subit aussitôt **【VH + 15】** dégâts de **foudre**. **Aubaine** : chaque cible touchée par le sort subit l’état **étourdi**.",
@@ -40501,7 +40501,7 @@
   },
   {
     "key": "Glacies_desc",
-    "en": "You coat your foes under a thick layer of frost. Each target hit by this spell suffers【**HR+ 15**】**ice** damage. **Opportunity:** Each target hit by this spell suffers **slow**.",
+    "en": "You coat your foes under a thick layer of frost. Each target hit by this spell suffers 【**HR+ 15**】 **ice** damage. **Opportunity:** Each target hit by this spell suffers **slow**.",
     "it": "Ricopri i nemici con uno spesso strato di ghiaccio. Ciascun bersaglio colpito subisce 【TM + 15】 danni da ghiaccio.\nOpportunità: ciascun bersaglio colpito subisce lo status lento.",
     "de": "You coat your foes under a thick layer of frost. Each target hit by this spell suffers【**HR+ 15**】**ice** damage. **Opportunity:** Each target hit by this spell suffers **slow**.",
     "fr": "Vous couvrez vos adversaires d’une épaisse couche de givre. Chaque cible touchée subit aussitôt **【VH + 15】** dégâts de **glace**. **Aubaine** : chaque cible touchée par le sort subit l’état **ralenti**.",
@@ -40525,7 +40525,7 @@
   },
   {
     "key": "Iceberg_desc",
-    "en": "A pillar of ice magic envelops your foe, dropping their temperature to critical levels. You deal 【**HR + 25**】 **ice** damage to the target; this damage ignores Resistances",
+    "en": "A pillar of ice magic envelops your foe, dropping their temperature to critical levels. You deal 【**HR + 25**】 **ice** damage to the target; this damage ignores Resistances.",
     "it": "Una colonna di ghiaccio avvolge il nemico, abbassandone la temperatura corporea a livelli critici. Il bersaglio subisce【TM + 25】 danni da ghiaccio.\nI danni inflitti da questo incantesimo ignorano le Resistenze.",
     "de": "\"A pillar of ice magic envelops your foe, dropping their temperature to critical levels. You deal 【**HR + 25**】 **ice** damage to the target; this damage ignores Resistances\"",
     "fr": "Un pilier de magie de glace enveloppe votre adversaire, dont la température tombe à un seuil critique. La cible subit **【VH + 25】** dégâts de **glace**. Les dégâts infligés par ce sort ignorent les résistances.",
@@ -40549,7 +40549,7 @@
   },
   {
     "key": "Ignis_desc",
-    "en": "You unleash a searing barrage against your foes, conjuring flames out of thin air. Each target hit by this spell suffers【**HR + 15**】**fire** damage. **Opportunity:** Each target hit by this spell suffers **shaken**.",
+    "en": "You unleash a searing barrage against your foes, conjuring flames out of thin air. Each target hit by this spell suffers 【**HR + 15**】 **fire** damage. **Opportunity:** Each target hit by this spell suffers **shaken**.",
     "it": "Evochi una pioggia di fiamme e la scateni sui tuoi nemici. Ciascun bersaglio colpito subisce【TM + 15】 danni da fuoco.\nOpportunità: ciascun bersaglio colpito subisce lo status scosso.",
     "de": "You unleash a searing barrage against your foes, conjuring flames out of thin air. Each target hit by this spell suffers【**HR + 15**】**fire** damage. **Opportunity:** Each target hit by this spell suffers **shaken**.",
     "fr": "Vous lâchez un déluge ardent sur vos adversaires en faisant apparaître spontanément des flammes. Chaque cible touchée subit **【VH + 15】** dégâts de **feu**. **Aubaine** : chaque cible touchée par le sort subit l’état **traumatisé**.",
@@ -40597,7 +40597,7 @@
   },
   {
     "key": "Terra_desc",
-    "en": "Spires of jagged rock erupt from the ground beneath your foes, closing around them. Each target hit by this spell suffers【**HR + 15**】**earth** damage. This spell cannot target creatures who are flying, floating, falling, or otherwise in mid-air. **Opportunity:** Each target hit by this spell performs one fewer action on their next turn (to a minimum of 0 actions).",
+    "en": "Spires of jagged rock erupt from the ground beneath your foes, closing around them. Each target hit by this spell suffers 【**HR + 15**】 **earth** damage. This spell cannot target creatures who are flying, floating, falling, or otherwise in mid-air. **Opportunity:** Each target hit by this spell performs one fewer action on their next turn (to a minimum of 0 actions).",
     "it": "Guglie di pietra affilata sorgono dal terreno sotto i nemici, avvolgendoli. Ciascun bersaglio colpito subisce【TM + 15】 danni da terra. Questo incantesimo non può\nbersagliare creature che stanno volando, fluttuando, cadendo o che si trovano a mezz’aria.\nOpportunità: ciascun bersaglio colpito esegue un’azione in meno durante il suo prossimo turno (fino a un minimo di zero azioni).",
     "de": "Spires of jagged rock erupt from the ground beneath your foes, closing around them. Each target hit by this spell suffers【**HR + 15**】**earth** damage. This spell cannot target creatures who are flying, floating, falling, or otherwise in mid-air. **Opportunity:** Each target hit by this spell performs one fewer action on their next turn (to a minimum of 0 actions).",
     "fr": "Des spires de roche pointues jaillissent du sol sous vos adversaires et se referment sur eux. Chaque cible touchée par ce sort subit **【VH + 15】** dégâts de **terre**. Ce sort ne peut pas viser des créatures qui volent, lévitent, tombent ou se trouvent dans les airs pour quelque raison que ce soit. **Aubaine** : chaque cible touchée par ce sort effectue une action de moins à son prochain tour (pour un minimum de 0 action).",
@@ -40621,7 +40621,7 @@
   },
   {
     "key": "Thunderbolt_desc",
-    "en": "You send an arrow of overcharged lightning striking at your foe. \nYou deal 【**HR + 25**】**bolt** damage to the target target; this damage ignores Resistances.",
+    "en": "You send an arrow of overcharged lightning striking at your foe. You deal 【**HR + 25**】 **bolt** damage to the target; this damage ignores Resistances.",
     "it": "Scagli una saetta sfolgorante verso il nemico. Il bersaglio subisce【TM + 25】 danni da fulmine.\nI danni inflitti da questo incantesimo ignorano le Resistenze.",
     "de": "You send an arrow of overcharged lightning striking at your foe. \nYou deal 【**HR + 25**】**bolt** damage to the target target; this damage ignores Resistances.",
     "fr": "Vous lancez un éclair sur votre adversaire. La cible subit **【VH + 25】** dégâts de **foudre**. Les dégâts infligés par ce sort ignorent les résistances.",
@@ -40645,7 +40645,7 @@
   },
   {
     "key": "Ventus_desc",
-    "en": "You summon the power of winds against your enemy. Each target hit by this spell suffers【**HR + 15**】**air** damage. **Opportunity:** Each **flying** target hit by this spell is forced to land immediately.",
+    "en": "You summon the power of winds against your enemy. Each target hit by this spell suffers 【**HR + 15**】 **air** damage. **Opportunity:** Each **flying** target hit by this spell is forced to land immediately.",
     "it": "Evochi il potere dei venti contro i tuoi nemici. Ciascun bersaglio colpito subisce【TM + 15】 danni da aria.\nOpportunità: ciascun bersaglio volante colpito deve atterrare immediatamente.",
     "de": "You summon the power of winds against your enemy. Each target hit by this spell suffers【**HR + 15**】**air** damage. **Opportunity:** Each **flying** target hit by this spell is forced to land immediately.",
     "fr": "Vous invoquez la puissance des vents contre votre ennemi. Chaque cible touchée par ce sort subit **【VH + 15】** dégâts d’**air**. **Aubaine** : chaque cible **volante** touchée par ce sort est immédiatement forcée d’atterrir.",
@@ -40669,7 +40669,7 @@
   },
   {
     "key": "Vortex_desc",
-    "en": "You slash through your foe with high-pressure wind. You deal 【**HR + 25**】 air damage to the target; this damage ignores Resistances.",
+    "en": "You slash through your foe with high-pressure wind. You deal 【**HR + 25**】 **air** damage to the target; this damage ignores Resistances.",
     "it": "Un vento feroce ti circonda, deviando frecce e proiettili. Fino al termine di questo incantesimo, ottieni un bonus di +2 alla tua Difesa contro gli attacchi a distanza.",
     "de": "You slash through your foe with high-pressure wind. You deal 【**HR + 25**】 air damage to the target; this damage ignores Resistances.",
     "fr": "Un véritable ouragan vous entoure, déviant flèches et balles. Jusqu’à ce que les effets de ce sort s’achèvent, vous bénéficiez d’un bonus de +2 à la Défense contre les attaques **à distance**.",
@@ -40813,7 +40813,7 @@
   },
   {
     "key": "DrainSpirit_desc",
-    "en": "You consume a creature's psyche. The target loses【**HR + 20**】Mind Points. Then, you recover an amount of Mind Points equal to half the Mind Points loss they suffered (if the loss was reduced to 0 in some way, you recover none).",
+    "en": "You consume a creature's psyche. The target loses 【**HR + 20**】 Mind Points. Then, you recover an amount of Mind Points equal to half the Mind Points loss they suffered (if the loss was reduced to 0 in some way, you recover none).",
     "it": "Consumi la psiche di una creatura. Il bersaglio perde【TM + 20】 Punti Mente, e recuperi un ammontare di Punti Mente pari a metà dei Punti Mente persi dal bersaglio (se la perdita è stata ridotta a 0 in qualche modo, non recuperi Punti Mente).",
     "de": "You consume a creature's psyche. The target loses【**HR + 20**】Mind Points. Then, you recover an amount of Mind Points equal to half the Mind Points loss they suffered (if the loss was reduced to 0 in some way, you recover none).",
     "fr": "Vous absorbez l’énergie psychique d’une créature. La cible perd **【VH + 20】** Points de Magie. Ensuite, vous récupérez un nombre de Points de Magie égal à la moitié des points perdus (si la perte en question a été réduite à 0 d’une façon ou d’une autre, vous ne gagnez rien).",
@@ -40837,7 +40837,7 @@
   },
   {
     "key": "DrainVigor_desc",
-    "en": "\"You steal another creature’s life force. You deal 【**HR + 15**】**dark**  damage to the target.\nThen, you recover an amount of Hit Points equal to half the total Hit Points loss they suffered (if the target had no HP left, you recover none).\"",
+    "en": "You steal another creature’s life force. You deal 【**HR + 15**】 **dark** damage to the target.\nThen, you recover an amount of Hit Points equal to half the total Hit Points loss they suffered (if the target had no HP left, you recover none).\"",
     "it": "Assorbi la vitalità altrui. Il bersaglio subisce【TM + 15】 danni da ombra, e recuperi un ammontare di Punti Vita pari a metà dei Punti Vita persi dal bersaglio (se la perdita è stata ridotta a 0 in qualche modo, non recuperi Punti Vita).",
     "de": "\"You steal another creature’s life force. You deal 【**HR + 15**】**dark**  damage to the target.\nThen, you recover an amount of Hit Points equal to half the total Hit Points loss they suffered (if the target had no HP left, you recover none).\"",
     "fr": "Vous volez l’énergie vitale d’une créature. La cible subit **【VH + 15】** dégâts de **ténèbres**. Ensuite, vous récupérez un nombre de Points de Vie égal à la moitié des points perdus (si la perte en question a été réduite à 0 d’une façon ou d’une autre, vous ne gagnez rien).",
@@ -40885,7 +40885,7 @@
   },
   {
     "key": "Omega_desc",
-    "en": "You invoke doom on your foe, turning strength into frailty. The target loses an amount of Hit Points equal to【**20 + half the target's level**】.",
+    "en": "You invoke doom on your foe, turning strength into frailty. The target loses an amount of Hit Points equal to 【**20 + half the target's level**】.",
     "it": "Condanni un nemico alla rovina, trasformandone la forza in debolezza. Il bersaglio perde un ammontare di Punti Vita pari a【20 + metà del livello del bersaglio】.",
     "de": "You invoke doom on your foe, turning strength into frailty. The target loses an amount of Hit Points equal to【**20 + half the target's level**】.",
     "fr": "Vous invoquez le mauvais sort contre votre adversaire pour transformer sa force en fragilité. La cible perd un nombre de Points de Vie égal à **【20 + la moitié de son niveau】** .",
@@ -40933,7 +40933,7 @@
   },
   {
     "key": "Umbra_desc",
-    "en": "A storm of dark energy turns matter into ash. Each target hit by this spell suffers【**HR + 15**】**dark** damage. **Opportunity:** Each target hit by this spell suffers **weak**.",
+    "en": "A storm of dark energy turns matter into ash. Each target hit by this spell suffers 【**HR + 15**】 **dark** damage. **Opportunity:** Each target hit by this spell suffers **weak**.",
     "it": "Una tempesta di energie oscure sbriciola la materia. Ciascun bersaglio colpito subisce 【TM + 15】 danni da ombra.\nOpportunità: Ciascun bersaglio colpito subisce lo status debole.",
     "de": "A storm of dark energy turns matter into ash. Each target hit by this spell suffers【**HR + 15**】**dark** damage. **Opportunity:** Each target hit by this spell suffers **weak**.",
     "fr": "Une tempête d’énergie noire transforme la matière en cendres. Chaque cible touchée par ce sort subit **【VH + 15】** dégâts de **ténèbres**. **Aubaine** : chaque cible touchée par ce sort subit l’état **affaibli**.",
@@ -41125,7 +41125,7 @@
   },
   {
     "key": "Lux_desc",
-    "en": "You focus your inner energy into a barrage of blinding soul rays. Each target hit by this spell suffers【**HR + 15**】**light** damage. \\n**Opportunity:** Each target hit by this spell suffers **dazed**.",
+    "en": "You focus your inner energy into a barrage of blinding soul rays. Each target hit by this spell suffers 【**HR + 15**】 **light** damage. **Opportunity:** Each target hit by this spell suffers **dazed**.",
     "it": "Concentri la tua forza interiore in una salva di raggi accecanti. Ciascun bersaglio colpito subisce【TM + 15】 danni da luce.\nOpportunità: Ciascun bersaglio colpito subisce lo status confuso.",
     "de": "You focus your inner energy into a barrage of blinding soul rays. Each target hit by this spell suffers【**HR + 15**】**light** damage. **Opportunity:** Each target hit by this spell suffers **dazed**.",
     "fr": "You focus your inner energy into a barrage of blinding soul rays. Each target hit by this spell suffers 【HR + 15】light damage. Opportunity: Each target hit by this spell suffers dazed.",
@@ -41413,7 +41413,7 @@
   },
   {
     "key": "TreeOfLife_desc",
-    "en": "When you remove a **magiseed** from your **garden**, you may choose one creature you can see: if that creature is in **Crisis**, they recover **【5 + (SL × 5)】** Hit Points.",
+    "en": "When you remove a **magiseed** from your **garden**, you may choose one creature you can see: if that creature is in **Crisis**, they recover 【**5 + (SL × 5)**】 Hit Points.",
     "it": "Quando **rimuovi** un **magiseme** dal tuo **giardino**, puoi scegliere una creatura a te visibile: se quella creatura è in **Crisi**, essa recupera **【5 + (LA × 5)】** Punti Vita.",
     "de": "When you remove a **magiseed** from your **garden**, you may choose one creature you can see: if that creature is in **Crisis**, they recover **【5 + (SL × 5)】** Hit Points.",
     "fr": "When you remove a magiseed from your garden, you may choose one creature you can see: if that creature is in Crisis, they recover【5 + (SL × 5)】 Hit Points.",
@@ -41461,7 +41461,7 @@
   },
   {
     "key": "Cooking_desc",
-    "en": "When you **rest** inside a settlement, you gain **【 SL】** ingredients. You may use an action and combine **2 or 3 ingredients** to prepare a **delicacy** and choose one option: you apply its effects to yourself or an ally you can see; **or** you perform a **free attack** with a weapon you have equipped. This attack deals no damage, but you apply the delicacy’s effects to each enemy hit by the attack. You may carry **up to 10 +【 SL × 5】 ingredients**, and they **will never spoil until you use them**; if you take this Skill during character creation, you begin play with **ten** ingredients with random tastes.",
+    "en": "When you **rest** inside a settlement, you gain 【**SL**】 ingredients. You may use an action and combine **2 or 3 ingredients** to prepare a **delicacy** and choose one option: you apply its effects to yourself or an ally you can see; **or** you perform a **free attack** with a weapon you have equipped. This attack deals no damage, but you apply the delicacy’s effects to each enemy hit by the attack. You may carry **up to 10 + 【 SL × 5】 ingredients**, and they **will never spoil until you use them**; if you take this Skill during character creation, you begin play with **ten** ingredients with random tastes.",
     "it": "Quando riposi in un insediamento, ottieni **【LA】 ingredienti**. Puoi usare un’azione e combinare **2 o 3 ingredienti** per creare una **delizia** e scegliere un’opzione: applichi i suoi effetti a te stesso o un alleato a te visibile; **oppure** esegui un **attacco gratuito** con un’arma equipaggiata. Questo attacco non infligge danno, ma applichi gli effetti della **delizia** a ciascun nemico colpito. Puoi trasportare **fino a 10 +【LA × 5】 ingredienti** e gli ingredienti che trasporti si **conservano finché non vengono utilizzati**. Se acquisisci questa Abilità durante la creazione del personaggio, inizi il gioco con **dieci** ingredienti dal **sapore** casuale.",
     "de": "When you **rest** inside a settlement, you gain **【 SL】** ingredients. You may use an action and combine **2 or 3 ingredients** to prepare a **delicacy** and choose one option: you apply its effects to yourself or an ally you can see; **or** you perform a **free attack** with a weapon you have equipped. This attack deals no damage, but you apply the delicacy’s effects to each enemy hit by the attack. You may carry u**p to 10 +【 SL × 5】 ingredients**, and they **will never spoil until you use them**; if you take this Skill during character creation, you begin play with **ten** ingredients with random tastes.",
     "fr": "When you rest inside a settlement, you gain【 SL】 ingredients. You may use an action and combine 2 or 3 ingredients to prepare a delicacy and choose one option: you apply its effects to yourself or an ally you can see; or you perform a free attack with a weapon you have equipped. This attack deals no damage, but you apply the delicacy’s effects to each enemy hit by the attack. You may carry up to 10 +【 SL × 5】 ingredients, and they will never spoil until you use them; if you take this Skill during character creation, you begin play with ten ingredients with random tastes.",
@@ -41509,7 +41509,7 @@
   },
   {
     "key": "MadeWithLove_desc",
-    "en": "When you use the **Cooking** Skill and choose to apply the effects of the **delicacy** to yourself or an ally you can see, you may spend up to **【 SL × 10】** MP. For every 10 MP you spend this way, apply the **delicacy**’s effects to an additional ally you can see.",
+    "en": "When you use the **Cooking** Skill and choose to apply the effects of the **delicacy** to yourself or an ally you can see, you may spend up to 【**SL × 10**】 MP. For every 10 MP you spend this way, apply the **delicacy**’s effects to an additional ally you can see.",
     "it": "Quando usi l’Abilità **Cucina** e scegli di applicare gli effetti della **delizia** a te stesso o un alleato a te visibile, puoi spendere fino a **【LA × 10】** Punti Mente. Per ogni 10 PM spesi in questo modo, applichi l’effetto della **delizia** a un alleato addizionale a te visibile.",
     "de": "When you use the **Cooking** Skill and choose to apply the effects of the **delicacy** to yourself or an ally you can see, you may spend up to **【 SL × 10】** MP. For every 10 MP you spend this way, apply the **delicacy**’s effects to an additional ally you can see.",
     "fr": "When you use the Cooking Skill and choose to apply the effects of the delicacy to yourself or an ally you can see, you may spend up to【 SL × 10】 MP. For every 10 MP you spend this way, apply the delicacy’s effects to an additional ally you can see.",
@@ -41557,7 +41557,7 @@
   },
   {
     "key": "TravelingCook_desc",
-    "en": "After each **travel roll**, if you acquired the **Cooking** Skill, you gain **【 SL × 2】** ingredients.",
+    "en": "After each **travel roll**, if you acquired the **Cooking** Skill, you gain 【**SL × 2**】 ingredients.",
     "it": "Dopo ciascun **tiro di viaggio**, se possiedi l’Abilità **Cucina**, ottieni **【LA × 2】 ingredienti**.",
     "de": "After each **travel roll**, if you acquired the **Cooking** Skill, you gain **【 SL × 2】** ingredients.",
     "fr": "After each travel roll, if you acquired the Cooking Skill, you gain【 SL × 2】 ingredients.",
@@ -41581,7 +41581,7 @@
   },
   {
     "key": "ElementalHarmony_desc",
-    "en": "You may verbally communicate with creatures of the **elemental** Species. When you restore a creature’s Hit Points with an **invocation** or spell, if an **elemental** is present on the scene, the restored amount is increased by **【 SL × 5】**.",
+    "en": "You may verbally communicate with creatures of the **elemental** Species. When you restore a creature’s Hit Points with an **invocation** or spell, if an **elemental** is present on the scene, the restored amount is increased by 【**SL × 5**】.",
     "it": "Puoi comunicare verbalmente con creature della Specie **elementale**. Quando fai sì che una creatura recuperi Punti Vita con un incantesimo o **invocazione**, se un **elementale** è presente in scena, il recupero viene incrementato di **【LA × 5】**.",
     "de": "You may verbally communicate with creatures of the **elemental** Species. When you restore a creature’s Hit Points with an **invocation** or spell, if an **elemental** is present on the scene, the restored amount is increased by **【 SL × 5】**.",
     "fr": "You may verbally communicate with creatures of the elemental Species. When you restore a creature’s Hit Points with an invocation or spell, if an elemental is present on the scene, the restored amount is increased by【 SL × 5】",
@@ -41605,7 +41605,7 @@
   },
   {
     "key": "Invocation_desc",
-    "en": "You may use an action and spend 5 Mind Points to perform an **invocation**, drawing energy from one of the **wellsprings** present on the scene. Your **【SL】** in this Skill determines which invocations you have access to.",
+    "en": "You may use an action and spend 5 Mind Points to perform an **invocation**, drawing energy from one of the **wellsprings** present on the scene. Your 【**SL**】 in this Skill determines which invocations you have access to.",
     "it": "Puoi usare un’azione e spendere 5 Punti Mente per eseguire un’**invocazione** da una **sorgente** presente in scena. Il tuo **【LA】** in questa Abilità determina a quali **invocazioni** hai accesso.",
     "de": "You may use an action and spend 5 Mind Points to perform an **invocation**, drawing energy from one of the **wellsprings** present on the scene. Your **【SL】** in this Skill determines which invocations you have access to.",
     "fr": "You may use an action and spend 5 Mind Points to perform an invocation, drawing energy from one of the wellsprings present on the scene. Your【SL】 in this Skill determines which invocations you have access to.",
@@ -41629,7 +41629,7 @@
   },
   {
     "key": "LinkedInvocation_desc",
-    "en": "When you perform an **invocation**, you may spend up to **【 SL × 10】** additional Mind Points. For every 10 Mind Points you spend this way, the invocation may target an additional creature you can see.",
+    "en": "When you perform an **invocation**, you may spend up to 【**SL × 10**】 additional Mind Points. For every 10 Mind Points you spend this way, the invocation may target an additional creature you can see.",
     "it": "Quando esegui un’**invocazione**, puoi **spendere fino a 【LA × 10】 Punti Mente addizionali**. Per ogni 10 Punti Mente spesi in questo modo, l’**invocazione** può bersagliare una creatura addizionale a te visibile.",
     "de": "When you perform an **invocation**, you may spend up to **【 SL × 10】** additional Mind Points. For every 10 Mind Points you spend this way, the invocation may target an additional creature you can see.",
     "fr": "When you perform an invocation, you may spend up to【 SL × 10】 additional Mind Points. For every 10 Mind Points you spend this way, the invocation may target an additional creature you can see.",
@@ -41653,7 +41653,7 @@
   },
   {
     "key": "Ripples_desc",
-    "en": "After an enemy you can see loses Hit Points due to damage dealt by one of your allies, if that damage was increased by one or more of your **“hex” invocations**, you may perform a **free attack** with a weapon you have equipped. This attack may **only** target that enemy, and receives a bonus equal to **【 SL】** to its Accuracy Check; if it is successful, all its damage becomes of the same type dealt by your ally, and **all “hex” invocations** present on its target end immediately after the attack has been resolved. If two or more enemies trigger this Skill at the same time, you can perform a **free attack** against **each** of them, in whatever order you prefer.",
+    "en": "After an enemy you can see loses Hit Points due to damage dealt by one of your allies, if that damage was increased by one or more of your **“hex” invocations**, you may perform a **free attack** with a weapon you have equipped. This attack may **only** target that enemy, and receives a bonus equal to 【**SL**】 to its Accuracy Check; if it is successful, all its damage becomes of the same type dealt by your ally, and **all “hex” invocations** present on its target end immediately after the attack has been resolved. If two or more enemies trigger this Skill at the same time, you can perform a **free attack** against **each** of them, in whatever order you prefer.",
     "it": "Dopo che un nemico a te visibile perde Punti Vita a causa di un danno inflitto da un tuo alleato, se quel danno è stato incrementato da una o più tue **invocazioni “marchio”**, puoi eseguire un **attacco gratuito** con un’arma equipaggiata. L’attacco può bersagliare **soltanto** quel nemico e riceve un bonus pari a **【LA】** al Test di Precisione; se ha successo, tutto il suo danno diventa dello stesso tipo inflitto dal tuo alleato e **tutte le invocazioni “marchio”** presenti sul suo bersaglio terminano dopo aver risolto l’attacco. Se due o più nemici innescano questa Abilità contemporaneamente, puoi eseguire un **attacco gratuito** separato contro **ciascuno** di essi, nell’ordine che preferisci.",
     "de": "After an enemy you can see loses Hit Points due to damage dealt by one of your allies, if that damage was increased by one or more of your **“hex” invocations**, you may perform a **free attack** with a weapon you have equipped. This attack may **only** target that enemy, and receives a bonus equal to **【 SL】** to its Accuracy Check; if it is successful, all its damage becomes of the same type dealt by your ally, and **all “hex” invocations** present on its target end immediately after the attack has been resolved. If two or more enemies trigger this Skill at the same time, you can perform a **free attack** against **each** of them, in whatever order you prefer.",
     "fr": "After an enemy you can see loses Hit Points due to damage dealt by one of your allies, if that damage was increased by one or more of your “hex” invocations, you may perform a free attack with a weapon you have equipped. This attack may only target that enemy, and receives a bonus equal to【 SL】 to its Accuracy Check; if it is successful, all its damage becomes of the same type dealt by your ally, and all “hex” invocations present on its target end immediately after the attack has been resolved. If two or more enemies trigger this Skill at the same time, you can perform a free attack against each of them, in whatever order you prefer.",
@@ -41677,7 +41677,7 @@
   },
   {
     "key": "WellspringExpansion_desc",
-    "en": "As long as you have a weapon belonging to the **arcane**, **bow**, **brawling**, **flail**, **sword**, or **thrown** Category equipped, your **“blast” invocations** deal **【SL】** extra damage, and the extra damage granted by your **“hex” invocations** is increased by **【 SL】**.",
+    "en": "As long as you have a weapon belonging to the **arcane**, **bow**, **brawling**, **flail**, **sword**, or **thrown** Category equipped, your **“blast” invocations** deal 【**SL**】 extra damage, and the extra damage granted by your **“hex” invocations** is increased by 【**SL**】.",
     "it": "Finché hai un’arma appartenente alla Categoria **arcana, arco, flagello, da lancio, da rissa** o **spada** equipaggiata, le tue **invocazioni “impatto”** infliggono **【LA】** danni extra e il danno extra conferito dalle tue **invocazioni “marchio”** aumenta di **【LA】**.",
     "de": "As long as you have a weapon belonging to the **arcane**, **bow**, **brawling**, **flail**, **sword**, or **thrown** Category equipped, your **“blast” invocations** deal **【SL】** extra damage, and the extra damage granted by your **“hex” invocations** is increased by **【 SL】**.",
     "fr": "As long as you have a weapon belonging to the arcane, bow, brawling, flail, sword, or thrown Category equipped, your “blast” invocations dea【l SL】 extra damage, and the extra damage granted by your “hex” invocations is increased by【 SL】",
@@ -41701,7 +41701,7 @@
   },
   {
     "key": "ExpirationDate_desc",
-    "en": "When a **potion** or **delicacy** you created that **does not** deal damage causes one or more creatures to recover Hit Points, you may instead have it deal **poison** damage equal to **【 half your level + (SL × 10)】** to each of those creatures. This damage’s type cannot change, and it is halved if you are dealing damage to **two or more creatures**.",
+    "en": "When a **potion** or **delicacy** you created that **does not** deal damage causes one or more creatures to recover Hit Points, you may instead have it deal **poison** damage equal to 【**half your level + (SL × 10)**】 to each of those creatures. This damage’s type cannot change, and it is halved if you are dealing damage to **two or more creatures**.",
     "it": "Quando una **pozione** o **delizia** da te creata che **non** infligge danno fa sì che una o più creature recuperino Punti Vita, puoi invece farle infliggere un ammontare di danni da **veleno** pari a **【metà del tuo livello + (LA × 10)】** a ciascuna di esse. Questo danno non può cambiare tipo e viene **dimezzato** se lo infliggi a **due o più creature**.",
     "de": "When a **potion** or **delicacy** you created that **does not** deal damage causes one or more creatures to recover Hit Points, you may instead have it deal **poison** damage equal to **【 half your level + (SL × 10)】** to each of those creatures. This damage’s type cannot change, and it is halved if you are dealing damage to **two or more creatures**.",
     "fr": "When a potion or delicacy you created that does not deal damage causes one or more creatures to recover Hit Points, you may instead have it deal poison damage equal to【 half your level + (SL × 10)】 to each of those creatures. This damage’s type cannot change, and it is halved if you are dealing damage to two or more creatures.",
@@ -41725,7 +41725,7 @@
   },
   {
     "key": "IveHeardOfIt_desc",
-    "en": "When you or an ally who is able to hear and understand you perform a Check to examine a creature, item, or location, you may spend 1 Trade Point to grant a bonus equal to **【 SL × 2】** to the Result of that Check.",
+    "en": "When you or an ally who is able to hear and understand you perform a Check to examine a creature, item, or location, you may spend 1 Trade Point to grant a bonus equal to 【**SL × 2**】 to the Result of that Check.",
     "it": "Dopo che tu o un alleato in grado di sentirti e comprenderti effettuate un Test per esaminare una creatura, un luogo o un oggetto, puoi spendere 1 Punto Commercio per conferire un bonus pari a **【 LA × 2】** al Risultato di quel Test.",
     "de": "When you or an ally who is able to hear and understand you perform a Check to examine a creature, item, or location, you may spend 1 Trade Point to grant a bonus equal to **【 SL × 2】** to the Result of that Check.",
     "fr": "When you or an ally who is able to hear and understand you perform a Check to examine a creature, item, or location, you may spend 1 Trade Point to grant a bonus equal to **【 SL × 2】** to the Result of that Check.",
@@ -41749,7 +41749,7 @@
   },
   {
     "key": "PrivateStock_desc",
-    "en": "When you or another Player Character spend **【 SL + 2】** or fewer Inventory Points, you may spend 1 Trade Point to ignore that cost.",
+    "en": "When you or another Player Character spend 【**SL + 2**】 or fewer Inventory Points, you may spend 1 Trade Point to ignore that cost.",
     "it": "Quando tu o un altro Personaggio Giocante spendete **【LA + 2】** o meno Punti Inventario, puoi spendere 1 Punto Commercio per ignorare quel costo.",
     "de": "When you or another Player Character spend **【 SL + 2】** or fewer Inventory Points, you may spend 1 Trade Point to ignore that cost.",
     "fr": "When you or another Player Character spend【 SL + 2】 or fewer Inventory Points, you may spend 1 Trade Point to ignore that cost.",
@@ -41773,7 +41773,7 @@
   },
   {
     "key": "RealTreasure_desc",
-    "en": "Once per session, when you help an NPC or community **defeat greed and corruption**, **improve their quality of life**, or **coexist with other creatures**, if you have acquired the **Winds of Trade** Skill, you gain **【 SL + 1】** Trade Points.",
+    "en": "Once per session, when you help an NPC or community **defeat greed and corruption**, **improve their quality of life**, or **coexist with other creatures**, if you have acquired the **Winds of Trade** Skill, you gain 【**SL + 1**】 Trade Points.",
     "it": "Una volta per sessione, quando aiuti un PNG o una comunità a **sconfiggere avidità e corruzione**, a **migliorare il proprio benessere** o a **coesistere con altre creature**, se hai acquisito l’Abilità **Arte del Commercio**, guadagni **【LA + 1】** Punti Commercio.",
     "de": "Once per session, when you help an NPC or community **defeat greed and corruption**, **improve their quality of life**, or **coexist with other creatures**, if you have acquired the **Winds of Trade** Skill, you gain **【 SL + 1】** Trade Points.",
     "fr": "Once per session, when you help an NPC or community defeat greed and corruption, improve their quality of life, or coexist with other creatures, if you have acquired the Winds of Trade Skill, you gain【 SL + 1】 Trade Points.",
@@ -41797,7 +41797,7 @@
   },
   {
     "key": "WindsOfTrade_desc",
-    "en": "After you **rest** in an area where commerce is possible, you gain **【 SL + 1】 Trade Points**. You may never have more than **【 SL + 3】** Trade Points; if you acquire this Skill during character creation, you begin play with 2 Trade Points. During a **non-conflict scene**, you may spend 2 Trade Points to choose one option: you create a **material** or **rare item** approved by the Game Master whose value in zenit is **equal to or lower than【 your level, multiplied by 30】**; or you create an NPC that lives nearby and explain their occupation as well as how you met them, then the Game Master tells you what they require in exchange for their services.",
+    "en": "After you **rest** in an area where commerce is possible, you gain **【SL + 1】 Trade Points**. You may never have more than 【**SL + 3**】 Trade Points; if you acquire this Skill during character creation, you begin play with 2 Trade Points. During a **non-conflict scene**, you may spend 2 Trade Points to choose one option: you create a **material** or **rare item** approved by the Game Master whose value in zenit is **equal to or lower than 【your level, multiplied by 30】**; or you create an NPC that lives nearby and explain their occupation as well as how you met them, then the Game Master tells you what they require in exchange for their services.",
     "it": "Quando **riposi** in una zona adatta al commercio, ottieni **【LA + 1】 Punti Commercio**. Non puoi mai avere più di **【LA + 3】** Punti Commercio; se acquisisci questa Abilità durante la creazione del personaggio, inizi il gioco con 2 Punti Commercio. Durante una **scena non di conflitto**, puoi spendere 2 Punti Commercio per scegliere un’opzione: crei un **oggetto raro** o un **materiale** concordato con il Game Master e dal valore in zenit **pari o inferiore a【il tuo livello moltiplicato per 30】; oppure** crei un PNG che vive nei dintorni e spieghi come lo hai conosciuto e quale mestiere svolge, dopodiché il Game Master ti dice cosa richiede in cambio dei propri servizi.",
     "de": "After you **rest** in an area where commerce is possible, you gain **【 SL + 1】 Trade Points**. You may never have more than **【 SL + 3】** Trade Points; if you acquire this Skill during character creation, you begin play with 2 Trade Points. During a **non-conflict scene**, you may spend 2 Trade Points to choose one option: you create a **material** or **rare item** approved by the Game Master whose value in zenit is **equal to or lower than【 your level, multiplied by 30】**; or you create an NPC that lives nearby and explain their occupation as well as how you met them, then the Game Master tells you what they require in exchange for their services.",
     "fr": "After you rest in an area where commerce is possible, you gain【 SL + 1】 Trade Points. You may never have more than【 SL + 3】 Trade Points; if you acquire this Skill during character creation, you begin play with 2 Trade Points. During a non-conflict scene, you may spend 2 Trade Points to choose one option: you create a material or rare item approved by the Game Master whose value in zenit is equal to or lower than【 your level, multiplied by 30】; or you create an NPC that lives nearby and explain their occupation as well as how you met them, then the Game Master tells you what they require in exchange for their services.",
@@ -41857,7 +41857,7 @@
   },
   {
     "key": "esper_details_1",
-    "en": "**Gifts** can only be used when specific **events** take place. When this happens, you may spend an amount of Mind Points equal to **【the number of filled sections in your Brainwave Clock, multiplied by 5】** minimum 5 Mind Points) in order to apply the effects of that **gift** to the event.\\n\\nYou may only use a **single gift** per event.\\nIf a gift causes **HP or MP recovery**, or if it causes **MP loss**, the amounts increase by 10\\nif you are **level 20 or higher**, or by 20 if you are **level 40 or higher**.\\n\\nWhen you first acquire the **Psychic Gifts** Skill, you also receive a **Brainwave Clock**.\\n\\nYour Brainwave Clock has **4 sections**, and it begins each scene **empty**.\\nAfter you resolve one of your **gifts, fill 1 section** of your Brainwave Clock (you do so **after** the effects of the **gift** have been calculated and applied).\\nYour Brainwave Clock determines your **gifts’ cost in Mind Points**, as well as their **effectiveness** (see above). You can still use your **gifts** when the Clock is full.\\nSections of your Brainwave Clock may **not be filled** in any way other than described above, and they **may only be erased** through the **Brainwave Discharge** Heroic Skill (see page **171**) or through effects that **expressly** influence Brainwave Clocks.",
+    "en": "**Gifts** can only be used when specific **events** take place. When this happens, you may spend an amount of Mind Points equal to 【**the number of filled sections in your Brainwave Clock, multiplied by 5**】 minimum 5 Mind Points) in order to apply the effects of that **gift** to the event.\\n\\nYou may only use a **single gift** per event.\\nIf a gift causes **HP or MP recovery**, or if it causes **MP loss**, the amounts increase by 10\\nif you are **level 20 or higher**, or by 20 if you are **level 40 or higher**.\\n\\nWhen you first acquire the **Psychic Gifts** Skill, you also receive a **Brainwave Clock**.\\n\\nYour Brainwave Clock has **4 sections**, and it begins each scene **empty**.\\nAfter you resolve one of your **gifts, fill 1 section** of your Brainwave Clock (you do so **after** the effects of the **gift** have been calculated and applied).\\nYour Brainwave Clock determines your **gifts’ cost in Mind Points**, as well as their **effectiveness** (see above). You can still use your **gifts** when the Clock is full.\\nSections of your Brainwave Clock may **not be filled** in any way other than described above, and they **may only be erased** through the **Brainwave Discharge** Heroic Skill (see page **171**) or through effects that **expressly** influence Brainwave Clocks.",
     "it": "**Gifts** can only be used when specific **events** take place. When this happens, you may spend an amount of Mind Points equal to **【the number of filled sections in your Brainwave Clock, multiplied by 5】** minimum 5 Mind Points) in order to apply the effects of that **gift** to the event.\\n\\nYou may only use a **single gift** per event.\\nIf a gift causes **HP or MP recovery**, or if it causes **MP loss**, the amounts increase by 10\\nif you are **level 20 or higher**, or by 20 if you are **level 40 or higher**.\\n\\nWhen you first acquire the **Psychic Gifts** Skill, you also receive a **Brainwave Clock**.\\n\\nYour Brainwave Clock has **4 sections**, and it begins each scene **empty**.\\nAfter you resolve one of your **gifts, fill 1 section** of your Brainwave Clock (you do so **after** the effects of the **gift** have been calculated and applied).\\nYour Brainwave Clock determines your **gifts’ cost in Mind Points**, as well as their **effectiveness** (see above). You can still use your **gifts** when the Clock is full.\\nSections of your Brainwave Clock may **not be filled** in any way other than described above, and they **may only be erased** through the **Brainwave Discharge** Heroic Skill (see page **171**) or through effects that **expressly** influence Brainwave Clocks.",
     "de": "**Gifts** can only be used when specific **events** take place. When this happens, you may spend an amount of Mind Points equal to **【the number of filled sections in your Brainwave Clock, multiplied by 5】** minimum 5 Mind Points) in order to apply the effects of that **gift** to the event.\\n\\nYou may only use a **single gift** per event.\\nIf a gift causes **HP or MP recovery**, or if it causes **MP loss**, the amounts increase by 10\\nif you are **level 20 or higher**, or by 20 if you are **level 40 or higher**.\\n\\nWhen you first acquire the **Psychic Gifts** Skill, you also receive a **Brainwave Clock**.\\n\\nYour Brainwave Clock has **4 sections**, and it begins each scene **empty**.\\nAfter you resolve one of your **gifts, fill 1 section** of your Brainwave Clock (you do so **after** the effects of the **gift** have been calculated and applied).\\nYour Brainwave Clock determines your **gifts’ cost in Mind Points**, as well as their **effectiveness** (see above). You can still use your **gifts** when the Clock is full.\\nSections of your Brainwave Clock may **not be filled** in any way other than described above, and they **may only be erased** through the **Brainwave Discharge** Heroic Skill (see page **171**) or through effects that **expressly** influence Brainwave Clocks.",
     "fr": "**Gifts** can only be used when specific **events** take place. When this happens, you may spend an amount of Mind Points equal to **【the number of filled sections in your Brainwave Clock, multiplied by 5】** minimum 5 Mind Points) in order to apply the effects of that **gift** to the event.\\n\\nYou may only use a **single gift** per event.\\nIf a gift causes **HP or MP recovery**, or if it causes **MP loss**, the amounts increase by 10\\nif you are **level 20 or higher**, or by 20 if you are **level 40 or higher**.\\n\\nWhen you first acquire the **Psychic Gifts** Skill, you also receive a **Brainwave Clock**.\\n\\nYour Brainwave Clock has **4 sections**, and it begins each scene **empty**.\\nAfter you resolve one of your **gifts, fill 1 section** of your Brainwave Clock (you do so **after** the effects of the **gift** have been calculated and applied).\\nYour Brainwave Clock determines your **gifts’ cost in Mind Points**, as well as their **effectiveness** (see above). You can still use your **gifts** when the Clock is full.\\nSections of your Brainwave Clock may **not be filled** in any way other than described above, and they **may only be erased** through the **Brainwave Discharge** Heroic Skill (see page **171**) or through effects that **expressly** influence Brainwave Clocks.",
@@ -42061,7 +42061,7 @@
   },
   {
     "key": "esper_gift_atmokinesis_desc",
-    "en": "That damage becomes **air** or **bolt**, and its source deals extra damage equal to **【 2 + the number of filled sections in your Brainwave Clock】**.",
+    "en": "That damage becomes **air** or **bolt**, and its source deals extra damage equal to 【**2 + the number of filled sections in your Brainwave Clock**】.",
     "it": "Quel danno diventa da **aria** o da **fulmine** e la sua fonte infligge danni extra pari a 【**2 + il numero di sezioni piene del tuo Orologio Cerebrale**】.",
     "de": "That damage becomes **air** or **bolt**, and its source deals extra damage equal to **【 2 + the number of filled sections in your Brainwave Clock】**.",
     "fr": "That damage becomes air or bolt, and its source deals extra damage equal to【 2 + the number of filled sections in your Brainwave Clock】",
@@ -42109,7 +42109,7 @@
   },
   {
     "key": "esper_gift_gravitokinesis_desc",
-    "en": "That damage becomes **earth** or **physical**, and its source deals extra damage equal to **【2 + the number of filled sections in your Brainwave Clock】**. If the source deals damage to one or more **flying** creatures, they are forced to land immediately.",
+    "en": "That damage becomes **earth** or **physical**, and its source deals extra damage equal to 【**2 + the number of filled sections in your Brainwave Clock**】. If the source deals damage to one or more **flying** creatures, they are forced to land immediately.",
     "it": "Quel danno diventa **fisico** o da **terra** e la sua fonte infligge danni extra pari a【**2 + il numero di sezioni piene del tuo Orologio Cerebrale**】.",
     "de": "That damage becomes **earth** or **physical**, and its source deals extra damage equal to **【2 + the number of filled sections in your Brainwave Clock】**. If the source deals damage to one or more **flying** creatures, they are forced to land immediately.",
     "fr": "That damage becomes earth or physical, and its source deals extra damage equal to【2 + the number of filled sections in your Brainwave Clock】. If the source deals damage to one or more flying creatures, they are forced to land immediately.",
@@ -42133,7 +42133,7 @@
   },
   {
     "key": "esper_gift_life_transference_desc",
-    "en": "Choose yourself or an ally who is your **focus**: if the chosen creature is in **Crisis**, they recover an amount of Hit Points equal to **【 5 + (the number of filled sections in your Brainwave Clock, multiplied by 5)】**.",
+    "en": "Choose yourself or an ally who is your **focus**: if the chosen creature is in **Crisis**, they recover an amount of Hit Points equal to 【**5 + (the number of filled sections in your Brainwave Clock, multiplied by 5)**】.",
     "it": "Scegli te stesso **oppure** un alleato che sia il tuo **focus**: se la creatura scelta è in **Crisi**, essa recupera un ammontare di Punti Vita pari a【**5 + (il numero di sezioni piene del tuo Orologio Cerebrale moltiplicato per 5)**】.",
     "de": "Choose yourself or an ally who is your **focus**: if the chosen creature is in **Crisis**, they recover an amount of Hit Points equal to **【 5 + (the number of filled sections in your Brainwave Clock, multiplied by 5)】**.",
     "fr": "Choose yourself or an ally who is your focus: if the chosen creature is in Crisis, they recover an amount of Hit Points equal to【 5 + (the number of filled sections in your Brainwave Clock, multiplied by 5)】",
@@ -42157,7 +42157,7 @@
   },
   {
     "key": "esper_gift_photokinesis_desc",
-    "en": "That damage becomes **dark** or **light**, and its source deals extra damage equal to **【 2 + the number of filled sections in your Brainwave Clock】**.",
+    "en": "That damage becomes **dark** or **light**, and its source deals extra damage equal to 【**2 + the number of filled sections in your Brainwave Clock**】.",
     "it": "Quel danno diventa da **luce** o da **ombra** e la sua fonte infligge danni extra pari a【**2 + il numero di sezioni piene del tuo Orologio Cerebrale**】.",
     "de": "That damage becomes **dark** or **light**, and its source deals extra damage equal to **【 2 + the number of filled sections in your Brainwave Clock】**.",
     "fr": "That damage becomes dark or light, and its source deals extra damage equal to【 2 + the number of filled sections in your Brainwave Clock】",
@@ -42181,7 +42181,7 @@
   },
   {
     "key": "esper_gift_psychic_backlash_desc",
-    "en": "That enemy loses an amount of Mind Points equal to **【 5 + (the number of filled sections in your Brainwave Clock, multiplied by 5)】**. Then, choose one option: that enemy suffers **dazed**, or that enemy suffers **shaken**.",
+    "en": "That enemy loses an amount of Mind Points equal to 【**5 + (the number of filled sections in your Brainwave Clock, multiplied by 5)**】. Then, choose one option: that enemy suffers **dazed**, or that enemy suffers **shaken**.",
     "it": "Quel nemico perde un ammontare di Punti Mente pari a【**5 + (il numero di sezioni piene del tuo Orologio Cerebrale moltiplicato per 5)**】. Poi, scegli un'opzione: quel nemico subisce lo status **confuso**; oppure quel nemico subisce lo status **scosso**.",
     "de": "That enemy loses an amount of Mind Points equal to **【 5 + (the number of filled sections in your Brainwave Clock, multiplied by 5)】**. Then, choose one option: that enemy suffers **dazed**, or that enemy suffers **shaken**.",
     "fr": "That enemy loses an amount of Mind Points equal to【 5 + (the number of filled sections in your Brainwave Clock, multiplied by 5)】. Then, choose one option: that enemy suffers dazed, or that enemy suffers shaken.",
@@ -42205,7 +42205,7 @@
   },
   {
     "key": "esper_gift_psychic_shield_desc",
-    "en": "For the purposes of that Check, you may treat your Defense and Magic Defense scores as being equal to **【 your current Willpower die size + (the number of filled sections in your Brainwave Clock, multiplied by 2)】**. You may still use your normal scores if better.",
+    "en": "For the purposes of that Check, you may treat your Defense and Magic Defense scores as being equal to 【**your current Willpower die size + (the number of filled sections in your Brainwave Clock, multiplied by 2)**】. You may still use your normal scores if better.",
     "it": "Puoi considerare i tuoi punteggi di Difesa e Difesa Magica come pari a【**la tua taglia di dado attuale di Volontà + (il numero di sezioni piene del tuo Orologio Cerebrale moltiplicato per 2)**】contro quel Test (puoi usare i tuoi punteggi normali se migliori).",
     "de": "For the purposes of that Check, you may treat your Defense and Magic Defense scores as being equal to **【 your current Willpower die size + (the number of filled sections in your Brainwave Clock, multiplied by 2)】**. You may still use your normal scores if better.",
     "fr": "For the purposes of that Check, you may treat your Defense and Magic Defense scores as being equal to【 your current Willpower die size + (the number of filled sections in your Brainwave Clock, multiplied by 2)】. You may still use your normal scores if better.",
@@ -42229,7 +42229,7 @@
   },
   {
     "key": "esper_gift_reassuring_presence_desc",
-    "en": "That ally recovers an amount of Mind Points equal to **【 10 + (the number of filled sections in your Brainwave Clock, multiplied by 5)】**. If that ally is your focus, they heal from a single status effect of their choice out of **dazed**, **enraged**, and **shaken**.",
+    "en": "That ally recovers an amount of Mind Points equal to 【**10 + (the number of filled sections in your Brainwave Clock, multiplied by 5)**】. If that ally is your focus, they heal from a single status effect of their choice out of **dazed**, **enraged**, and **shaken**.",
     "it": "Quell'alleato recupera un ammontare di Punti Mente pari a【**10 + (il numero di sezioni piene del tuo Orologio Cerebrale moltiplicato per 5)**】; se quell'alleato è il tuo **focus**, guarisce da un singolo status a sua scelta tra **confuso**, **furente** e **scosso**.",
     "de": "That ally recovers an amount of Mind Points equal to **【 10 + (the number of filled sections in your Brainwave Clock, multiplied by 5)】**. If that ally is your focus, they heal from a single status effect of their choice out of **dazed**, **enraged**, and **shaken**.",
     "fr": "That ally recovers an amount of Mind Points equal to【 10 + (the number of filled sections in your Brainwave Clock, multiplied by 5)】. If that ally is your focus, they heal from a single status effect of their choice out of dazed, enraged, and shaken.",
@@ -42253,7 +42253,7 @@
   },
   {
     "key": "esper_gift_thermokinesis_desc",
-    "en": "That damage becomes **fire** or **ice**, and its source deals extra damage equal to **【 2 + the number of filled sections in your Brainwave Clock】**.",
+    "en": "That damage becomes **fire** or **ice**, and its source deals extra damage equal to 【**2 + the number of filled sections in your Brainwave Clock**】.",
     "it": "Quel danno diventa da **fuoco** o da **ghiaccio** e la sua fonte infligge danni extra pari a【**2 + il numero di sezioni piene del tuo Orologio Cerebrale**】.",
     "de": "That damage becomes **fire** or **ice**, and its source deals extra damage equal to **【 2 + the number of filled sections in your Brainwave Clock】**.",
     "fr": "That damage becomes fire or ice, and its source deals extra damage equal to【 2 + the number of filled sections in your Brainwave Clock】",
@@ -42565,7 +42565,7 @@
   },
   {
     "key": "mutant_therioform_neurophagoida_desc",
-    "en": "When you use the **Biophagy** Skill, you also recover an amount of Mind Points equal to **【4 + (your Skill Level in Theriomorphosis)】**.",
+    "en": "When you use the **Biophagy** Skill, you also recover an amount of Mind Points equal to 【**4 + (your Skill Level in Theriomorphosis)**】.",
     "it": "Quando utilizzi l'Abilità **Biofagia**, recuperi anche un ammontare di Punti Mente pari a【**4 + (il tuo LA in Teriomorfosi)**】 .",
     "de": "When you use the **Biophagy** Skill, you also recover an amount of Mind Points equal to **【4 + (your Skill Level in Theriomorphosis)】**.",
     "fr": "When you use the **Biophagy** Skill, you also recover an amount of Mind Points equal to **【4 + (your Skill Level in Theriomorphosis)】**.",
@@ -42601,7 +42601,7 @@
   },
   {
     "key": "mutant_therioform_placophora_desc",
-    "en": "You may treat your Defense score as being equal to **【 13 + (half your Skill Level in Theriomorphosis)】** (you may still use your normal scores if better).",
+    "en": "You may treat your Defense score as being equal to 【**13 + (half your Skill Level in Theriomorphosis)**】 (you may still use your normal scores if better).",
     "it": "Puoi considerare la tua Difesa pari a【**13 + (metà del tuo LA in Teriomorfosi)**】(puoi utilizzare il tuo normale valore di Difesa se migliore).",
     "de": "You may treat your Defense score as being equal to **【 13 + (half your Skill Level in Theriomorphosis)】** (you may still use your normal scores if better).",
     "fr": "You may treat your Defense score as being equal to **【 13 + (half your Skill Level in Theriomorphosis)】** (you may still use your normal scores if better).",
@@ -42901,7 +42901,7 @@
   },
   {
     "key": "pilot_details_1",
-    "en": "**Entering** the **personal vehicle** during a conflict requires the **Objective** action. Normally there is no Check required, but the Game Master may introduce a **Clock** if there are serious dangers or obstacles. If the **personal vehicle** is accessible when the conflict begins, characters may **enter it immediately** before the Initiative Check (see **Core Rulebook**, page **59**).\\n\\n**Leaving** the **personal vehicle** doesn’t require an action, but during a conflict it can only be done on your turn, **before or after** an action.\\n\\nThe **personal vehicle** can contain a variable number of human-sized creatures depending on its **frame** and **modules**, but **only its Pilot may drive it**. Additionally, the other passengers **cannot cover creatures** when they perform the **Guard** action.\\n\\nThe **maximum number of modules enabled at the same time** on a **personal vehicle** is equal to **【3 + its Pilot’s SL in Personal Vehicle】**. The Pilot may freely reassign their personal vehicle’s enabled and disabled modules outside conflicts.",
+    "en": "**Entering** the **personal vehicle** during a conflict requires the **Objective** action. Normally there is no Check required, but the Game Master may introduce a **Clock** if there are serious dangers or obstacles. If the **personal vehicle** is accessible when the conflict begins, characters may **enter it immediately** before the Initiative Check (see **Core Rulebook**, page **59**).\\n\\n**Leaving** the **personal vehicle** doesn’t require an action, but during a conflict it can only be done on your turn, **before or after** an action.\\n\\nThe **personal vehicle** can contain a variable number of human-sized creatures depending on its **frame** and **modules**, but **only its Pilot may drive it**. Additionally, the other passengers **cannot cover creatures** when they perform the **Guard** action.\\n\\nThe **maximum number of modules enabled at the same time** on a **personal vehicle** is equal to 【**3 + its Pilot’s SL in Personal Vehicle**】. The Pilot may freely reassign their personal vehicle’s enabled and disabled modules outside conflicts.",
     "it": "**Entering** the **personal vehicle** during a conflict requires the **Objective** action. Normally there is no Check required, but the Game Master may introduce a **Clock** if there are serious dangers or obstacles. If the **personal vehicle** is accessible when the conflict begins, characters may **enter it immediately** before the Initiative Check (see **Core Rulebook**, page **59**).\\n\\n**Leaving** the **personal vehicle** doesn’t require an action, but during a conflict it can only be done on your turn, **before or after** an action.\\n\\nThe **personal vehicle** can contain a variable number of human-sized creatures depending on its **frame** and **modules**, but **only its Pilot may drive it**. Additionally, the other passengers **cannot cover creatures** when they perform the **Guard** action.\\n\\nThe **maximum number of modules enabled at the same time** on a **personal vehicle** is equal to **【3 + its Pilot’s SL in Personal Vehicle】**. The Pilot may freely reassign their personal vehicle’s enabled and disabled modules outside conflicts.",
     "de": "**Entering** the **personal vehicle** during a conflict requires the **Objective** action. Normally there is no Check required, but the Game Master may introduce a **Clock** if there are serious dangers or obstacles. If the **personal vehicle** is accessible when the conflict begins, characters may **enter it immediately** before the Initiative Check (see **Core Rulebook**, page **59**).  **Leaving** the **personal vehicle** doesn’t require an action, but during a conflict it can only be done on your turn, **before or after** an action.  The **personal vehicle** can contain a variable number of human-sized creatures depending on its **frame** and **modules**, but **only its Pilot may drive it**. Additionally, the other passengers **cannot cover creatures** when they perform the **Guard** action.  The **maximum number of modules enabled at the same time** on a **personal vehicle** is equal to **【3 + its Pilot’s SL in Personal Vehicle】**. The Pilot may freely reassign their personal vehicle’s enabled and disabled modules outside conflicts.",
     "fr": "**Entering** the **personal vehicle** during a conflict requires the **Objective** action. Normally there is no Check required, but the Game Master may introduce a **Clock** if there are serious dangers or obstacles. If the **personal vehicle** is accessible when the conflict begins, characters may **enter it immediately** before the Initiative Check (see **Core Rulebook**, page **59**).  **Leaving** the **personal vehicle** doesn’t require an action, but during a conflict it can only be done on your turn, **before or after** an action.  The **personal vehicle** can contain a variable number of human-sized creatures depending on its **frame** and **modules**, but **only its Pilot may drive it**. Additionally, the other passengers **cannot cover creatures** when they perform the **Guard** action.  The **maximum number of modules enabled at the same time** on a **personal vehicle** is equal to **【3 + its Pilot’s SL in Personal Vehicle】**. The Pilot may freely reassign their personal vehicle’s enabled and disabled modules outside conflicts.",
@@ -43945,7 +43945,7 @@
   },
   {
     "key": "pilot_module_magistatic_desc",
-    "en": "After you pay the MP cost of an **Arcanum**, **spell**, or **verse** (see **High Fantasy Atlas**, page **138**), if you are driving this **personal vehicle** and have an **arcane** weapon equipped, you recover 5\nMind Points, or 10 Mind Points if the cost was **equal to or higher than 30 MP**.",
+    "en": "After you pay the MP cost of an **Arcanum**, **spell**, or **verse** (see **High Fantasy Atlas**, page **138**), if you are driving this **personal vehicle** and have an **arcane** weapon equipped, you recover 5 Mind Points, or 10 Mind Points if the cost was **equal to or higher than 30 MP**.",
     "it": "After you pay the MP cost of an **Arcanum**, **spell**, or **verse** (see **High Fantasy Atlas**, page **138**), if you are driving this **personal vehicle** and have an **arcane** weapon equipped, you recover 5\nMind Points, or 10 Mind Points if the cost was **equal to or higher than 30 MP**.",
     "de": "After you pay the MP cost of an **Arcanum**, **spell**, or **verse** (see **High Fantasy Atlas**, page **138**), if you are driving this **personal vehicle** and have an **arcane** weapon equipped, you recover 5\nMind Points, or 10 Mind Points if the cost was **equal to or higher than 30 MP**.",
     "fr": "After you pay the MP cost of an **Arcanum**, **spell**, or **verse** (see **High Fantasy Atlas**, page **138**), if you are driving this **personal vehicle** and have an **arcane** weapon equipped, you recover 5\nMind Points, or 10 Mind Points if the cost was **equal to or higher than 30 MP**.",
@@ -44653,7 +44653,7 @@
   },
   {
     "key": "magiseed_golden_ginkgo_effect_2",
-    "en": "At the end of your turn, you and every ally you can see recover an amount of Mind Points equal to **【5 + your Skill Level in Chloromancy】**.",
+    "en": "At the end of your turn, you and every ally you can see recover an amount of Mind Points equal to 【**5 + your Skill Level in Chloromancy**】.",
     "it": "At the end of your turn, you and every ally you can see recover an amount of Mind Points equal to **【5 + your Skill Level in Chloromancy】**.",
     "de": "At the end of your turn, you and every ally you can see recover an amount of Mind Points equal to **【5 + your Skill Level in Chloromancy】**.",
     "fr": "At the end of your turn, you and every ally you can see recover an amount of Mind Points equal to **【5 + your Skill Level in Chloromancy】**.",
@@ -44665,7 +44665,7 @@
   },
   {
     "key": "magiseed_golden_ginkgo_effect_3",
-    "en": "At the end of your turn, you and every ally you can see recover an amount of Mind Points equal to **【5 + your Skill Level in Chloromancy】**.",
+    "en": "At the end of your turn, you and every ally you can see recover an amount of Mind Points equal to 【**5 + your Skill Level in Chloromancy**】.",
     "it": "At the end of your turn, you and every ally you can see recover an amount of Mind Points equal to **【5 + your Skill Level in Chloromancy】**.",
     "de": "At the end of your turn, you and every ally you can see recover an amount of Mind Points equal to **【5 + your Skill Level in Chloromancy】**.",
     "fr": "At the end of your turn, you and every ally you can see recover an amount of Mind Points equal to **【5 + your Skill Level in Chloromancy】**.",
@@ -44725,7 +44725,7 @@
   },
   {
     "key": "magiseed_grave_asphodel_effect_3",
-    "en": "At the end of your turn, you deal an amount of **dark** damage equal to **【15 + your Skill Level in Chloromancy】** to each enemy you can see who is suffering from **shaken**.",
+    "en": "At the end of your turn, you deal an amount of **dark** damage equal to 【**15 + your Skill Level in Chloromancy**】 to each enemy you can see who is suffering from **shaken**.",
     "it": "At the end of your turn, you deal an amount of **dark** damage equal to **【15 + your Skill Level in Chloromancy】** to each enemy you can see who is suffering from **shaken**.",
     "de": "At the end of your turn, you deal an amount of **dark** damage equal to **【15 + your Skill Level in Chloromancy】** to each enemy you can see who is suffering from **shaken**.",
     "fr": "At the end of your turn, you deal an amount of **dark** damage equal to **【15 + your Skill Level in Chloromancy】** to each enemy you can see who is suffering from **shaken**.",
@@ -44845,7 +44845,7 @@
   },
   {
     "key": "magiseed_hookleaf_nightshade_effect_2",
-    "en": "All damage you deal becomes **poison**, its type cannot change, and it ignores Immunities and Resistances. Additionally, when you deal **poison** damage for the first time during your turn, you deal extra damage equal to **【your Skill Level in Chloromancy】** and each creature that lost Hit Points this way suffers **poisoned**.",
+    "en": "All damage you deal becomes **poison**, its type cannot change, and it ignores Immunities and Resistances. Additionally, when you deal **poison** damage for the first time during your turn, you deal extra damage equal to 【**your Skill Level in Chloromancy**】 and each creature that lost Hit Points this way suffers **poisoned**.",
     "it": "All damage you deal becomes **poison**, its type cannot change, and it ignores Immunities and Resistances. Additionally, when you deal **poison** damage for the first time during your turn, you deal extra damage equal to **【your Skill Level in Chloromancy】** and each creature that lost Hit Points this way suffers **poisoned**.",
     "de": "All damage you deal becomes **poison**, its type cannot change, and it ignores Immunities and Resistances. Additionally, when you deal **poison** damage for the first time during your turn, you deal extra damage equal to **【your Skill Level in Chloromancy】** and each creature that lost Hit Points this way suffers **poisoned**.",
     "fr": "All damage you deal becomes **poison**, its type cannot change, and it ignores Immunities and Resistances. Additionally, when you deal **poison** damage for the first time during your turn, you deal extra damage equal to **【your Skill Level in Chloromancy】** and each creature that lost Hit Points this way suffers **poisoned**.",
@@ -44857,7 +44857,7 @@
   },
   {
     "key": "magiseed_hookleaf_nightshade_effect_3",
-    "en": "All damage you deal becomes **poison**, its type cannot change, and it ignores Immunities and Resistances. Additionally, when you deal **poison** damage for the first time during your turn, you deal extra damage equal to **【your Skill Level in Chloromancy】** and each creature that lost Hit Points this way suffers **poisoned**.",
+    "en": "All damage you deal becomes **poison**, its type cannot change, and it ignores Immunities and Resistances. Additionally, when you deal **poison** damage for the first time during your turn, you deal extra damage equal to 【**your Skill Level in Chloromancy**】 and each creature that lost Hit Points this way suffers **poisoned**.",
     "it": "All damage you deal becomes **poison**, its type cannot change, and it ignores Immunities and Resistances. Additionally, when you deal **poison** damage for the first time during your turn, you deal extra damage equal to **【your Skill Level in Chloromancy】** and each creature that lost Hit Points this way suffers **poisoned**.",
     "de": "All damage you deal becomes **poison**, its type cannot change, and it ignores Immunities and Resistances. Additionally, when you deal **poison** damage for the first time during your turn, you deal extra damage equal to **【your Skill Level in Chloromancy】** and each creature that lost Hit Points this way suffers **poisoned**.",
     "fr": "All damage you deal becomes **poison**, its type cannot change, and it ignores Immunities and Resistances. Additionally, when you deal **poison** damage for the first time during your turn, you deal extra damage equal to **【your Skill Level in Chloromancy】** and each creature that lost Hit Points this way suffers **poisoned**.",
@@ -45301,7 +45301,7 @@
   },
   {
     "key": "magiseed_remedy_lily_effect_2",
-    "en": "At the end of your turn, you and every ally you can see recover an amount of Hit Points equal to **【15 + your Skill Level in Chloromancy】**.",
+    "en": "At the end of your turn, you and every ally you can see recover an amount of Hit Points equal to 【**15 + your Skill Level in Chloromancy**】.",
     "it": "At the end of your turn, you and every ally you can see recover an amount of Hit Points equal to **【15 + your Skill Level in Chloromancy】**.",
     "de": "At the end of your turn, you and every ally you can see recover an amount of Hit Points equal to **【15 + your Skill Level in Chloromancy】**.",
     "fr": "At the end of your turn, you and every ally you can see recover an amount of Hit Points equal to **【15 + your Skill Level in Chloromancy】**.",
@@ -45313,7 +45313,7 @@
   },
   {
     "key": "magiseed_remedy_lily_effect_3",
-    "en": "At the end of your turn, you and every ally you can see recover an amount of Hit Points equal to **【15 + your Skill Level in Chloromancy】**.",
+    "en": "At the end of your turn, you and every ally you can see recover an amount of Hit Points equal to 【**15 + your Skill Level in Chloromancy**】.",
     "it": "At the end of your turn, you and every ally you can see recover an amount of Hit Points equal to **【15 + your Skill Level in Chloromancy】**.",
     "de": "At the end of your turn, you and every ally you can see recover an amount of Hit Points equal to **【15 + your Skill Level in Chloromancy】**.",
     "fr": "At the end of your turn, you and every ally you can see recover an amount of Hit Points equal to **【15 + your Skill Level in Chloromancy】**.",
@@ -45373,7 +45373,7 @@
   },
   {
     "key": "magiseed_serrated_rose_effect_3",
-    "en": "At the end of your turn, you deal an amount of **physical** damage equal to **【15 + your Skill Level in Chloromancy】** to each enemy you can see who is suffering from **slow**.",
+    "en": "At the end of your turn, you deal an amount of **physical** damage equal to 【**15 + your Skill Level in Chloromancy**】 to each enemy you can see who is suffering from **slow**.",
     "it": "At the end of your turn, you deal an amount of **physical** damage equal to **【15 + your Skill Level in Chloromancy】** to each enemy you can see who is suffering from **slow**.",
     "de": "At the end of your turn, you deal an amount of **physical** damage equal to **【15 + your Skill Level in Chloromancy】** to each enemy you can see who is suffering from **slow**.",
     "fr": "At the end of your turn, you deal an amount of **physical** damage equal to **【15 + your Skill Level in Chloromancy】** to each enemy you can see who is suffering from **slow**.",
@@ -45505,7 +45505,7 @@
   },
   {
     "key": "magiseed_star_peony_effect_3",
-    "en": "At the end of your turn, you deal an amount of **light** damage equal to **【15 + your Skill Level in Chloromancy】** to each enemy you can see who is suffering from **dazed**.",
+    "en": "At the end of your turn, you deal an amount of **light** damage equal to 【**15 + your Skill Level in Chloromancy**】 to each enemy you can see who is suffering from **dazed**.",
     "it": "At the end of your turn, you deal an amount of **light** damage equal to **【15 + your Skill Level in Chloromancy】** to each enemy you can see who is suffering from **dazed**.",
     "de": "At the end of your turn, you deal an amount of **light** damage equal to **【15 + your Skill Level in Chloromancy】** to each enemy you can see who is suffering from **dazed**.",
     "fr": "At the end of your turn, you deal an amount of **light** damage equal to **【15 + your Skill Level in Chloromancy】** to each enemy you can see who is suffering from **dazed**.",
@@ -45565,7 +45565,7 @@
   },
   {
     "key": "magiseed_striped_orchid_effect_3",
-    "en": "At the end of your turn, you deal an amount of **poison** damage equal to **【15 + your Skill Level in Chloromancy】** to each enemy you can see who is suffering from **weak**.",
+    "en": "At the end of your turn, you deal an amount of **poison** damage equal to 【**15 + your Skill Level in Chloromancy**】 to each enemy you can see who is suffering from **weak**.",
     "it": "At the end of your turn, you deal an amount of **poison** damage equal to **【15 + your Skill Level in Chloromancy】** to each enemy you can see who is suffering from **weak**.",
     "de": "At the end of your turn, you deal an amount of **poison** damage equal to **【15 + your Skill Level in Chloromancy】** to each enemy you can see who is suffering from **weak**.",
     "fr": "At the end of your turn, you deal an amount of **poison** damage equal to **【15 + your Skill Level in Chloromancy】** to each enemy you can see who is suffering from **weak**.",
@@ -45625,7 +45625,7 @@
   },
   {
     "key": "magiseed_wardwattle_effect_2",
-    "en": "You are Resistant to **physical damage**. Additionally, after a creature **hits** you with a **melee** attack, you deal an amount of **physical** damage to that creature equal to **【5 + your Skill Level in Chloromancy】** (after their attack was resolved).",
+    "en": "You are Resistant to **physical damage**. Additionally, after a creature **hits** you with a **melee** attack, you deal an amount of **physical** damage to that creature equal to 【**5 + your Skill Level in Chloromancy**】 (after their attack was resolved).",
     "it": "You are Resistant to **physical damage**. Additionally, after a creature **hits** you with a **melee** attack, you deal an amount of **physical** damage to that creature equal to **【5 + your Skill Level in Chloromancy】** (after their attack was resolved).",
     "de": "You are Resistant to **physical damage**. Additionally, after a creature **hits** you with a **melee** attack, you deal an amount of **physical** damage to that creature equal to **【5 + your Skill Level in Chloromancy】** (after their attack was resolved).",
     "fr": "You are Resistant to **physical damage**. Additionally, after a creature **hits** you with a **melee** attack, you deal an amount of **physical** damage to that creature equal to **【5 + your Skill Level in Chloromancy】** (after their attack was resolved).",
@@ -45637,7 +45637,7 @@
   },
   {
     "key": "magiseed_wardwattle_effect_3",
-    "en": "You are Resistant to **physical** damage. Additionally, after a creature **hits** you with a **melee** attack, you deal an amount of **physical** damage to that creature equal to **【5 + your Skill Level in Chloromancy】** , and then deal an amount of **poison** damage to that creature equal to **【5 + your Skill Level in Chloromancy】** (both these damage instances happen after that creature’s attack was resolved).",
+    "en": "You are Resistant to **physical** damage. Additionally, after a creature **hits** you with a **melee** attack, you deal an amount of **physical** damage to that creature equal to 【**5 + your Skill Level in Chloromancy**】, and then deal an amount of **poison** damage to that creature equal to 【**5 + your Skill Level in Chloromancy**】 (both these damage instances happen after that creature’s attack was resolved).",
     "it": "You are Resistant to **physical** damage. Additionally, after a creature **hits** you with a **melee** attack, you deal an amount of **physical** damage to that creature equal to **【5 + your Skill Level in Chloromancy】** , and then deal an amount of **poison** damage to that creature equal to **【5 + your Skill Level in Chloromancy】** (both these damage instances happen after that creature’s attack was resolved).",
     "de": "You are Resistant to **physical** damage. Additionally, after a creature **hits** you with a **melee** attack, you deal an amount of **physical** damage to that creature equal to **【5 + your Skill Level in Chloromancy】** , and then deal an amount of **poison** damage to that creature equal to **【5 + your Skill Level in Chloromancy】** (both these damage instances happen after that creature’s attack was resolved).",
     "fr": "You are Resistant to **physical** damage. Additionally, after a creature **hits** you with a **melee** attack, you deal an amount of **physical** damage to that creature equal to **【5 + your Skill Level in Chloromancy】** , and then deal an amount of **poison** damage to that creature equal to **【5 + your Skill Level in Chloromancy】** (both these damage instances happen after that creature’s attack was resolved).",
