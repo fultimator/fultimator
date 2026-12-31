@@ -65,21 +65,6 @@ export default function ArcanistGeneralSection({ formState, setFormState, t }) {
           sm: 12,
         }}
       >
-        <CustomTextarea
-          label={t("Domain Description")}
-          fullWidth
-          value={formState.domainDesc || ""}
-          onChange={(e) => handleChange("domainDesc", e.target.value)}
-          maxRows={10}
-          maxLength={1500}
-        />
-      </Grid>
-      <Grid
-        size={{
-          xs: 12,
-          sm: 12,
-        }}
-      >
         <TextField
           label={t("Merge Name")}
           variant="outlined"

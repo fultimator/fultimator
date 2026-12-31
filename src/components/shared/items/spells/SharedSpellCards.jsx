@@ -2,6 +2,7 @@ import React from "react";
 import { Box, Chip, Grid, Stack, Typography } from "@mui/material";
 import { darken } from "../../../../themes/colorUtils";
 import { affinityIconSrc } from "/src/libs/player/wellsprings";
+import { resolveArcanumFields } from "/src/libs/player/arcanumFields";
 
 const WELLSPRING_ICON = {
   Air: "air",
@@ -1078,7 +1079,7 @@ export const SharedArcanumCard = React.memo(function SharedArcanumCard({
   showCard = CARD_DEFAULTS.showCard,
   variant = CARD_DEFAULTS.variant,
   imageMode = CARD_DEFAULTS.imageMode,
-  _imageSize = CARD_DEFAULTS.imageSize,
+  imageSize = CARD_DEFAULTS.imageSize,
   imageSlot = CARD_DEFAULTS.imageSlot,
   showImageToggle = CARD_DEFAULTS.showImageToggle,
   showImage = CARD_DEFAULTS.showImage,
@@ -1112,15 +1113,12 @@ export const SharedArcanumCard = React.memo(function SharedArcanumCard({
       ? `linear-gradient(90deg, ${customTheme.ternary} 0%, #181a1b 100%)`
       : `linear-gradient(90deg, ${customTheme.ternary} 0%, #ffffff 100%)`
     : `linear-gradient(90deg, ${customTheme.ternary} 0%, transparent 100%)`;
-  const ARCANUM_IMAGE_SIZE = isPrint ? 160 : 128;
-  const headerFontSize = isPrint ? "1.5rem" : scale.header;
-  const headerPy = isPrint ? 1.5 : 0.5;
-  const descFontSize = isPrint ? "1rem" : undefined;
+  const descFontSize = scale.body;
   const descFontStyle = isPrint ? "italic" : undefined;
-  const domainFontSize = isPrint ? "1rem" : undefined;
-  const sectionNameFontSize = isPrint ? "1.1rem" : scale.body;
-  const sectionLabelFontSize = isPrint ? "0.85rem" : "0.75rem";
-  const benefitFontSize = isPrint ? "1rem" : "0.875rem";
+  const domainFontSize = scale.body;
+  const sectionNameFontSize = scale.body;
+  const sectionLabelFontSize = isPrint ? "0.8rem" : "0.75rem";
+  const benefitFontSize = isPrint ? scale.body : "0.875rem";
   const benefitColor = isPrint ? "text.primary" : "text.secondary";
 
   const labelPillSx = {
@@ -1197,8 +1195,8 @@ export const SharedArcanumCard = React.memo(function SharedArcanumCard({
     );
   }
 
-  const domainDesc = item.domainDesc ? t(item.domainDesc) : "";
-  const domainText = item.domain ? t(item.domain) : "";
+  const { domain: resolvedDomain, description: topDescription } =
+    resolveArcanumFields(item, t);
   const mergeDesc = item.mergeDesc
     ? t(item.mergeDesc)
     : (item.mergeBenefit ?? "");
@@ -1233,9 +1231,9 @@ export const SharedArcanumCard = React.memo(function SharedArcanumCard({
         {isImageMode(imageMode) && imageVisible && (
           <Grid
             sx={{
-              flex: `0 0 ${ARCANUM_IMAGE_SIZE}px`,
-              width: `${ARCANUM_IMAGE_SIZE}px`,
-              minHeight: `${ARCANUM_IMAGE_SIZE}px`,
+              flex: `0 0 ${imageSize}px`,
+              width: `${imageSize}px`,
+              minHeight: `${imageSize}px`,
               background: customTheme.mode === "dark" ? "#181a1b" : "white",
               borderRight: `1px solid ${customTheme.secondary}`,
               display: "flex",
@@ -1244,38 +1242,15 @@ export const SharedArcanumCard = React.memo(function SharedArcanumCard({
               overflow: "hidden",
             }}
           >
-            {imageSlot ?? <EditableImage size={ARCANUM_IMAGE_SIZE} />}
+            {imageSlot ?? <EditableImage size={Math.min(imageSize, 72)} />}
           </Grid>
         )}
         <Grid container direction="column" sx={{ flex: 1, minWidth: 0 }}>
           <Box
             onClick={onHeaderClick}
-            sx={{
-              px: 2,
-              py: headerPy,
-              minHeight: 32,
-              background: customTheme.primary,
-              color: "#ffffff",
-              cursor: onHeaderClick ? "pointer" : "default",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "space-between",
-              gap: 1,
-            }}
+            sx={headerBoxSx(customTheme, scale, onHeaderClick)}
           >
-            <Typography
-              sx={{
-                fontSize: headerFontSize,
-                fontWeight: 700,
-                fontFamily: "Antonio",
-                textTransform: "uppercase",
-                color: "inherit",
-                letterSpacing: "0.5px",
-                lineHeight: 1.3,
-              }}
-            >
-              {t(item.name)}
-            </Typography>
+            <Typography>{t(item.name)}</Typography>
             {isRework && !isPrint && (
               <Chip
                 label={t("Rework")}
@@ -1296,13 +1271,15 @@ export const SharedArcanumCard = React.memo(function SharedArcanumCard({
               />
             )}
           </Box>
-          {item.description && (
+          {topDescription && (
             <Box
               sx={{
                 background,
                 px: 2,
                 py: "5px",
-                borderBottom: `1px solid ${customTheme.secondary}`,
+                ...(resolvedDomain
+                  ? { borderBottom: `1px solid ${customTheme.secondary}` }
+                  : { flex: 1 }),
               }}
             >
               <Typography
@@ -1314,22 +1291,22 @@ export const SharedArcanumCard = React.memo(function SharedArcanumCard({
                   fontStyle: descFontStyle,
                 }}
               >
-                {md(item.description)}
+                {md(topDescription)}
               </Typography>
             </Box>
           )}
-          {(domainText || domainDesc) && (
+          {resolvedDomain && (
             <Box
               sx={{
                 px: 2,
                 minHeight: isPrint ? 44 : 32,
+                flex: 1,
                 display: "flex",
                 alignItems: "center",
-                borderBottom: `1px solid ${customTheme.secondary}`,
               }}
             >
               <Typography variant="body2" sx={{ fontSize: domainFontSize }}>
-                <strong>{t("Domains")}:</strong> {domainDesc || domainText}
+                <strong>{t("Domains")}:</strong> {resolvedDomain}
               </Typography>
             </Box>
           )}

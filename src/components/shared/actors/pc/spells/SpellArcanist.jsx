@@ -26,6 +26,7 @@ import {
   getArcanaStageDetails,
   getArcanaStepperStage,
 } from "/src/components/shared/actors/pc/spells/arcanaActions";
+import { resolveArcanumFields } from "/src/libs/player/arcanumFields";
 
 const StyledMarkdown = styled(ReactMarkdown)({
   whiteSpace: "pre-line",
@@ -170,18 +171,39 @@ export default function SpellArcanist({
     handleDismiss();
   };
 
-  const domainText =
-    arcana.domain || (arcana.domainDesc ? t(arcana.domainDesc) : "");
-  const domainSubtitle = domainText ? (
-    <Typography component="div" sx={{ fontSize: "0.85rem", lineHeight: 1.3 }}>
-      <strong>{t("Domains: ")}</strong>
-      <span>{domainText}</span>
-    </Typography>
-  ) : (
-    <Typography sx={{ fontSize: "0.85rem", lineHeight: 1.3 }}>
-      {t("No Domain")}
-    </Typography>
-  );
+  const { domain: domainText, domainDesc: extraDomainDesc } =
+    resolveArcanumFields(arcana, t);
+  const domainSubtitle =
+    domainText || extraDomainDesc ? (
+      <Box>
+        {domainText && (
+          <Typography
+            component="div"
+            sx={{ fontSize: "0.85rem", lineHeight: 1.3 }}
+          >
+            <strong>{t("Domains: ")}</strong>
+            <span>{domainText}</span>
+          </Typography>
+        )}
+        {extraDomainDesc && (
+          <Typography
+            component="div"
+            color="text.secondary"
+            sx={{
+              fontSize: "0.8rem",
+              lineHeight: 1.3,
+              mt: domainText ? 0.25 : 0,
+            }}
+          >
+            <MarkdownText fallback={null}>{extraDomainDesc}</MarkdownText>
+          </Typography>
+        )}
+      </Box>
+    ) : (
+      <Typography sx={{ fontSize: "0.85rem", lineHeight: 1.3 }}>
+        {t("No Domain")}
+      </Typography>
+    );
 
   return (
     <Box

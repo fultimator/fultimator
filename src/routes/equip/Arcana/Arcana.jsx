@@ -20,6 +20,7 @@ import useDownloadImage from "../../../hooks/useDownloadImage";
 import useUploadJSON from "../../../hooks/useUploadJSON";
 import { SchemaFieldRenderer } from "../../../forms/rendering/SchemaFieldRenderer";
 import { playerSpellFieldConfig } from "../../../forms/rendering/config/itemConfigs/spells";
+import { resolveArcanumFields } from "../../../libs/player/arcanumFields";
 
 function buildInitialState() {
   return {
@@ -45,7 +46,6 @@ function buildInitialState() {
     description: "",
     // arcanist fields
     domain: "",
-    domainDesc: "",
     merge: "",
     mergeDesc: "",
     pulse: "",
@@ -87,16 +87,13 @@ function Arcana({ variant = "equip" }) {
     cardRef,
   );
 
-  const { handleFileUpload } = useUploadJSON((data) => {
-    if (!data) return;
+  const applyImportedArcanum = (data) => {
+    const { domain, description } = resolveArcanumFields(data, t);
     setFormState((prev) => ({
       ...prev,
       name: data.name ?? prev.name,
-      domain:
-        data.domain ?? (data.domainDesc ? t(data.domainDesc) : prev.domain),
-      domainDesc: data.domainDesc
-        ? t(data.domainDesc)
-        : (data.domain ?? prev.domainDesc),
+      description: description || prev.description,
+      domain: domain || prev.domain,
       merge: data.merge ? t(data.merge) : (data.mergeName ?? prev.merge),
       mergeDesc: data.mergeDesc
         ? t(data.mergeDesc)
@@ -115,35 +112,15 @@ function Arcana({ variant = "equip" }) {
         data.spellType ?? (data.rework ? "arcanist-rework" : "arcanist"),
       fuid: data.fuid ?? prev.fuid,
     }));
+  };
+
+  const { handleFileUpload } = useUploadJSON((data) => {
+    if (!data) return;
+    applyImportedArcanum(data);
   });
 
   const handleArcanumSelected = (item) => {
-    setFormState((prev) => ({
-      ...prev,
-      name: item.name ?? prev.name,
-      domain:
-        item.domain ?? (item.domainDesc ? t(item.domainDesc) : prev.domain),
-      domainDesc: item.domainDesc
-        ? t(item.domainDesc)
-        : (item.domain ?? prev.domainDesc),
-      merge: item.merge ? t(item.merge) : (item.mergeName ?? prev.merge),
-      mergeDesc: item.mergeDesc
-        ? t(item.mergeDesc)
-        : (item.mergeBenefit ?? prev.mergeDesc),
-      pulse: item.pulse ? t(item.pulse) : (item.pulseName ?? prev.pulse),
-      pulseDesc: item.pulseDesc
-        ? t(item.pulseDesc)
-        : (item.pulseBenefit ?? prev.pulseDesc),
-      dismiss: item.dismiss
-        ? t(item.dismiss)
-        : (item.dismissName ?? prev.dismiss),
-      dismissDesc: item.dismissDesc
-        ? t(item.dismissDesc)
-        : (item.dismissBenefit ?? prev.dismissDesc),
-      spellType:
-        item.spellType ?? (item.rework ? "arcanist-rework" : "arcanist"),
-      fuid: item.fuid ?? prev.fuid,
-    }));
+    applyImportedArcanum(item);
     setCompendiumOpen(false);
   };
 
@@ -157,7 +134,6 @@ function Arcana({ variant = "equip" }) {
     name: formState.name,
     fuid: formState.fuid,
     domain: formState.domain,
-    domainDesc: formState.domainDesc,
     merge: formState.merge,
     mergeDesc: formState.mergeDesc,
     pulse: formState.pulse,
@@ -195,6 +171,15 @@ function Arcana({ variant = "equip" }) {
               onChange={setFormState}
               surface="edit"
               group="core"
+            />
+          </Grid>
+          <Grid container spacing={2} sx={{ mb: 1 }}>
+            <SchemaFieldRenderer
+              config={playerSpellFieldConfig}
+              state={formState}
+              onChange={setFormState}
+              surface="edit"
+              group="description"
             />
           </Grid>
           <Grid container spacing={2} sx={{ mb: 1 }}>

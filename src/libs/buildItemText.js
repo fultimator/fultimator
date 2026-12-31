@@ -1,4 +1,5 @@
 import { t as staticT } from "../translation/translate";
+import { resolveArcanumFields } from "./player/arcanumFields";
 import attributes from "./attributes";
 import types from "./types";
 import {
@@ -510,11 +511,11 @@ export function buildItemText(type, item, fmt) {
             }
             break;
           case "arcanist":
-          case "arcanist-rework":
-            if (item.domainDesc)
-              parts.push(
-                `${b("Domain:")} ${resolve(staticT(item.domainDesc))}`,
-              );
+          case "arcanist-rework": {
+            const { domain: domainVal, domainDesc: domainDescVal } =
+              resolveArcanumFields(item, (v) => resolve(staticT(v)));
+            if (domainDescVal) parts.push(domainDescVal);
+            if (domainVal) parts.push(`${b("Domain:")} ${domainVal}`);
             if (item.mergeDesc)
               parts.push(`${b("Merge:")} ${resolve(staticT(item.mergeDesc))}`);
             if (item.dismissDesc)
@@ -522,6 +523,7 @@ export function buildItemText(type, item, fmt) {
                 `${b("Dismiss:")} ${resolve(staticT(item.dismissDesc))}`,
               );
             break;
+          }
           case "tinkerer-alchemy":
             if (item.category) parts.push(b(item.category));
             if (item.effect) parts.push(resolve(item.effect));

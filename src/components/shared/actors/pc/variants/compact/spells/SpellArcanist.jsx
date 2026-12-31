@@ -25,6 +25,7 @@ import {
   getArcanaStageDetails,
   getArcanaStepperStage,
 } from "/src/components/shared/actors/pc/spells/arcanaActions";
+import { resolveArcanumFields } from "/src/libs/player/arcanumFields";
 import { useEffect, useState } from "react";
 
 const StyledTableCell = styled(TableCell)({
@@ -89,6 +90,8 @@ export default function SpellArcanist({
   const mergeLabel = arcana.merge || t("MERGE");
   const pulseLabel = arcana.pulse || t("PULSE");
   const dismissLabel = arcana.dismiss || t("DISMISS");
+  const { domain: domainText, domainDesc: extraDomainDesc } =
+    resolveArcanumFields(arcana, t);
   const canUpdate = setPlayer && classIndex != null && spellIndex != null;
   const [arcanaStage, setArcanaStage] = useState(
     arcana.enabled ? "merge" : null,
@@ -282,23 +285,41 @@ export default function SpellArcanist({
         </TableRow>
 
         {/* Domain Row */}
-        {arcana.domain && (
+        {(domainText || extraDomainDesc) && (
           <TableRow>
             <StyledTableCell>
-              <Typography sx={{ fontSize: "0.85rem" }}>
-                <strong>{t("Domains: ")}</strong>
-                <ReactMarkdown
-                  allowedElements={["strong", "em"]}
-                  unwrapDisallowed={true}
-                  components={{
-                    p: (props) => (
-                      <span style={{ fontSize: "0.85rem" }} {...props} />
-                    ),
+              {domainText && (
+                <Typography sx={{ fontSize: "0.85rem" }}>
+                  <strong>{t("Domains: ")}</strong>
+                  <ReactMarkdown
+                    allowedElements={["strong", "em"]}
+                    unwrapDisallowed={true}
+                    components={{
+                      p: (props) => (
+                        <span style={{ fontSize: "0.85rem" }} {...props} />
+                      ),
+                    }}
+                  >
+                    {domainText}
+                  </ReactMarkdown>
+                </Typography>
+              )}
+              {extraDomainDesc && (
+                <Typography
+                  sx={{
+                    fontSize: "0.8rem",
+                    color: "text.secondary",
+                    mt: domainText ? 0.25 : 0,
                   }}
                 >
-                  {arcana.domain}
-                </ReactMarkdown>
-              </Typography>
+                  <StyledMarkdown
+                    allowedElements={["strong", "em"]}
+                    unwrapDisallowed
+                  >
+                    {extraDomainDesc}
+                  </StyledMarkdown>
+                </Typography>
+              )}
             </StyledTableCell>
           </TableRow>
         )}

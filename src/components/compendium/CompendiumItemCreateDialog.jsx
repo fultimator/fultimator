@@ -88,6 +88,7 @@ import {
 } from "../../forms/rendering/config/itemConfigs/playerSpell";
 import { createDefaultStateFromFields } from "../../forms/registry/helpers";
 import { deriveIsOfficial } from "../../forms/rendering/config/metaFieldConfig";
+import { resolveArcanumFields } from "../../libs/player/arcanumFields";
 
 // Shared attribute options
 const PILOT_SUBTYPES = [
@@ -484,10 +485,20 @@ function PlayerSpellForm({ packId, onClose, editData, editItemId }) {
   const { addItem, updateItem } = useCompendiumPacks();
   const customTheme = useCustomTheme();
 
-  const buildState = useCallback(
-    () => ({
+  const buildState = useCallback(() => {
+    const isArcanum =
+      editData?.spellType === "arcanist" ||
+      editData?.spellType === "arcanist-rework";
+    const arcanumFields = isArcanum ? resolveArcanumFields(editData, t) : null;
+    return {
       ...createDefaultStateFromFields(playerSpellFieldConfig),
       ...(editData ?? {}),
+      ...(arcanumFields
+        ? {
+            domain: arcanumFields.domain,
+            description: arcanumFields.description,
+          }
+        : {}),
       spellType:
         editData?.spellType === "magichant" &&
         editData?.magichantSubtype === "key"
@@ -501,9 +512,8 @@ function PlayerSpellForm({ packId, onClose, editData, editItemId }) {
         editData?.accuracy?.attr2 ?? editData?.attr2 ?? "willpower",
       "accuracy.value": editData?.accuracy?.value ?? 0,
       "accuracy.defense": editData?.accuracy?.defense ?? "mdef",
-    }),
-    [editData],
-  );
+    };
+  }, [editData, t]);
 
   const [formState, setFormState] = useState(buildState);
   const [saving, setSaving] = useState(false);

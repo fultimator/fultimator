@@ -149,6 +149,7 @@ import {
   npcActionGroupLabels,
   npcActionTabs,
 } from "../../forms/rendering/config/itemConfigs/npcAction";
+import { resolveArcanumFields } from "../../libs/player/arcanumFields";
 import {
   npcSpecialFieldConfig,
   npcSpecialGroupLabels,
@@ -905,6 +906,8 @@ function PlayerSpellPanel() {
         ? "magichant-key"
         : importedType;
 
+    const arcanumFields = resolveArcanumFields(imported, t);
+
     // Build flat state for schema form
     const flatImport = {
       spellType: nextSpellType || "default",
@@ -927,7 +930,7 @@ function PlayerSpellPanel() {
       "damage.value": imported.damage?.value ?? 0,
       "damage.type": String(imported.damage?.type ?? "physical"),
       "damage.hrZero": Boolean(imported.damage?.hrZero ?? false),
-      description: t(String(imported.description ?? "")),
+      description: arcanumFields.description,
       effect: t(
         String(
           imported.effect ??
@@ -942,8 +945,7 @@ function PlayerSpellPanel() {
       ),
       event: t(String(imported.event ?? "")),
       genoclepsis: t(String(imported.genoclepsis ?? "")),
-      domain: t(String(imported.domain ?? "")),
-      domainDesc: t(String(imported.domainDesc ?? "")),
+      domain: arcanumFields.domain,
       merge: t(String(imported.merge ?? "")),
       mergeDesc: t(String(imported.mergeDesc ?? "")),
       dismiss: t(String(imported.dismiss ?? "")),

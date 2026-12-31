@@ -148,7 +148,9 @@ export const SPELL_TYPE_ITEMS = {
   arcanist: arcanumList.map((a) => ({
     name: a.name,
     details: [
-      ...(a.domainDesc ? [{ label: "Domains", value: a.domainDesc }] : []),
+      ...(a.domain || a.domainDesc
+        ? [{ label: "Domains", value: a.domain || a.domainDesc }]
+        : []),
       ...(a.mergeDesc ? [{ label: "Merge", value: a.mergeDesc }] : []),
       ...(a.dismissDesc ? [{ label: "Dismiss", value: a.dismissDesc }] : []),
     ],
