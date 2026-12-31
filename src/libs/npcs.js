@@ -1,10 +1,81 @@
+import { resolveActorEffects } from "./actorEffectsResolver";
+import { qaPaidEffectAmount } from "./quickAssembly/effects";
+import { getFreeImmunities } from "../forms/rendering/config/actorConfigs/npcSpeciesEffects";
+import { appliedRuleGrantCount } from "./quickAssembly/ruleGrants";
+import { freeBasicSpellCount, isFreeBasicAttack } from "./quickAssembly/basics";
+const SPECIES_BENEFITS = {
+  Construct: {
+    affinities: [
+      { type: "poison", value: "im" },
+      { type: "earth", value: "rs" },
+    ],
+    immunities: ["poisoned"],
+  },
+  Elemental: {
+    affinities: [{ type: "poison", value: "im" }],
+    immunities: ["poisoned"],
+  },
+  Undead: {
+    affinities: [
+      { type: "dark", value: "im" },
+      { type: "poison", value: "im" },
+    ],
+    immunities: ["poisoned"],
+  },
+  Plant: {
+    immunities: ["dazed", "shaken", "enraged"],
+  },
+};
+
+export function ensureSpeciesGrants(npc) {
+  if (npc.speciesGrants) {
+    return npc;
+  }
+
+  const benefits = SPECIES_BENEFITS[npc.species] || {};
+  const speciesGrants = {};
+
+  if (benefits.affinities?.length) {
+    const affinities = {};
+    benefits.affinities.forEach((grant) => {
+      if (npc.affinities?.[grant.type] === grant.value) {
+        affinities[grant.type] = grant.value;
+      }
+    });
+    if (Object.keys(affinities).length > 0) {
+      speciesGrants.affinities = affinities;
+    }
+  }
+
+  if (benefits.immunities?.length) {
+    const immunities = {};
+    benefits.immunities.forEach((status) => {
+      if (npc.immunities?.[status] === true) {
+        immunities[status] = true;
+      }
+    });
+    if (Object.keys(immunities).length > 0) {
+      speciesGrants.immunities = immunities;
+    }
+  }
+
+  return Object.keys(speciesGrants).length > 0
+    ? { ...npc, speciesGrants }
+    : npc;
+}
+
 export function calcHP(npc) {
-  let hp = 2 * npc.lvl + 5 * npc.attributes.might;
+  if (!npc || !npc.attributes) return 0;
+  const might = npc.attributes.might?.base ?? 8;
+  const lvl = Number(npc.lvl) || 1;
+  let hp = 2 * lvl + 5 * might;
 
   // Skill Extra HP
-  if (npc.extra?.hp) {
-    hp += parseInt(npc.extra.hp);
+  const hpBonus = npc.resources?.hp?.bonus ?? npc.extra?.hp ?? 0;
+  if (hpBonus) {
+    hp += parseInt(hpBonus);
   }
+  hp += resolveActorEffects(npc).maxResource.hp;
 
   // Rank
   if (npc.rank === "champion1") {
@@ -34,8 +105,9 @@ export function calcHP(npc) {
   if (npc.rank === "companion") {
     const sl = npc.companionlvl || 1;
     const lvl = npc.companionpclvl || 5;
-    const extraHP = npc.extra && npc.extra.hp ? parseInt(npc.extra.hp) : 0;
-    hp = sl * npc.attributes.might + Math.floor(lvl / 2) + extraHP;
+    const extraHP =
+      npc.resources?.hp?.bonus ?? (npc.extra?.hp ? parseInt(npc.extra.hp) : 0);
+    hp = sl * might + Math.floor(lvl / 2) + extraHP;
   }
 
   if (npc.rank === "groupvehicle") {
@@ -46,11 +118,25 @@ export function calcHP(npc) {
 }
 
 export function calcMP(npc) {
-  let mp = npc.lvl + 5 * npc.attributes.will;
+  if (!npc || !npc.attributes) return 0;
+  const willpower =
+    npc.attributes.willpower?.base ??
+    (typeof npc.attributes.willpower === "number"
+      ? npc.attributes.willpower
+      : undefined) ??
+    npc.attributes.will?.base ??
+    (typeof npc.attributes.will === "number"
+      ? npc.attributes.will
+      : undefined) ??
+    8;
+  const lvl = Number(npc.lvl) || 1;
+  let mp = lvl + 5 * willpower;
   // Skill Extra MP
-  if (npc.extra?.mp) {
-    mp += parseInt(npc.extra.mp);
+  const mpBonus = npc.resources?.mp?.bonus ?? npc.extra?.mp ?? 0;
+  if (mpBonus) {
+    mp += parseInt(mpBonus);
   }
+  mp += resolveActorEffects(npc).maxResource.mp;
   // Rank
   if (
     npc.rank === "champion1" ||
@@ -67,15 +153,19 @@ export function calcMP(npc) {
 }
 
 export function calcInit(npc) {
-  let init = (npc.attributes.dexterity + npc.attributes.insight) / 2;
+  if (!npc || !npc.attributes) return 0;
+  const dexterity = npc.attributes.dexterity?.base ?? 8;
+  const insight = npc.attributes.insight?.base ?? 8;
+  let init = (dexterity + insight) / 2;
 
   // Skill Extra Init
-  let flatinit = Number(npc.extra?.extrainit);
+  const initBonus = npc.derived?.init?.bonus ?? npc.extra?.extrainit ?? 0;
+  let flatinit = Number(initBonus);
   if (!isNaN(flatinit)) {
     init += flatinit;
   }
 
-  if (npc.extra?.init) {
+  if (npc.features?.init?.enabled ?? npc.extra?.init) {
     init += 4;
   }
 
@@ -102,7 +192,6 @@ export function calcInit(npc) {
     init = 0;
   }
 
-
   // Armor
   if (npc.armor?.init) {
     init += npc.armor?.init;
@@ -111,68 +200,70 @@ export function calcInit(npc) {
   return init;
 }
 
+const LEGACY_DEFENSE_KEYS = {
+  def: ["def", "defOverride"],
+  mdef: ["mDef", "mDefOverride"],
+};
+
+export function getNpcDefense(npc, key) {
+  const d = npc?.derived?.[key];
+  if (d) {
+    return {
+      bonus: Number(d.bonus) || 0,
+      override: d.override === undefined ? undefined : Number(d.override) || 0,
+    };
+  }
+  const [valueKey, overrideKey] = LEGACY_DEFENSE_KEYS[key];
+  const extra = npc?.extra ?? {};
+  if (extra[overrideKey]) {
+    return { bonus: 0, override: Number(extra[valueKey]) || 0 };
+  }
+  return { bonus: Number(extra[valueKey]) || 0, override: undefined };
+}
+
+export function withNpcDefense(npc, key, changes) {
+  const merged = { ...getNpcDefense(npc, key), ...changes };
+  const defense = { bonus: merged.bonus ?? 0 };
+  if (merged.override !== undefined) defense.override = merged.override;
+
+  const next = { ...npc, derived: { ...npc.derived, [key]: defense } };
+  if (npc.extra) {
+    const [valueKey, overrideKey] = LEGACY_DEFENSE_KEYS[key];
+    const { [valueKey]: _value, [overrideKey]: _override, ...rest } = npc.extra;
+    if (Object.keys(rest).length > 0) next.extra = rest;
+    else delete next.extra;
+  }
+  return next;
+}
+
+function calcDefense(npc, key) {
+  const { bonus, override } = getNpcDefense(npc, key);
+  if (override !== undefined) return override;
+  return (npc.armor?.[key] || 0) + (npc.shield?.[key] || 0) + bonus;
+}
+
 export function calcDef(npc) {
-  let def = 0;
-
-  // Check if DEF is overridden
-  if (npc.extra?.defOverride) {
-    // When overridden, only use the override value
-    return npc.extra?.def || 0;
-  }
-
-  // Normal calculation when not overridden
-  // Armor
-  if (npc.armor?.def) {
-    def += npc.armor?.def;
-  }
-
-  if (npc.armor?.defbonus) {
-    def += npc.armor?.defbonus;
-  }
-
-  // Shield
-  if (npc.shield?.def) {
-    def += npc.shield?.def;
-  }
-
-  if (npc.shield?.defbonus) {
-    def += npc.shield?.defbonus;
-  }
-
-  // Skill Extra def (bonus)
-  if (npc.extra?.def) {
-    def += npc.extra?.def;
-  }
-
-  return def;
+  return calcDefense(npc, "def");
 }
 
 export function calcMDef(npc) {
-  let mdef = 0;
+  return calcDefense(npc, "mdef");
+}
 
-  // Check if M.DEF is overridden
-  if (npc.extra?.mDefOverride) {
-    // When overridden, only use the override value
-    return npc.extra?.mDef || 0;
-  }
+function isMartialArmor(armor) {
+  return !!(armor?.martial ?? armor?.isMartial);
+}
 
-  // Normal calculation when not overridden
-  // Armor
-  if (npc.armor?.mdefbonus) {
-    mdef += npc.armor?.mdefbonus;
-  }
+export function formatNpcDef(npc) {
+  const flat =
+    getNpcDefense(npc, "def").override !== undefined ||
+    isMartialArmor(npc.armor);
+  return `${flat ? "" : "+"}${calcDef(npc)}`;
+}
 
-  // Shield
-  if (npc.shield?.mdefbonus) {
-    mdef += npc.shield?.mdefbonus;
-  }
-
-  // Skill Extra M def (bonus)
-  if (npc.extra?.mDef) {
-    mdef += npc.extra?.mDef;
-  }
-
-  return mdef;
+export function formatNpcMDef(npc) {
+  const flat = getNpcDefense(npc, "mdef").override !== undefined;
+  return `${flat ? "" : "+"}${calcMDef(npc)}`;
 }
 
 export function calcDamage(attack, npc) {
@@ -188,12 +279,10 @@ export function calcDamage(attack, npc) {
 
   // Equip
   if (attack.weapon) {
-    number = number - 5 + attack.weapon.damage;
-  }
-
-  // Flat Damage Input
-  if (attack.flatdmg) {
-    number += Number(attack.flatdmg);
+    number =
+      number - 5 + (attack.weapon.damage?.value ?? attack.weapon.damage ?? 0);
+  } else if (attack.damage?.value !== undefined) {
+    number = number - 5 + attack.damage.value;
   }
 
   // Group Vehicle Rules
@@ -204,6 +293,15 @@ export function calcDamage(attack, npc) {
   return number;
 }
 
+export function calcSpellDamage(spell, npc) {
+  const base =
+    (typeof spell?.damage === "object" ? spell.damage?.value : spell?.damage) ||
+    0;
+  if (!npc?.role || npc.role === "custom") return base;
+  if (spell?.isOffensive === false || base <= 0) return base;
+  return base + Math.floor((Number(npc.lvl) || 0) / 20) * 5;
+}
+
 export function calcPrecision(attack, npc) {
   // console.debug(attack, npc);
   let number = 0;
@@ -212,13 +310,16 @@ export function calcPrecision(attack, npc) {
   number = number + Math.floor(npc.lvl / 10);
 
   // Extra Precision
-  if (npc.extra?.precision) {
+  if (npc.features?.precision?.enabled ?? npc.extra?.precision) {
     number = number + 3;
   }
 
-  // Equip
+  // Equip (unified schema: accuracy.value flat on attack)
   if (attack.weapon) {
-    number = number + attack.weapon.prec;
+    number =
+      number + (attack.weapon.prec ?? attack.weapon.accuracy?.value ?? 0);
+  } else if (attack.accuracy?.value !== undefined) {
+    number = number + attack.accuracy.value;
   }
 
   // Companion
@@ -226,11 +327,6 @@ export function calcPrecision(attack, npc) {
     const sl = npc.companionlvl || 1;
     number = number + sl;
   }
-  //Flat Hit Input
-  if (attack.flathit) {
-    number += Number(attack.flathit);
-  }
-
   return number;
 }
 
@@ -240,8 +336,8 @@ export function calcMagic(npc) {
   // Level
   number = number + Math.floor(npc.lvl / 10);
 
-  // Extra Precision
-  if (npc.extra?.magic) {
+  // Extra Magic
+  if (npc.features?.magic?.enabled ?? npc.extra?.magic) {
     number = number + 3;
   }
 
@@ -259,11 +355,38 @@ export function calcAvailableSkills(npc) {
     calcAvailableSkillsFromSpecies(npc) +
     calcAvailableSkillsFromLevel(npc) +
     calcAvailableSkillsFromVulnerabilities(npc) +
-    calcAvailableSkillsFromRank(npc)
+    calcAvailableSkillsFromRank(npc) +
+    calcAvailableSkillsFromQuickAssembly(npc)
   );
 }
 
+export function calcAvailableSkillsFromQuickAssembly(npc) {
+  if (!npc?.role || npc.role === "custom") return 0;
+  const rank = npc.rank || "soldier";
+  const rankPick =
+    rank === "soldier" || rank === "elite" || /^champion[1-6]$/.test(rank)
+      ? 1
+      : 0;
+  return rankPick + (npc.qaNegativeSkills?.length ?? 0);
+}
+
+const QA_SPECIES_SKILLS = {
+  Beast: 2,
+  Construct: 0,
+  Demon: 1,
+  Elemental: 0,
+  Humanoid: 3,
+  "Variant Humanoid": 3,
+  Monster: 2,
+  Plant: 1,
+  Undead: 0,
+};
+
 export function calcAvailableSkillsFromSpecies(npc) {
+  if (npc.role && npc.role !== "custom" && npc.species in QA_SPECIES_SKILLS) {
+    return QA_SPECIES_SKILLS[npc.species];
+  }
+
   let number = 4;
 
   if (
@@ -293,31 +416,45 @@ export function calcAvailableSkillsFromLevel(npc) {
   return Math.floor(npc.lvl / 10);
 }
 
+function qaBaseline(npc, key) {
+  if (!npc?.role || npc.role === "custom") return 0;
+  return Number(npc.qaGrants?.[key]) || 0;
+}
+
 export function calcAvailableSkillsFromVulnerabilities(npc) {
   let sum = 0;
-  Object.entries(npc.affinities).forEach((el) => {
+  Object.entries(npc.affinities ?? {}).forEach((el) => {
     if (el[1] === "vu") {
       sum++;
     }
   });
 
-  if (npc.affinities.physical === "vu") {
+  const isQuickAssembly = npc.role && npc.role !== "custom";
+  if (npc.affinities?.physical === "vu" && !isQuickAssembly) {
     sum++;
   }
 
+  sum -= qaBaseline(npc, "vulns");
+
   // Undeads are vulnerable to light
-  if (npc.species === "Undead" && npc.affinities.light === "vu") {
+  if (npc.species === "Undead" && npc.affinities?.light === "vu") {
     sum = sum - 1;
   }
 
   // Plants have a free vulnerability
-  if (
-    npc.species === "Plant" &&
-    (npc.affinities.fire ||
-      npc.affinities.wind ||
-      npc.affinities.ice ||
-      npc.affinities.bolt)
-  ) {
+  const isPlantVulnerable = ["fire", "air", "ice", "bolt"].some(
+    (el) => npc.affinities?.[el] === "vu",
+  );
+  if (npc.species === "Plant" && isPlantVulnerable) {
+    sum = sum - 1;
+  }
+
+  const isHumanoidVulnerable = ["dark", "light", "physical", "poison"].some(
+    (el) => npc.affinities?.[el] === "vu",
+  );
+  const isHumanoid =
+    npc.species === "Humanoid" || npc.species === "Variant Humanoid";
+  if (isQuickAssembly && isHumanoid && isHumanoidVulnerable) {
     sum = sum - 1;
   }
   if (sum < 0) {
@@ -379,12 +516,19 @@ export function calcUsedSkills(npc) {
     calcUsedSkillsFromSpells(npc) +
     calcUsedSkillsFromEquip(npc) +
     calcUsedSkillsFromOtherActions(npc) +
-    calcUsedSkillsFromStatusImmunity(npc)
+    calcUsedSkillsFromStatusImmunity(npc) +
+    appliedRuleGrantCount(npc)
   );
 }
 
 export function calcUsedSkillsFromStatusImmunity(npc) {
-  return parseInt(npc.extra?.statusImmunity) || 0;
+  const slots = parseFloat(npc.extra?.statusImmunity) || 0;
+  if (!npc?.role || npc.role === "custom") return slots;
+  const free = getFreeImmunities(npc.species || "");
+  const picked = Object.entries(npc.immunities ?? {}).filter(
+    ([status, on]) => on && !free[status],
+  ).length;
+  return Math.max(slots, picked / 2);
 }
 
 export function calcUsedSkillsFromOtherActions(npc) {
@@ -401,81 +545,62 @@ export function calcUsedSkillsFromOtherActions(npc) {
 export function calcUsedSkillsFromSpecialAttacks(npc) {
   let sum = 0;
   npc.attacks?.forEach((attack) => {
-    sum += attack.special.length;
-    if (attack.extraDamage) {
-      sum++;
-    }
+    if (isFreeBasicAttack(npc, attack)) return;
+    if (attack.effect || attack.special?.length) sum++;
+    if (attack.extraDamage) sum++;
   });
 
   npc.weaponattacks?.forEach((attack) => {
-    sum += attack.special.length;
-    if (attack.extraDamage) {
-      sum++;
-    }
+    if (attack.effect || attack.special?.length) sum++;
+    if (attack.extraDamage) sum++;
   });
 
   return sum;
 }
 
 export function calcUsedSkillsFromExtraDefs(npc) {
-  let defCost = 0;
-  let mDefCost = 0;
-
-  // Only count def bonus if not overridden
-  if (npc.extra?.def && !npc.extra?.defOverride) {
-    defCost = npc.extra.def;
-  }
-
-  // Only count mDef bonus if not overridden
-  if (npc.extra?.mDef && !npc.extra?.mDefOverride) {
-    mDefCost = npc.extra.mDef;
-  }
-
-  if (defCost === 0 && mDefCost === 0) {
-    return 0;
-  }
-
+  const def = getNpcDefense(npc, "def");
+  const mdef = getNpcDefense(npc, "mdef");
+  const defCost =
+    def.override === undefined
+      ? Math.max(0, def.bonus - qaBaseline(npc, "def"))
+      : 0;
+  const mDefCost =
+    mdef.override === undefined
+      ? Math.max(0, mdef.bonus - qaBaseline(npc, "mdef"))
+      : 0;
   return (defCost + mDefCost) / 3;
 }
 
 export function calcUsedSkillsFromExtraHP(npc) {
-  if (!npc.extra?.hp) {
-    return 0;
-  }
-  return npc.extra.hp / 10;
+  const bonus = Number(npc.resources?.hp?.bonus ?? npc.extra?.hp) || 0;
+  return (
+    (Math.max(0, bonus - qaBaseline(npc, "hp")) +
+      qaPaidEffectAmount(npc, "hp")) /
+    10
+  );
 }
 
 export function calcUsedSkillsFromExtraMP(npc) {
-  if (!npc.extra?.mp) {
-    return 0;
-  }
-  return npc.extra.mp / 10 / 2;
+  const bonus = Number(npc.resources?.mp?.bonus ?? npc.extra?.mp) || 0;
+  return bonus / 10 / 2;
 }
 
 export function calcUsedSkillsFromExtraInit(npc) {
-  if (!npc.extra?.init) {
-    return 0;
-  }
-  return 1;
+  return (npc.features?.init?.enabled ?? npc.extra?.init) ? 1 : 0;
 }
 
 export function calcUsedSkillsFromExtraPrecision(npc) {
-  if (!npc.extra?.precision) {
-    return 0;
-  }
-  return 1;
+  return (npc.features?.precision?.enabled ?? npc.extra?.precision) ? 1 : 0;
 }
 
 export function calcUsedSkillsFromExtraMagic(npc) {
-  if (!npc.extra?.magic) {
-    return 0;
-  }
-  return 1;
+  return (npc.features?.magic?.enabled ?? npc.extra?.magic) ? 1 : 0;
 }
 
 export function calcUsedSkillsFromResistances(npc) {
   let sum = 0;
-  Object.entries(npc.affinities).forEach((el) => {
+  Object.entries(npc.affinities ?? {}).forEach((el) => {
     if (el[1] === "rs") {
       // Don't count earth for Construct
       if (npc.species === "Construct" && el[0] === "earth") {
@@ -500,7 +625,7 @@ export function calcUsedSkillsFromResistances(npc) {
 
 export function calcUsedSkillsFromImmunities(npc) {
   let sum = 0;
-  Object.entries(npc.affinities).forEach((el) => {
+  Object.entries(npc.affinities ?? {}).forEach((el) => {
     if (el[1] === "im") {
       // Don't count poison for Construct, Elemental, Non Mortto
       if (
@@ -535,7 +660,7 @@ export function calcUsedSkillsFromImmunities(npc) {
 
 export function calcUsedSkillsFromAbsorbs(npc) {
   let sum = 0;
-  Object.entries(npc.affinities).forEach((el) => {
+  Object.entries(npc.affinities ?? {}).forEach((el) => {
     if (el[1] === "ab") {
       sum++;
     }
@@ -560,7 +685,8 @@ export function calcUsedSkillsFromSpecial(npc) {
 }
 
 export function calcUsedSkillsFromSpells(npc) {
-  return npc.spells?.length / 2 || 0;
+  const count = (npc.spells?.length ?? 0) - freeBasicSpellCount(npc);
+  return Math.max(0, count) / 2;
 }
 
 export function calcUsedSkillsFromEquip(npc) {
@@ -570,15 +696,19 @@ export function calcUsedSkillsFromEquip(npc) {
     equip = true;
   }
 
-  if (npc.armor && npc.armor.cost !== 0) {
+  if (npc.armor && (npc.armor.cost ?? 0) !== 0) {
     equip = true;
   }
 
-  if (npc.shield && npc.shield.cost !== 0) {
+  if (npc.shield && (npc.shield.cost ?? 0) !== 0) {
     equip = true;
   }
 
-  if (npc.species === "Humanoid" || npc.species === "Variant Humanoid") {
+  const isQuickAssembly = npc.role && npc.role !== "custom";
+  if (
+    !isQuickAssembly &&
+    (npc.species === "Humanoid" || npc.species === "Variant Humanoid")
+  ) {
     equip = false;
   }
 

@@ -11,11 +11,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v2
-      # Use the committed src/translation/data.json on main (sheet keys have diverged for dev/2.0).
-      # - name: Install Dependencies
-      #   run: npm install
-      # - name: Download Translations
-      #   run: node DownloadTranslations.js
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - name: Install Dependencies
+        run: npm install
+      - name: Download Translations
+        run: node DownloadTranslations.js
       - name: Install Dependencies and Build
         run: |
           npm -v

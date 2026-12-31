@@ -1,19 +1,16 @@
-import React, { useEffect } from "react";
-import { Container } from "@mui/material";
-import { useLocation, useNavigate } from "react-router-dom";
+import React, { useEffect, useMemo, useState } from "react";
+import { Container, Box, useMediaQuery } from "@mui/material";
+import { useLocation, useNavigate } from "react-router";
 import AppBar from "./appbar/AppBar";
 import CompactAppBar from "./appbar/CompactAppBar";
-import { useThemeContext } from "../ThemeContext";
+import { AppDrawer } from "./app-drawer/AppDrawer";
+import { APP_DRAWER_WIDTH, TAB_RAIL_WIDTH } from "./app-drawer/constants";
+import { useThemeStore } from "../store/themeStore";
+import { ChatToastOverlay } from "./chat/ChatToastOverlay";
+import type { ThemeValue, StyleProfileValue } from "../store/themeStore";
 import { globalConfirm } from "../utility/globalConfirm";
 import { useTranslate } from "../translation/translate";
-
-type ThemeValue =
-  | "Fabula"
-  | "High"
-  | "Techno"
-  | "Natural"
-  | "Bravely"
-  | "Obscura";
+import { AppBarSearchSlotContext } from "./appbar/appBarSearchSlot";
 
 interface LayoutProps {
   children: React.ReactNode;
@@ -28,6 +25,8 @@ interface NavigationState {
   search?: string;
 }
 
+const DRAWER_WIDTH = APP_DRAWER_WIDTH;
+
 const Layout: React.FC<LayoutProps> = ({
   children,
   fullWidth,
@@ -35,19 +34,38 @@ const Layout: React.FC<LayoutProps> = ({
   loading,
 }) => {
   const { t } = useTranslate();
-  const { selectedTheme, isDarkMode, setTheme, toggleDarkMode } =
-    useThemeContext();
+  const {
+    selectedTheme,
+    selectedStyleProfile,
+    isDarkMode,
+    setTheme,
+    setStyleProfile,
+    toggleDarkMode,
+    drawerOpen,
+    toggleDrawer,
+    setDrawerOpen,
+    setUnsavedChanges,
+  } = useThemeStore();
+
+  useEffect(() => {
+    setUnsavedChanges(unsavedChanges ?? false);
+  }, [unsavedChanges, setUnsavedChanges]);
 
   const handleSelectTheme = (theme: ThemeValue) => {
     setTheme(theme);
   };
+  const handleSelectStyleProfile = (profile: StyleProfileValue) => {
+    setStyleProfile(profile);
+  };
 
-  useEffect(() => {
-    // Ensure theme and mode are in sync with localStorage
-    localStorage.setItem("selectedTheme", selectedTheme);
-    localStorage.setItem("isDarkMode", JSON.stringify(isDarkMode));
-  }, [selectedTheme, isDarkMode]);
+  const [searchSlot, setSearchSlot] = useState<HTMLElement | null>(null);
+  const searchSlotValue = useMemo(
+    () => ({ slot: searchSlot, setSlot: setSearchSlot }),
+    [searchSlot],
+  );
 
+  const isMobile = useMediaQuery("(max-width: 768px)");
+  const drawerInset = isMobile ? 0 : drawerOpen ? DRAWER_WIDTH : TAB_RAIL_WIDTH;
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -77,7 +95,7 @@ const Layout: React.FC<LayoutProps> = ({
   const handleNavigation = async () => {
     if (unsavedChanges) {
       const message = t(
-        "You have unsaved changes. Are you sure you want to leave?"
+        "You have unsaved changes. Are you sure you want to leave?",
       );
       const confirmation = await globalConfirm(message);
       if (!confirmation) return;
@@ -138,49 +156,101 @@ const Layout: React.FC<LayoutProps> = ({
 
   const npcRoutes = ["/npc-gallery/:npcId"];
   const isNpcEdit = npcRoutes.some((route) =>
-    new RegExp(route.replace(/:\w+/, "[^/]+")).test(location.pathname)
+    new RegExp(route.replace(/:\w+/, "[^/]+")).test(location.pathname),
   );
 
-  const pcRoutes = ["/pc-gallery/:playerId", "/character-sheet/:playerId"];
+  const pcRoutes = [
+    "/pc-gallery/:playerId",
+    "/player-edit/:playerId",
+    "/character-sheet/:playerId",
+  ];
   const isPcEdit = pcRoutes.some((route) =>
-    new RegExp(route.replace(/:\w+/, "[^/]+")).test(location.pathname)
+    new RegExp(route.replace(/:\w+/, "[^/]+")).test(location.pathname),
   );
+
+  const isGallery = [
+    "/npc-gallery",
+    "/pc-gallery",
+    "/npc-compedium",
+    "/combat-sim",
+  ].includes(location.pathname);
 
   // Determine if the current path is the homepage
   const isHomepage = location.pathname === "/";
+  const usesCompactHeader = !loading && (isNpcEdit || isPcEdit || isGallery);
+  const contentTopOffset = usesCompactHeader ? "4.5em" : "6em";
 
   return (
-    <>
-      {!loading && (isNpcEdit || isPcEdit) ? (
+    <AppBarSearchSlotContext.Provider value={searchSlotValue}>
+      {usesCompactHeader ? (
         <CompactAppBar
           isNpcEdit={isNpcEdit}
           isPcEdit={isPcEdit}
+          isGallery={isGallery}
           selectedTheme={selectedTheme}
+          selectedStyleProfile={selectedStyleProfile}
           handleSelectTheme={handleSelectTheme}
+          handleSelectStyleProfile={handleSelectStyleProfile}
           isDarkMode={isDarkMode}
           handleToggleDarkMode={toggleDarkMode}
           showGoBackButton={!isHomepage}
           handleNavigation={handleNavigation}
+          onOpenDrawer={toggleDrawer}
         />
       ) : (
         <AppBar
           isNpcEdit={isNpcEdit}
           selectedTheme={selectedTheme}
+          selectedStyleProfile={selectedStyleProfile}
           handleSelectTheme={handleSelectTheme}
+          handleSelectStyleProfile={handleSelectStyleProfile}
           isDarkMode={isDarkMode}
           handleToggleDarkMode={toggleDarkMode}
           showGoBackButton={!isHomepage}
           handleNavigation={handleNavigation}
+          onOpenDrawer={toggleDrawer}
         />
       )}
-      {fullWidth ? (
-        <div style={{ marginTop: "5em" }}>{children}</div>
-      ) : (
-        <Container style={{ marginTop: "6em", alignItems: "center" }}>
-          {children}
-        </Container>
-      )}
-    </>
+
+      <AppDrawer
+        open={drawerOpen}
+        onClose={() => setDrawerOpen(false)}
+        onOpen={toggleDrawer}
+        appBarVariant={usesCompactHeader ? "compact" : "full"}
+      />
+
+      <ChatToastOverlay />
+
+      <Box
+        sx={{
+          marginRight: `${drawerInset}px`,
+          paddingLeft:
+            fullWidth || drawerInset === 0
+              ? 0
+              : (theme) =>
+                  `max(0px, min(${drawerInset}px, calc(100vw - ${drawerInset}px - ${theme.breakpoints.values.lg}px)))`,
+          transition: (theme) =>
+            theme.transitions.create(["margin-right", "padding-left"], {
+              easing: drawerOpen
+                ? theme.transitions.easing.easeOut
+                : theme.transitions.easing.sharp,
+              duration: drawerOpen
+                ? theme.transitions.duration.enteringScreen
+                : theme.transitions.duration.leavingScreen,
+            }),
+        }}
+      >
+        {fullWidth ? (
+          <div style={{ marginTop: contentTopOffset }}>{children}</div>
+        ) : (
+          <Container
+            style={{ marginTop: contentTopOffset, alignItems: "center" }}
+          >
+            {children}
+          </Container>
+        )}
+      </Box>
+    </AppBarSearchSlotContext.Provider>
   );
 };
 

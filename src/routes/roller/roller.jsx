@@ -1,12 +1,18 @@
-import { Navigate } from "react-router-dom";
+import { Navigate } from "react-router";
+import { useRollerChatStore } from "../../stores/rollerChatStore";
+
+function randomRoom() {
+  const name = names[(names.length * Math.random()) | 0];
+  const place = places[(places.length * Math.random()) | 0];
+
+  return `${name}-of-${place}`.toLowerCase();
+}
 
 function Roller() {
-  const scope =
-    names[(names.length * Math.random()) | 0] +
-    "-of-" +
-    places[(places.length * Math.random()) | 0];
+  const joinedRoom = useRollerChatStore.getState().joinedRoom;
+  const scope = joinedRoom ?? randomRoom();
 
-  return <Navigate replace to={"/roller/" + scope.toLowerCase()} />;
+  return <Navigate replace to={`/roller/${encodeURIComponent(scope)}`} />;
 }
 
 export default Roller;

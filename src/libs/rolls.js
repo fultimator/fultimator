@@ -1,27 +1,27 @@
 export function diceList(list, modifier) {
   const dice = [...list];
-  
+
   if (modifier > 0) {
     dice.push(modifier);
-    return dice.join("+")
+    return dice.join("+");
   }
-  
+
   if (modifier < 0) {
     return dice.join("+") + modifier;
   }
-  
-  return dice.join("+")
+
+  return dice.join("+");
 }
 
 export function random(size) {
   const randomValues = window.crypto.getRandomValues(new Uint32Array(1));
-  
-  const sizeN = parseInt (size.slice(1));
-  
+
+  const sizeN = parseInt(size.slice(1));
+
   return (randomValues[0] % sizeN) + 1;
 }
 
-export function prepareDice(d4, d6, d8, d10, d12, d20, bonus, malus) {
+export function prepareDice(d4, d6, d8, d10, d12, d20, d100, bonus, malus) {
   const dice = [];
   for (let i = 0; i < d4; i++) {
     dice.push("d4");
@@ -41,6 +41,9 @@ export function prepareDice(d4, d6, d8, d10, d12, d20, bonus, malus) {
   for (let i = 0; i < d20; i++) {
     dice.push("d20");
   }
+  for (let i = 0; i < d100; i++) {
+    dice.push("d100");
+  }
   const modifier = bonus - malus;
-  return {dice, modifier};
+  return { dice, modifier };
 }
