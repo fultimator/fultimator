@@ -19,6 +19,8 @@ export const QUICK_CREATE_TAB_KEYS = [
   "optional",
   "item",
   "consumable",
+  "ritual",
+  "project",
   "note",
   "effect",
 ] as const satisfies readonly CompendiumItemType[];
@@ -44,6 +46,8 @@ export const VIEWER_TYPE_TO_TAB_KEY = {
   optionals: "optional",
   items: "item",
   consumables: "consumable",
+  rituals: "ritual",
+  projects: "project",
   notes: "note",
   effects: "effect",
 } as const;

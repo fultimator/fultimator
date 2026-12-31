@@ -30,6 +30,8 @@ export type CompendiumItemType =
   | "optional"
   | "item"
   | "consumable"
+  | "ritual"
+  | "project"
   | "note"
   | "effect";
 

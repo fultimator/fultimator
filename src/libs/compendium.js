@@ -93,6 +93,8 @@ export const ITEM_TYPES = [
     context: "player",
   },
   { key: "optionals", label: staticT("Optionals", true), context: "player" },
+  { key: "rituals", label: staticT("Rituals", true), context: "player" },
+  { key: "projects", label: staticT("Projects", true), context: "player" },
   { key: "effects", label: staticT("Effects", true), context: "both" },
 ];
 
@@ -135,6 +137,8 @@ export const PACK_ITEM_TYPES = [
     context: "player",
   },
   { key: "optionals", label: staticT("Optionals", true), context: "player" },
+  { key: "rituals", label: staticT("Rituals", true), context: "player" },
+  { key: "projects", label: staticT("Projects", true), context: "player" },
   { key: "effects", label: staticT("Effects", true), context: "both" },
 ];
 
@@ -157,6 +161,8 @@ export const VIEWER_TO_PACK_TYPE = {
   mnemospheres: "mnemosphere",
   hoplospheres: "hoplosphere",
   optionals: "optional",
+  rituals: "ritual",
+  projects: "project",
   effects: "effect",
 };
 
@@ -192,6 +198,8 @@ export function getItems(type) {
     case "custom-weapons":
     case "accessories":
     case "optionals":
+    case "rituals":
+    case "projects":
     case "hoplospheres":
     default:
       return [];

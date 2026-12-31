@@ -7,9 +7,10 @@ import {
   Typography,
 } from "@mui/material";
 import { RestartAltOutlined } from "@mui/icons-material";
-import { useMemo, useCallback, useState, useEffect } from "react";
+import { useMemo, useCallback, useState } from "react";
 import randomQualities from "../../generator/randomqualities.json";
 import { useCustomTheme } from "../../../hooks/useCustomTheme";
+import { useTranslate } from "../../../translation/translate";
 import CopyToClipboard from "../../../components/common/CopyToClipboard";
 
 const damageTypes = [
@@ -40,6 +41,7 @@ const attributes = ["dexterity", "insight", "strength", "willpower"];
 const statuses = ["dazed", "weak", "slow", "shaken", "poisoned", "enraged"];
 
 function QualitiesGenerator({ onGenerate }) {
+  const { t } = useTranslate();
   const theme = useCustomTheme();
   const background =
     theme.mode === "dark"
@@ -49,7 +51,6 @@ function QualitiesGenerator({ onGenerate }) {
   const [selectedSpecies, setSelectedSpecies] = useState("All");
   const [selectedAttributes, setSelectedAttributes] = useState("All");
   const [selectedStatuses, setSelectedStatues] = useState("All");
-  const [generate, setGenerate] = useState(0);
   const [currentGeneratedText, setCurrentGeneratedText] = useState("");
 
   const generatePrefixes = useCallback(() => {
@@ -157,11 +158,6 @@ function QualitiesGenerator({ onGenerate }) {
     if (onGenerate) onGenerate(result);
   };
 
-  useEffect(() => {
-    generateRandomValues();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [generate]);
-
   return (
     <Grid container spacing={1}>
       <Grid
@@ -263,18 +259,15 @@ function QualitiesGenerator({ onGenerate }) {
             sx={{
               px: 1,
               flex: 1,
+              color: currentGeneratedText ? "text.primary" : "text.secondary",
             }}
           >
-            {" "}
-            {currentGeneratedText}
+            {currentGeneratedText || t("quality_generator_placeholder")}
           </Typography>
           <Button
             variant="contained"
             startIcon={<RestartAltOutlined />}
-            onClick={() => {
-              setGenerate(generate + 1);
-              generateRandomValues();
-            }}
+            onClick={generateRandomValues}
             sx={{
               minWidth: 100,
               fontWeight: "bold",
@@ -283,7 +276,9 @@ function QualitiesGenerator({ onGenerate }) {
           >
             Generate
           </Button>
-          <CopyToClipboard textToCopy={currentGeneratedText} />
+          {currentGeneratedText && (
+            <CopyToClipboard textToCopy={currentGeneratedText} />
+          )}
         </Paper>
         <Typography sx={{ fontSize: 12, marginLeft: 1 }}>
           Warning: Some effects are imbalanced, use with caution!

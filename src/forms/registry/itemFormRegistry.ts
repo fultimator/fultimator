@@ -76,6 +76,16 @@ import { noteFieldConfig } from "../rendering/config/itemConfigs/note";
 import { ItemSchema } from "../schema/itemSchemas/item";
 import { ConsumableSchema } from "../schema/itemSchemas/consumable";
 import { NoteSchema } from "../schema/itemSchemas/note";
+import {
+  RitualSchema,
+  calculateRitualStats,
+} from "../schema/itemSchemas/ritual";
+import {
+  ProjectSchema,
+  calculateProjectStats,
+} from "../schema/itemSchemas/project";
+import { ritualFieldConfig } from "../rendering/config/itemConfigs/ritual";
+import { projectFieldConfig } from "../rendering/config/itemConfigs/project";
 import { optionalFieldConfig } from "../rendering/config/itemConfigs/optional";
 import { mnemosphereFieldConfig } from "../rendering/config/itemConfigs/mnemosphere";
 import {
@@ -112,6 +122,8 @@ const labelByKey: Record<CompendiumItemType, string> = {
   optional: "Optional",
   item: "Item",
   consumable: "Consumable",
+  ritual: "Ritual",
+  project: "Project",
   note: "Note",
   effect: "Effect",
 };
@@ -600,31 +612,32 @@ const schemaEntries: Partial<Record<CompendiumItemType, ItemFormDefinition>> = {
       if (spellType === "magiseed") {
         const extra = s as unknown as Record<string, unknown>;
         const importedSeeds = extra.magiseeds as typeof s.magiseeds | undefined;
+        const nestedEffects = extra.effects as
+          Record<string | number, string | undefined> | undefined;
         const effects = {
-          0: s["effects.0"] ?? "",
-          1: s["effects.1"] ?? "",
-          2: s["effects.2"] ?? "",
-          3: s["effects.3"] ?? "",
+          0: nestedEffects?.[0] ?? nestedEffects?.["0"] ?? s["effects.0"] ?? "",
+          1: nestedEffects?.[1] ?? nestedEffects?.["1"] ?? s["effects.1"] ?? "",
+          2: nestedEffects?.[2] ?? nestedEffects?.["2"] ?? s["effects.2"] ?? "",
+          3: nestedEffects?.[3] ?? nestedEffects?.["3"] ?? s["effects.3"] ?? "",
         };
-        const hasSeedData =
-          importedSeeds ||
+        const hasEditedSeedData =
+          Boolean(s.description?.trim()) ||
           s.rangeStart !== 0 ||
           s.rangeEnd !== 3 ||
           Object.values(effects).some((v) => v !== "");
-        const seeds: typeof s.magiseeds =
-          importedSeeds ??
-          (hasSeedData
-            ? [
-                {
-                  key: s.name?.trim() || "magiseed_custom",
-                  customName: "",
-                  description: s.description ?? "",
-                  rangeStart: s.rangeStart ?? 0,
-                  rangeEnd: s.rangeEnd ?? 3,
-                  effects,
-                },
-              ]
-            : []);
+        const seeds: typeof s.magiseeds = hasEditedSeedData
+          ? [
+              {
+                key: s.name?.trim() || "magiseed_custom",
+                customName: importedSeeds?.[0]?.customName ?? "",
+                description: s.description ?? "",
+                rangeStart: s.rangeStart ?? 0,
+                rangeEnd: s.rangeEnd ?? 3,
+                effects,
+              },
+              ...(importedSeeds?.slice(1) ?? []),
+            ]
+          : (importedSeeds ?? []);
         return {
           ...base,
           spellType: "magiseed" as const,
@@ -720,6 +733,61 @@ const schemaEntries: Partial<Record<CompendiumItemType, ItemFormDefinition>> = {
     defaultState: () => createDefaultStateFromFields(consumableFieldConfig),
     buildPayload: createSchemaPayloadBuilder(ConsumableSchema),
   },
+  ritual: {
+    key: "ritual",
+    label: labelByKey.ritual,
+    implementation: "schema-config",
+    addItemType: "ritual",
+    exportDataType: "rituals",
+    schema: RitualSchema,
+    fields: ritualFieldConfig,
+    defaultState: () => createDefaultStateFromFields(ritualFieldConfig),
+    buildPayload: (state) => {
+      const s = state as Record<string, unknown>;
+      const stats = calculateRitualStats({
+        power: String(s.power ?? "minor"),
+        area: String(s.area ?? "individual"),
+        ingredient: Boolean(s.ingredient),
+        itemHeld: Boolean(s.itemHeld),
+        dlReduction: Number(s.dlReduction) || 0,
+        fastRitual: Boolean(s.fastRitual),
+      });
+      return createSchemaPayloadBuilder(RitualSchema)({
+        ...s,
+        dlReduction: Number(s.dlReduction) || 0,
+        ...stats,
+      });
+    },
+  },
+  project: {
+    key: "project",
+    label: labelByKey.project,
+    implementation: "schema-config",
+    addItemType: "project",
+    exportDataType: "projects",
+    schema: ProjectSchema,
+    fields: projectFieldConfig,
+    defaultState: () => createDefaultStateFromFields(projectFieldConfig),
+    buildPayload: (state) => {
+      const s = state as Record<string, unknown>;
+      const stats = calculateProjectStats({
+        power: String(s.power ?? "minor"),
+        area: String(s.area ?? "individual"),
+        uses: String(s.uses ?? "consumable"),
+        defect: Boolean(s.defect),
+        tinkerers: Number(s.tinkerers) || 0,
+        helpers: Number(s.helpers) || 0,
+        visionary: Number(s.visionary) || 0,
+      });
+      return createSchemaPayloadBuilder(ProjectSchema)({
+        ...s,
+        tinkerers: Number(s.tinkerers) || 0,
+        helpers: Number(s.helpers) || 0,
+        visionary: Number(s.visionary) || 0,
+        ...stats,
+      });
+    },
+  },
   note: {
     key: "note",
     label: labelByKey.note,
@@ -752,6 +820,8 @@ const exportDataTypeByKey: Record<CompendiumItemType, string> = {
   optional: "optionals",
   item: "items",
   consumable: "consumables",
+  ritual: "rituals",
+  project: "projects",
   note: "notes",
   effect: "effects",
 };

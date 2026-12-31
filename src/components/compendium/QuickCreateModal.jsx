@@ -18,6 +18,7 @@ import {
   ToggleButtonGroup,
   Autocomplete,
   Button,
+  Paper,
   Stack,
   Tooltip,
 } from "@mui/material";
@@ -113,6 +114,7 @@ import {
   QUICK_CREATE_TAB_KEYS,
   VIEWER_TYPE_TO_TAB_KEY,
 } from "./quickCreateTabKeys";
+import { ProjectPanel, RitualPanel } from "./QuickCreateCalculators";
 
 const REG = itemFormRegistry;
 import { SchemaFieldRenderer } from "../../forms/rendering/SchemaFieldRenderer";
@@ -171,6 +173,7 @@ import {
 } from "../../forms/rendering/config/itemConfigs/quality";
 import {
   playerSpellFieldConfig,
+  playerSpellGroupLabels,
   playerSpellTabs,
 } from "../../forms/rendering/config/itemConfigs/playerSpell";
 import {
@@ -311,7 +314,10 @@ const QUICK_CREATE_TAB_TO_VIEWER_TYPE = {
   optional: "optionals",
   item: "items",
   consumable: "consumables",
+  ritual: "rituals",
+  project: "projects",
   note: "notes",
+  effect: "effects",
 };
 
 const customWeaponQualityGroups = Object.entries(
@@ -410,6 +416,8 @@ function useQuickCreateSubtype() {
   return React.useContext(QuickCreateSubtypeContext);
 }
 
+const QuickCreateModeContext = React.createContext("modal");
+
 // Shared panel layout
 
 function PanelLayout({
@@ -419,17 +427,91 @@ function PanelLayout({
   itemName,
   addButton,
   exportDataType,
+  onImportFromCompendium,
+  onUploadJson,
+  onClear,
 }) {
   const { t } = useTranslate();
+  const mode = React.useContext(QuickCreateModeContext);
   const previewRef = useRef(null);
+  const fileInputRef = useRef(null);
   const [downloadImage] = useDownloadImage(itemName || "item", previewRef);
+  const isPage = mode === "page";
 
   const handleCopyShareUrl = () => {
     navigator.clipboard.writeText(window.location.href);
   };
 
+  const handleFileChange = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(String(reader.result ?? ""));
+        if (parsed && typeof parsed === "object") {
+          onUploadJson?.(parsed);
+        }
+      } catch {
+        // ignore malformed JSON
+      }
+    };
+    reader.readAsText(file);
+    e.target.value = "";
+  };
+
+  const hasFooterActions = Boolean(
+    onImportFromCompendium || onUploadJson || onClear,
+  );
+  const footerActions = hasFooterActions ? (
+    <>
+      <Grid container spacing={1.5} sx={{ mt: 2 }}>
+        {onImportFromCompendium && (
+          <Grid size={{ xs: 12, sm: 4 }}>
+            <Button
+              variant="outlined"
+              size="small"
+              fullWidth
+              onClick={onImportFromCompendium}
+            >
+              {t("Import from Compendium")}
+            </Button>
+          </Grid>
+        )}
+        {onUploadJson && (
+          <Grid size={{ xs: 6, sm: 4 }}>
+            <Button
+              variant="outlined"
+              size="small"
+              fullWidth
+              onClick={() => fileInputRef.current?.click()}
+            >
+              {t("Upload JSON")}
+            </Button>
+          </Grid>
+        )}
+        {onClear && (
+          <Grid size={{ xs: 6, sm: 4 }}>
+            <Button variant="outlined" size="small" fullWidth onClick={onClear}>
+              {t("Clear All Fields")}
+            </Button>
+          </Grid>
+        )}
+      </Grid>
+      {onUploadJson && (
+        <input
+          ref={fileInputRef}
+          type="file"
+          accept=".json"
+          onChange={handleFileChange}
+          style={{ display: "none" }}
+        />
+      )}
+    </>
+  ) : null;
+
   return (
-    <Box sx={{ p: 2 }}>
+    <Box sx={isPage ? { py: 2 } : { p: 2 }}>
       <Grid container spacing={3}>
         <Grid
           size={{
@@ -437,13 +519,32 @@ function PanelLayout({
             md: 6,
           }}
         >
-          {formContent}
+          {isPage ? (
+            <Paper elevation={2} sx={{ p: 2 }}>
+              {formContent}
+              {footerActions}
+            </Paper>
+          ) : (
+            <>
+              {formContent}
+              {footerActions}
+            </>
+          )}
         </Grid>
         <Grid
           size={{
             xs: 12,
             md: 6,
           }}
+          sx={
+            isPage
+              ? {
+                  position: { md: "sticky" },
+                  top: { md: 80 },
+                  alignSelf: "flex-start",
+                }
+              : undefined
+          }
         >
           <Stack spacing={1}>
             <Box ref={previewRef}>{previewContent}</Box>
@@ -489,7 +590,6 @@ function PanelLayout({
 // NPC Attack panel
 
 function NpcAttackPanel() {
-  const { t } = useTranslate();
   const { openImport } = useQuickCreateImport();
   const buildState = () => createDefaultStateFromFields(npcAttackFieldConfig);
   const [formState, setFormState] = useState(() => buildState());
@@ -499,6 +599,14 @@ function NpcAttackPanel() {
     fuid: formState.fuid || undefined,
   };
 
+  const applyImported = (item) =>
+    importIntoSchemaForm(npcAttackFieldConfig, setFormState, item, null, {
+      translate: true,
+    });
+
+  const handleBrowse = () =>
+    openImport(QUICK_CREATE_TAB_TO_VIEWER_TYPE["npc-attack"], applyImported);
+
   const handleClear = () => {
     setFormState(buildState());
   };
@@ -507,38 +615,23 @@ function NpcAttackPanel() {
     <PanelLayout
       data={data}
       itemName={data.name || ""}
+      onImportFromCompendium={handleBrowse}
+      onUploadJson={applyImported}
+      onClear={handleClear}
       formContent={
-        <>
-          <TabbedSchemaFormRenderer
-            tabs={npcAttackTabs}
-            config={npcAttackFieldConfig}
-            groupLabels={npcAttackGroupLabels}
-            state={formState}
-            onChange={setFormState}
-            surface="edit"
-            cols={2}
-            extraProps={{
-              name: String(formState.name ?? ""),
-              onBrowse: () =>
-                openImport(
-                  QUICK_CREATE_TAB_TO_VIEWER_TYPE["npc-attack"],
-                  (item) =>
-                    importIntoSchemaForm(
-                      npcAttackFieldConfig,
-                      setFormState,
-                      item,
-                      null,
-                      { translate: true },
-                    ),
-                ),
-            }}
-          />
-          <Box sx={{ mt: 1 }}>
-            <Button size="small" variant="outlined" onClick={handleClear}>
-              {t("Clear All Fields")}
-            </Button>
-          </Box>
-        </>
+        <TabbedSchemaFormRenderer
+          tabs={npcAttackTabs}
+          config={npcAttackFieldConfig}
+          groupLabels={npcAttackGroupLabels}
+          state={formState}
+          onChange={setFormState}
+          surface="edit"
+          cols={2}
+          extraProps={{
+            name: String(formState.name ?? ""),
+            onBrowse: handleBrowse,
+          }}
+        />
       }
       previewContent={<SharedAttackCard item={data} />}
       addButton={
@@ -555,7 +648,6 @@ function NpcAttackPanel() {
 // NPC Spell panel
 
 function NpcSpellPanel() {
-  const { t } = useTranslate();
   const { openImport } = useQuickCreateImport();
   const buildState = () => createDefaultStateFromFields(npcSpellFieldConfig);
   const [formState, setFormState] = useState(() => buildState());
@@ -565,44 +657,41 @@ function NpcSpellPanel() {
     fuid: formState.fuid || undefined,
   };
 
+  const applyImported = (item) =>
+    importIntoSchemaForm(
+      npcSpellFieldConfig,
+      setFormState,
+      item,
+      normalizeImportedNpcSpellItem,
+      { translate: true },
+    );
+
+  const handleBrowse = () =>
+    openImport(QUICK_CREATE_TAB_TO_VIEWER_TYPE["npc-spell"], applyImported);
+
   const handleClear = () => {
     setFormState(buildState());
   };
 
   return (
     <PanelLayout
+      onImportFromCompendium={handleBrowse}
+      onUploadJson={applyImported}
+      onClear={handleClear}
       formContent={
-        <>
-          <TabbedSchemaFormRenderer
-            tabs={npcSpellTabs}
-            config={npcSpellFieldConfig}
-            groupLabels={npcSpellGroupLabels}
-            state={formState}
-            onChange={setFormState}
-            surface="edit"
-            cols={2}
-            extraProps={{
-              name: String(formState.name ?? ""),
-              onBrowse: () =>
-                openImport(
-                  QUICK_CREATE_TAB_TO_VIEWER_TYPE["npc-spell"],
-                  (item) =>
-                    importIntoSchemaForm(
-                      npcSpellFieldConfig,
-                      setFormState,
-                      item,
-                      normalizeImportedNpcSpellItem,
-                      { translate: true },
-                    ),
-                ),
-            }}
-          />
-          <Box sx={{ mt: 1 }}>
-            <Button size="small" variant="outlined" onClick={handleClear}>
-              {t("Clear All Fields")}
-            </Button>
-          </Box>
-        </>
+        <TabbedSchemaFormRenderer
+          tabs={npcSpellTabs}
+          config={npcSpellFieldConfig}
+          groupLabels={npcSpellGroupLabels}
+          state={formState}
+          onChange={setFormState}
+          surface="edit"
+          cols={2}
+          extraProps={{
+            name: String(formState.name ?? ""),
+            onBrowse: handleBrowse,
+          }}
+        />
       }
       previewContent={<SharedSpellCard item={data} />}
       addButton={
@@ -621,7 +710,6 @@ function NpcSpellPanel() {
 // NPC Special Rule panel
 
 function NpcSpecialPanel() {
-  const { t } = useTranslate();
   const { openImport } = useQuickCreateImport();
   const [formState, setFormState] = useState(() =>
     createDefaultStateFromFields(npcSpecialFieldConfig),
@@ -629,44 +717,37 @@ function NpcSpecialPanel() {
 
   const data = { ...formState, fuid: formState.fuid || undefined };
 
+  const applyImported = (item) =>
+    importIntoSchemaForm(npcSpecialFieldConfig, setFormState, item, null, {
+      translate: true,
+    });
+
+  const handleBrowse = () =>
+    openImport(QUICK_CREATE_TAB_TO_VIEWER_TYPE["npc-special"], applyImported);
+
   const handleClear = () => {
     setFormState(createDefaultStateFromFields(npcSpecialFieldConfig));
   };
 
   return (
     <PanelLayout
+      onImportFromCompendium={handleBrowse}
+      onUploadJson={applyImported}
+      onClear={handleClear}
       formContent={
-        <>
-          <TabbedSchemaFormRenderer
-            tabs={npcSpecialTabs}
-            config={npcSpecialFieldConfig}
-            groupLabels={npcSpecialGroupLabels}
-            state={formState}
-            onChange={setFormState}
-            surface="edit"
-            cols={2}
-            extraProps={{
-              name: String(formState.name ?? ""),
-              onBrowse: () =>
-                openImport(
-                  QUICK_CREATE_TAB_TO_VIEWER_TYPE["npc-special"],
-                  (item) =>
-                    importIntoSchemaForm(
-                      npcSpecialFieldConfig,
-                      setFormState,
-                      item,
-                      null,
-                      { translate: true },
-                    ),
-                ),
-            }}
-          />
-          <Box sx={{ mt: 1 }}>
-            <Button size="small" variant="outlined" onClick={handleClear}>
-              {t("Clear All Fields")}
-            </Button>
-          </Box>
-        </>
+        <TabbedSchemaFormRenderer
+          tabs={npcSpecialTabs}
+          config={npcSpecialFieldConfig}
+          groupLabels={npcSpecialGroupLabels}
+          state={formState}
+          onChange={setFormState}
+          surface="edit"
+          cols={2}
+          extraProps={{
+            name: String(formState.name ?? ""),
+            onBrowse: handleBrowse,
+          }}
+        />
       }
       previewContent={<SharedSpecialRuleCard item={data} />}
       addButton={
@@ -685,7 +766,6 @@ function NpcSpecialPanel() {
 // NPC Other Action panel
 
 function NpcActionPanel() {
-  const { t } = useTranslate();
   const { openImport } = useQuickCreateImport();
   const [formState, setFormState] = useState(() =>
     createDefaultStateFromFields(npcActionFieldConfig),
@@ -693,44 +773,37 @@ function NpcActionPanel() {
 
   const data = { ...formState, fuid: formState.fuid || undefined };
 
+  const applyImported = (item) =>
+    importIntoSchemaForm(npcActionFieldConfig, setFormState, item, null, {
+      translate: true,
+    });
+
+  const handleBrowse = () =>
+    openImport(QUICK_CREATE_TAB_TO_VIEWER_TYPE["npc-action"], applyImported);
+
   const handleClear = () => {
     setFormState(createDefaultStateFromFields(npcActionFieldConfig));
   };
 
   return (
     <PanelLayout
+      onImportFromCompendium={handleBrowse}
+      onUploadJson={applyImported}
+      onClear={handleClear}
       formContent={
-        <>
-          <TabbedSchemaFormRenderer
-            tabs={npcActionTabs}
-            config={npcActionFieldConfig}
-            groupLabels={npcActionGroupLabels}
-            state={formState}
-            onChange={setFormState}
-            surface="edit"
-            cols={2}
-            extraProps={{
-              name: String(formState.name ?? ""),
-              onBrowse: () =>
-                openImport(
-                  QUICK_CREATE_TAB_TO_VIEWER_TYPE["npc-action"],
-                  (item) =>
-                    importIntoSchemaForm(
-                      npcActionFieldConfig,
-                      setFormState,
-                      item,
-                      null,
-                      { translate: true },
-                    ),
-                ),
-            }}
-          />
-          <Box sx={{ mt: 1 }}>
-            <Button size="small" variant="outlined" onClick={handleClear}>
-              {t("Clear All Fields")}
-            </Button>
-          </Box>
-        </>
+        <TabbedSchemaFormRenderer
+          tabs={npcActionTabs}
+          config={npcActionFieldConfig}
+          groupLabels={npcActionGroupLabels}
+          state={formState}
+          onChange={setFormState}
+          surface="edit"
+          cols={2}
+          extraProps={{
+            name: String(formState.name ?? ""),
+            onBrowse: handleBrowse,
+          }}
+        />
       }
       previewContent={<SharedActionCard item={data} />}
       addButton={
@@ -810,6 +883,20 @@ function buildPlayerSpellPayload(state) {
       affinityOptions: [],
     }) ?? null
   );
+}
+
+function buildPlayerSpellPreview(state) {
+  const direct = buildPlayerSpellPayload(state);
+  if (direct) return direct;
+  const trimmedName = String(state?.name ?? "").trim();
+  const withPlaceholder = buildPlayerSpellPayload({
+    ...state,
+    name: trimmedName || "__preview__",
+  });
+  if (withPlaceholder) {
+    return { ...withPlaceholder, name: trimmedName };
+  }
+  return { ...state, name: trimmedName };
 }
 
 function PlayerSpellPanel() {
@@ -930,7 +1017,9 @@ function PlayerSpellPanel() {
       "damage.value": imported.damage?.value ?? 0,
       "damage.type": String(imported.damage?.type ?? "physical"),
       "damage.hrZero": Boolean(imported.damage?.hrZero ?? false),
-      description: arcanumFields.description,
+      description:
+        arcanumFields.description ||
+        t(String(imported.magiseeds?.[0]?.description ?? "")),
       effect: t(
         String(
           imported.effect ??
@@ -1151,15 +1240,36 @@ function PlayerSpellPanel() {
     spellType === "pilot-vehicle"
       ? pilotPayload
       : buildPlayerSpellPayload(formState);
+  const previewPayload =
+    spellType === "pilot-vehicle"
+      ? pilotPayload
+      : buildPlayerSpellPreview(formState);
+
+  const handleBrowsePlayerSpell = () =>
+    openImport(
+      QUICK_CREATE_TAB_TO_VIEWER_TYPE["player-spell"],
+      handleImportPlayerSpell,
+      {
+        initialSpellClass: SPELL_TYPE_TO_CLASS[spellType] ?? "",
+        ...(spellType === "pilot-vehicle"
+          ? { initialModuleTypeFilter: pilotSubtype }
+          : {}),
+      },
+    );
+
   return (
     <PanelLayout
-      data={payload}
+      data={payload ?? previewPayload}
       itemName={(formState.name ?? "").trim() || ""}
+      onImportFromCompendium={handleBrowsePlayerSpell}
+      onUploadJson={handleImportPlayerSpell}
+      onClear={handleClear}
       formContent={
         <>
           <TabbedSchemaFormRenderer
             tabs={playerSpellTabs}
             config={playerSpellFieldConfig}
+            groupLabels={playerSpellGroupLabels}
             state={formState}
             onChange={setFormState}
             surface="quickCreate"
@@ -1167,17 +1277,7 @@ function PlayerSpellPanel() {
             onTabChange={setActiveTabKey}
             excludeGroups={spellType === "pilot-vehicle" ? ["meta"] : undefined}
             extraProps={{
-              onBrowse: () =>
-                openImport(
-                  QUICK_CREATE_TAB_TO_VIEWER_TYPE["player-spell"],
-                  handleImportPlayerSpell,
-                  {
-                    initialSpellClass: SPELL_TYPE_TO_CLASS[spellType] ?? "",
-                    ...(spellType === "pilot-vehicle"
-                      ? { initialModuleTypeFilter: pilotSubtype }
-                      : {}),
-                  },
-                ),
+              onBrowse: handleBrowsePlayerSpell,
               ...(spellType === "invocation"
                 ? { options: wellspringOptions }
                 : {}),
@@ -1632,6 +1732,7 @@ function PlayerSpellPanel() {
             <Grid container spacing={2} sx={{ mt: 1 }}>
               <SchemaFieldRenderer
                 config={playerSpellFieldConfig}
+                groupLabels={playerSpellGroupLabels}
                 state={formState}
                 onChange={setFormState}
                 surface="quickCreate"
@@ -1640,49 +1741,43 @@ function PlayerSpellPanel() {
               />
             </Grid>
           )}
-
-          <Box sx={{ mt: 1 }}>
-            <Button size="small" variant="outlined" onClick={handleClear}>
-              {t("Clear All Fields")}
-            </Button>
-          </Box>
         </>
       }
       previewContent={
         spellType === "default" ? (
-          <SharedPlayerSpellCard item={payload} />
+          <SharedPlayerSpellCard item={previewPayload} />
         ) : spellType === "gamble" ? (
-          <SharedGambleSpellCard item={payload} />
+          <SharedGambleSpellCard item={previewPayload} />
         ) : spellType === "gift" ? (
-          <SharedGiftCard item={payload} />
+          <SharedGiftCard item={previewPayload} />
         ) : spellType === "dance" ? (
-          <SharedDanceCard item={payload} />
+          <SharedDanceCard item={previewPayload} />
         ) : spellType === "therioform" ? (
-          <SharedTherioformCard item={payload} />
+          <SharedTherioformCard item={previewPayload} />
         ) : spellType === "magichant" || spellType === "magichant-key" ? (
-          <SharedMagichantCard item={payload} />
+          <SharedMagichantCard item={previewPayload} />
         ) : spellType === "symbol" ? (
-          <SharedSymbolCard item={payload} />
+          <SharedSymbolCard item={previewPayload} />
         ) : spellType === "invocation" ? (
-          <SharedInvocationCard item={payload} />
+          <SharedInvocationCard item={previewPayload} />
         ) : spellType === "magiseed" ? (
-          <SharedMagiseedCard item={payload} />
+          <SharedMagiseedCard item={previewPayload} />
         ) : spellType === "tinkerer-alchemy" ? (
-          <SharedAlchemyCard item={payload} />
+          <SharedAlchemyCard item={previewPayload} />
         ) : spellType === "tinkerer-infusion" ? (
-          <SharedInfusionCard item={payload} />
+          <SharedInfusionCard item={previewPayload} />
         ) : spellType === "tinkerer-magitech" ? (
-          <SharedMagitechCard item={payload} />
+          <SharedMagitechCard item={previewPayload} />
         ) : spellType === "cooking" ? (
-          <SharedCookingCard item={payload} />
+          <SharedCookingCard item={previewPayload} />
         ) : spellType === "pilot-vehicle" ? (
-          <SharedPilotVehicleCard item={payload} />
+          <SharedPilotVehicleCard item={previewPayload} />
         ) : spellType === "arcanist" || spellType === "arcanist-rework" ? (
-          <SharedArcanumCard item={payload} />
+          <SharedArcanumCard item={previewPayload} />
         ) : spellType === "wellspring" ? (
-          <SharedWellspringCard item={payload} />
+          <SharedWellspringCard item={previewPayload} />
         ) : (
-          <SharedPlayerSpellCard item={payload} />
+          <SharedPlayerSpellCard item={previewPayload} />
         )
       }
       addButton={
@@ -1708,6 +1803,14 @@ function QualityPanel() {
 
   const data = { ...formState, fuid: formState.fuid || undefined };
 
+  const applyImported = (item) =>
+    importIntoSchemaForm(qualityFieldConfig, setFormState, item, null, {
+      translate: true,
+    });
+
+  const handleBrowse = () =>
+    openImport(QUICK_CREATE_TAB_TO_VIEWER_TYPE.quality, applyImported);
+
   const handleClear = () => {
     setFormState(createDefaultStateFromFields(qualityFieldConfig));
   };
@@ -1716,6 +1819,9 @@ function QualityPanel() {
     <PanelLayout
       data={data}
       itemName={data.name || ""}
+      onImportFromCompendium={handleBrowse}
+      onUploadJson={applyImported}
+      onClear={handleClear}
       formContent={
         <Box>
           <Tabs
@@ -1765,18 +1871,7 @@ function QualityPanel() {
                 cols={2}
                 extraProps={{
                   name: String(formState.name ?? ""),
-                  onBrowse: () =>
-                    openImport(
-                      QUICK_CREATE_TAB_TO_VIEWER_TYPE.quality,
-                      (item) =>
-                        importIntoSchemaForm(
-                          qualityFieldConfig,
-                          setFormState,
-                          item,
-                          null,
-                          { translate: true },
-                        ),
-                    ),
+                  onBrowse: handleBrowse,
                 }}
               />
               <SchemaFieldRenderer
@@ -1804,11 +1899,6 @@ function QualityPanel() {
               }
             />
           )}
-          <Box sx={{ mt: 2 }}>
-            <Button size="small" variant="outlined" onClick={handleClear}>
-              {t("Clear All Fields")}
-            </Button>
-          </Box>
         </Box>
       }
       previewContent={<SharedQualityCard item={data} />}
@@ -1823,7 +1913,6 @@ function QualityPanel() {
 // Heroic panel
 
 function HeroicPanel() {
-  const { t } = useTranslate();
   const { openImport } = useQuickCreateImport();
   const [formState, setFormState] = useState(() =>
     createDefaultStateFromFields(heroicFieldConfig),
@@ -1831,42 +1920,37 @@ function HeroicPanel() {
 
   const data = { ...formState, fuid: formState.fuid || undefined };
 
+  const applyImported = (item) =>
+    importIntoSchemaForm(heroicFieldConfig, setFormState, item, null, {
+      translate: true,
+    });
+
+  const handleBrowse = () =>
+    openImport(QUICK_CREATE_TAB_TO_VIEWER_TYPE.heroic, applyImported);
+
   const handleClear = () => {
     setFormState(createDefaultStateFromFields(heroicFieldConfig));
   };
 
   return (
     <PanelLayout
+      onImportFromCompendium={handleBrowse}
+      onUploadJson={applyImported}
+      onClear={handleClear}
       formContent={
-        <>
-          <TabbedSchemaFormRenderer
-            tabs={heroicTabs}
-            config={heroicFieldConfig}
-            groupLabels={heroicGroupLabels}
-            state={formState}
-            onChange={setFormState}
-            surface="edit"
-            cols={2}
-            extraProps={{
-              name: String(formState.name ?? ""),
-              onBrowse: () =>
-                openImport(QUICK_CREATE_TAB_TO_VIEWER_TYPE.heroic, (item) =>
-                  importIntoSchemaForm(
-                    heroicFieldConfig,
-                    setFormState,
-                    item,
-                    null,
-                    { translate: true },
-                  ),
-                ),
-            }}
-          />
-          <Box sx={{ mt: 1 }}>
-            <Button size="small" variant="outlined" onClick={handleClear}>
-              {t("Clear All Fields")}
-            </Button>
-          </Box>
-        </>
+        <TabbedSchemaFormRenderer
+          tabs={heroicTabs}
+          config={heroicFieldConfig}
+          groupLabels={heroicGroupLabels}
+          state={formState}
+          onChange={setFormState}
+          surface="edit"
+          cols={2}
+          extraProps={{
+            name: String(formState.name ?? ""),
+            onBrowse: handleBrowse,
+          }}
+        />
       }
       previewContent={<SharedHeroicCard item={data} />}
       addButton={
@@ -1889,7 +1973,6 @@ function HeroicPanel() {
 // };
 
 function ClassPanel() {
-  const { t } = useTranslate();
   const { openImport } = useQuickCreateImport();
   const [formState, setFormState] = useState(() =>
     createDefaultStateFromFields(classFieldConfig),
@@ -1921,6 +2004,18 @@ function ClassPanel() {
     skills: Array.isArray(formState.skills) ? formState.skills : [],
   };
 
+  const applyImported = (item) =>
+    importIntoSchemaForm(
+      classFieldConfig,
+      setFormState,
+      item,
+      localizeImportedClassItem,
+      { translate: true },
+    );
+
+  const handleBrowse = () =>
+    openImport(QUICK_CREATE_TAB_TO_VIEWER_TYPE.class, applyImported);
+
   const handleClear = () => {
     setFormState(createDefaultStateFromFields(classFieldConfig));
   };
@@ -1928,6 +2023,9 @@ function ClassPanel() {
   return (
     <>
       <PanelLayout
+        onImportFromCompendium={handleBrowse}
+        onUploadJson={applyImported}
+        onClear={handleClear}
         formContent={
           <Grid container spacing={1}>
             <SchemaFieldRenderer
@@ -1939,16 +2037,7 @@ function ClassPanel() {
               cols={2}
               extraProps={{
                 name: String(formState.name ?? ""),
-                onBrowse: () =>
-                  openImport(QUICK_CREATE_TAB_TO_VIEWER_TYPE.class, (item) =>
-                    importIntoSchemaForm(
-                      classFieldConfig,
-                      setFormState,
-                      item,
-                      localizeImportedClassItem,
-                      { translate: true },
-                    ),
-                  ),
+                onBrowse: handleBrowse,
               }}
             />
             <SchemaFieldRenderer
@@ -1993,11 +2082,6 @@ function ClassPanel() {
               group="meta"
               cols={2}
             />
-            <Grid size={12}>
-              <Button size="small" variant="outlined" onClick={handleClear}>
-                {t("Clear All Fields")}
-              </Button>
-            </Grid>
           </Grid>
         }
         previewContent={
@@ -2080,7 +2164,6 @@ function QualityPickerDialog({ open, onClose, onSelect, filterType }) {
 }
 
 function WeaponPanel() {
-  const { t } = useTranslate();
   const { openImport } = useQuickCreateImport();
   const [formState, setFormState] = useState(buildWeaponPanelState);
   const [qualityPickerOpen, setQualityPickerOpen] = useState(false);
@@ -2175,6 +2258,17 @@ function WeaponPanel() {
     }
   }
 
+  const applyImported = (item) =>
+    setFormState(() =>
+      mergeImportedIntoDefaults(
+        buildWeaponPanelState(),
+        stripPrivateFields(item),
+      ),
+    );
+
+  const handleBrowse = () =>
+    openImport(QUICK_CREATE_TAB_TO_VIEWER_TYPE.weapon, applyImported);
+
   const handleClear = () => {
     setFormState(buildWeaponPanelState());
   };
@@ -2182,40 +2276,27 @@ function WeaponPanel() {
   return (
     <>
       <PanelLayout
+        onImportFromCompendium={handleBrowse}
+        onUploadJson={applyImported}
+        onClear={handleClear}
         formContent={
-          <>
-            <TabbedSchemaFormRenderer
-              tabs={weaponTabs}
-              config={weaponFieldConfig}
-              groupLabels={weaponGroupLabels}
-              state={formState}
-              onChange={setFormState}
-              surface="edit"
-              cols={2}
-              extraProps={{
-                name: String(name ?? ""),
-                onBrowse: () =>
-                  openImport(QUICK_CREATE_TAB_TO_VIEWER_TYPE.weapon, (item) =>
-                    // eslint-disable-next-line @typescript-eslint/no-unused-vars
-                    setFormState((prev) =>
-                      mergeImportedIntoDefaults(
-                        buildWeaponPanelState(),
-                        stripPrivateFields(item),
-                      ),
-                    ),
-                  ),
-                onBrowseQuality: () => setQualityPickerOpen(true),
-                rework,
-                totalBonus,
-                basePrec: getWeaponPrec(base),
-              }}
-            />
-            <Box sx={{ mt: 1 }}>
-              <Button size="small" variant="outlined" onClick={handleClear}>
-                {t("Clear All Fields")}
-              </Button>
-            </Box>
-          </>
+          <TabbedSchemaFormRenderer
+            tabs={weaponTabs}
+            config={weaponFieldConfig}
+            groupLabels={weaponGroupLabels}
+            state={formState}
+            onChange={setFormState}
+            surface="edit"
+            cols={2}
+            extraProps={{
+              name: String(name ?? ""),
+              onBrowse: handleBrowse,
+              onBrowseQuality: () => setQualityPickerOpen(true),
+              rework,
+              totalBonus,
+              basePrec: getWeaponPrec(base),
+            }}
+          />
         }
         previewContent={<SharedWeaponCard item={weaponObj} />}
         addButton={
@@ -2281,7 +2362,6 @@ function buildArmorPanelState() {
 }
 
 function ArmorPanel() {
-  const { t } = useTranslate();
   const { openImport } = useQuickCreateImport();
   const [formState, setFormState] = useState(buildArmorPanelState);
   const [qualityPickerOpen, setQualityPickerOpen] = useState(false);
@@ -2319,6 +2399,17 @@ function ArmorPanel() {
     },
   };
 
+  const applyImported = (item) =>
+    setFormState(() =>
+      mergeImportedIntoDefaults(
+        buildArmorPanelState(),
+        stripPrivateFields(item),
+      ),
+    );
+
+  const handleBrowse = () =>
+    openImport(QUICK_CREATE_TAB_TO_VIEWER_TYPE.armor, applyImported);
+
   const handleClear = () => {
     setFormState(buildArmorPanelState());
   };
@@ -2326,37 +2417,24 @@ function ArmorPanel() {
   return (
     <>
       <PanelLayout
+        onImportFromCompendium={handleBrowse}
+        onUploadJson={applyImported}
+        onClear={handleClear}
         formContent={
-          <>
-            <TabbedSchemaFormRenderer
-              tabs={armorTabs}
-              config={armorFieldConfig}
-              groupLabels={armorGroupLabels}
-              state={formState}
-              onChange={setFormState}
-              surface="edit"
-              cols={2}
-              extraProps={{
-                name: String(name ?? ""),
-                onBrowse: () =>
-                  openImport(QUICK_CREATE_TAB_TO_VIEWER_TYPE.armor, (item) =>
-                    // eslint-disable-next-line @typescript-eslint/no-unused-vars
-                    setFormState((prev) =>
-                      mergeImportedIntoDefaults(
-                        buildArmorPanelState(),
-                        stripPrivateFields(item),
-                      ),
-                    ),
-                  ),
-                onBrowseQuality: () => setQualityPickerOpen(true),
-              }}
-            />
-            <Box sx={{ mt: 1 }}>
-              <Button size="small" variant="outlined" onClick={handleClear}>
-                {t("Clear All Fields")}
-              </Button>
-            </Box>
-          </>
+          <TabbedSchemaFormRenderer
+            tabs={armorTabs}
+            config={armorFieldConfig}
+            groupLabels={armorGroupLabels}
+            state={formState}
+            onChange={setFormState}
+            surface="edit"
+            cols={2}
+            extraProps={{
+              name: String(name ?? ""),
+              onBrowse: handleBrowse,
+              onBrowseQuality: () => setQualityPickerOpen(true),
+            }}
+          />
         }
         previewContent={<SharedArmorCard item={armorObj} />}
         addButton={
@@ -2419,7 +2497,6 @@ function buildShieldPanelState() {
 }
 
 function ShieldPanel() {
-  const { t } = useTranslate();
   const { openImport } = useQuickCreateImport();
   const [formState, setFormState] = useState(buildShieldPanelState);
   const [qualityPickerOpen, setQualityPickerOpen] = useState(false);
@@ -2457,6 +2534,17 @@ function ShieldPanel() {
     },
   };
 
+  const applyImported = (item) =>
+    setFormState(() =>
+      mergeImportedIntoDefaults(
+        buildShieldPanelState(),
+        stripPrivateFields(item),
+      ),
+    );
+
+  const handleBrowse = () =>
+    openImport(QUICK_CREATE_TAB_TO_VIEWER_TYPE.shield, applyImported);
+
   const handleClear = () => {
     setFormState(buildShieldPanelState());
   };
@@ -2464,37 +2552,24 @@ function ShieldPanel() {
   return (
     <>
       <PanelLayout
+        onImportFromCompendium={handleBrowse}
+        onUploadJson={applyImported}
+        onClear={handleClear}
         formContent={
-          <>
-            <TabbedSchemaFormRenderer
-              tabs={shieldTabs}
-              config={shieldFieldConfig}
-              groupLabels={shieldGroupLabels}
-              state={formState}
-              onChange={setFormState}
-              surface="edit"
-              cols={2}
-              extraProps={{
-                name: String(name ?? ""),
-                onBrowse: () =>
-                  openImport(QUICK_CREATE_TAB_TO_VIEWER_TYPE.shield, (item) =>
-                    // eslint-disable-next-line @typescript-eslint/no-unused-vars
-                    setFormState((prev) =>
-                      mergeImportedIntoDefaults(
-                        buildShieldPanelState(),
-                        stripPrivateFields(item),
-                      ),
-                    ),
-                  ),
-                onBrowseQuality: () => setQualityPickerOpen(true),
-              }}
-            />
-            <Box sx={{ mt: 1 }}>
-              <Button size="small" variant="outlined" onClick={handleClear}>
-                {t("Clear All Fields")}
-              </Button>
-            </Box>
-          </>
+          <TabbedSchemaFormRenderer
+            tabs={shieldTabs}
+            config={shieldFieldConfig}
+            groupLabels={shieldGroupLabels}
+            state={formState}
+            onChange={setFormState}
+            surface="edit"
+            cols={2}
+            extraProps={{
+              name: String(name ?? ""),
+              onBrowse: handleBrowse,
+              onBrowseQuality: () => setQualityPickerOpen(true),
+            }}
+          />
         }
         previewContent={<SharedShieldCard item={shieldObj} />}
         addButton={
@@ -2606,7 +2681,6 @@ function buildCWPanelState() {
 }
 
 function CustomWeaponPanel() {
-  const { t } = useTranslate();
   const { openImport } = useQuickCreateImport();
   const [formState, setFormState] = useState(buildCWPanelState);
   const [qualityPickerOpen, setQualityPickerOpen] = useState(false);
@@ -2760,6 +2834,14 @@ function CustomWeaponPanel() {
     }
   }
 
+  const applyImported = (item) =>
+    setFormState(() =>
+      mergeImportedIntoDefaults(buildCWPanelState(), stripPrivateFields(item)),
+    );
+
+  const handleBrowse = () =>
+    openImport(QUICK_CREATE_TAB_TO_VIEWER_TYPE["custom-weapon"], applyImported);
+
   const handleClear = () => {
     setFormState(buildCWPanelState());
   };
@@ -2773,42 +2855,26 @@ function CustomWeaponPanel() {
   return (
     <>
       <PanelLayout
+        onImportFromCompendium={handleBrowse}
+        onUploadJson={applyImported}
+        onClear={handleClear}
         formContent={
-          <>
-            <TabbedSchemaFormRenderer
-              tabs={customWeaponTabs}
-              config={customWeaponFieldConfig}
-              groupLabels={customWeaponGroupLabels}
-              state={formState}
-              onChange={setFormState}
-              surface="edit"
-              cols={2}
-              extraProps={{
-                ...coreExtraProps,
-                name: String(formState.name ?? ""),
-                onBrowse: () =>
-                  openImport(
-                    QUICK_CREATE_TAB_TO_VIEWER_TYPE["custom-weapon"],
-
-                    (item) =>
-                      // eslint-disable-next-line @typescript-eslint/no-unused-vars
-                      setFormState((prev) =>
-                        mergeImportedIntoDefaults(
-                          buildCWPanelState(),
-                          stripPrivateFields(item),
-                        ),
-                      ),
-                  ),
-                groups: customWeaponQualityGroups,
-                onBrowseQuality: () => setQualityPickerOpen(true),
-              }}
-            />
-            <Box sx={{ mt: 1 }}>
-              <Button size="small" variant="outlined" onClick={handleClear}>
-                {t("Clear All Fields")}
-              </Button>
-            </Box>
-          </>
+          <TabbedSchemaFormRenderer
+            tabs={customWeaponTabs}
+            config={customWeaponFieldConfig}
+            groupLabels={customWeaponGroupLabels}
+            state={formState}
+            onChange={setFormState}
+            surface="edit"
+            cols={2}
+            extraProps={{
+              ...coreExtraProps,
+              name: String(formState.name ?? ""),
+              onBrowse: handleBrowse,
+              groups: customWeaponQualityGroups,
+              onBrowseQuality: () => setQualityPickerOpen(true),
+            }}
+          />
         }
         previewContent={<SharedCustomWeaponCard item={weaponObj} />}
         addButton={
@@ -2864,7 +2930,6 @@ function buildAccessoryPanelState() {
 }
 
 function AccessoryPanel() {
-  const { t } = useTranslate();
   const { openImport } = useQuickCreateImport();
   const [formState, setFormState] = useState(buildAccessoryPanelState);
   const [qualityPickerOpen, setQualityPickerOpen] = useState(false);
@@ -2896,6 +2961,17 @@ function AccessoryPanel() {
     },
   };
 
+  const applyImported = (item) =>
+    setFormState(() =>
+      mergeImportedIntoDefaults(
+        buildAccessoryPanelState(),
+        stripPrivateFields(item),
+      ),
+    );
+
+  const handleBrowse = () =>
+    openImport(QUICK_CREATE_TAB_TO_VIEWER_TYPE.accessory, applyImported);
+
   const handleClear = () => {
     setFormState(buildAccessoryPanelState());
   };
@@ -2903,40 +2979,24 @@ function AccessoryPanel() {
   return (
     <>
       <PanelLayout
+        onImportFromCompendium={handleBrowse}
+        onUploadJson={applyImported}
+        onClear={handleClear}
         formContent={
-          <>
-            <TabbedSchemaFormRenderer
-              tabs={accessoryTabs}
-              config={accessoryFieldConfig}
-              groupLabels={accessoryGroupLabels}
-              state={formState}
-              onChange={setFormState}
-              surface="edit"
-              cols={2}
-              extraProps={{
-                name: String(name ?? ""),
-                onBrowse: () =>
-                  openImport(
-                    QUICK_CREATE_TAB_TO_VIEWER_TYPE.accessory,
-
-                    (item) =>
-                      // eslint-disable-next-line @typescript-eslint/no-unused-vars
-                      setFormState((prev) =>
-                        mergeImportedIntoDefaults(
-                          buildAccessoryPanelState(),
-                          stripPrivateFields(item),
-                        ),
-                      ),
-                  ),
-                onBrowseQuality: () => setQualityPickerOpen(true),
-              }}
-            />
-            <Box sx={{ mt: 1 }}>
-              <Button size="small" variant="outlined" onClick={handleClear}>
-                {t("Clear All Fields")}
-              </Button>
-            </Box>
-          </>
+          <TabbedSchemaFormRenderer
+            tabs={accessoryTabs}
+            config={accessoryFieldConfig}
+            groupLabels={accessoryGroupLabels}
+            state={formState}
+            onChange={setFormState}
+            surface="edit"
+            cols={2}
+            extraProps={{
+              name: String(name ?? ""),
+              onBrowse: handleBrowse,
+              onBrowseQuality: () => setQualityPickerOpen(true),
+            }}
+          />
         }
         previewContent={<SharedAccessoryCard item={accessoryObj} />}
         addButton={
@@ -3109,10 +3169,18 @@ function OptionalPanel() {
 
   const [activeTab, setActiveTab] = useState(0);
 
+  const handleBrowseOptional = () =>
+    openImport(QUICK_CREATE_TAB_TO_VIEWER_TYPE.optional, handleImport, {
+      initialOptionalSubtypes: [formState.subtype],
+    });
+
   return (
     <PanelLayout
       data={data}
       itemName={data.name || ""}
+      onImportFromCompendium={handleBrowseOptional}
+      onUploadJson={handleImport}
+      onClear={handleClear}
       formContent={
         <Box>
           <TabbedSchemaFormRenderer
@@ -3129,12 +3197,7 @@ function OptionalPanel() {
             }
             extraProps={{
               name: String(formState.name ?? ""),
-              onBrowse: () =>
-                openImport(
-                  QUICK_CREATE_TAB_TO_VIEWER_TYPE.optional,
-                  handleImport,
-                  { initialOptionalSubtypes: [formState.subtype] },
-                ),
+              onBrowse: handleBrowseOptional,
             }}
           />
           {activeTab === 0 && subtype === "zero-power" && (
@@ -3201,13 +3264,6 @@ function OptionalPanel() {
               </Grid>
             </Grid>
           )}
-          {activeTab === 0 && (
-            <Box sx={{ mt: 1 }}>
-              <Button size="small" variant="outlined" onClick={handleClear}>
-                {t("Clear All Fields")}
-              </Button>
-            </Box>
-          )}
         </Box>
       }
       previewContent={<SharedOptionalCard item={data} />}
@@ -3225,10 +3281,24 @@ function OptionalPanel() {
 // Tab definitions
 function MnemospherePanel() {
   const { t } = useTranslate();
-  const [selectedClass, setSelectedClass] = useState(
-    mnemosphereClassList[0]?.name ?? "",
-  );
+  const { openImport } = useQuickCreateImport();
+  const defaultClass = mnemosphereClassList[0]?.name ?? "";
+  const [selectedClass, setSelectedClass] = useState(defaultClass);
   const [selectedLvl, setSelectedLvl] = useState(1);
+
+  const applyImported = (item) => {
+    if (!item) return;
+    if (item.class) setSelectedClass(String(item.class));
+    if (item.lvl != null) setSelectedLvl(Number(item.lvl) || 1);
+  };
+
+  const handleBrowse = () =>
+    openImport(QUICK_CREATE_TAB_TO_VIEWER_TYPE.mnemosphere, applyImported);
+
+  const handleClear = () => {
+    setSelectedClass(defaultClass);
+    setSelectedLvl(1);
+  };
 
   const data = selectedClass
     ? {
@@ -3239,6 +3309,9 @@ function MnemospherePanel() {
 
   return (
     <PanelLayout
+      onImportFromCompendium={handleBrowse}
+      onUploadJson={applyImported}
+      onClear={handleClear}
       formContent={
         <Stack spacing={1}>
           <FormControl fullWidth size="small">
@@ -3349,8 +3422,35 @@ function HoplospherePanel() {
       }
     : null;
 
+  const applyImported = (item) => {
+    const defaults = createDefaultStateFromFields(hoplosphereFieldConfig);
+    const merged = mergeImportedIntoDefaults(
+      defaults,
+      stripPrivateFields(item),
+    );
+    setFormState(merged);
+    const importedCoag = merged?.coagEffects;
+    if (importedCoag && typeof importedCoag === "object") {
+      const rows = Object.entries(importedCoag)
+        .map(([threshold, effect]) => ({
+          threshold: Number(threshold),
+          effect: String(effect ?? ""),
+        }))
+        .filter((row) => row.threshold > 1 && row.effect.trim());
+      setCoagEffects(rows);
+    } else {
+      setCoagEffects([]);
+    }
+  };
+
+  const handleBrowse = () =>
+    openImport(QUICK_CREATE_TAB_TO_VIEWER_TYPE.hoplosphere, applyImported);
+
   return (
     <PanelLayout
+      onImportFromCompendium={handleBrowse}
+      onUploadJson={applyImported}
+      onClear={handleClear}
       formContent={
         <>
           <TabbedSchemaFormRenderer
@@ -3363,34 +3463,7 @@ function HoplospherePanel() {
             cols={2}
             extraProps={{
               name: String(formState.name ?? ""),
-              onBrowse: () =>
-                openImport(
-                  QUICK_CREATE_TAB_TO_VIEWER_TYPE.hoplosphere,
-                  (item) => {
-                    const defaults = createDefaultStateFromFields(
-                      hoplosphereFieldConfig,
-                    );
-                    const merged = mergeImportedIntoDefaults(
-                      defaults,
-                      stripPrivateFields(item),
-                    );
-                    setFormState(merged);
-                    const importedCoag = merged?.coagEffects;
-                    if (importedCoag && typeof importedCoag === "object") {
-                      const rows = Object.entries(importedCoag)
-                        .map(([threshold, effect]) => ({
-                          threshold: Number(threshold),
-                          effect: String(effect ?? ""),
-                        }))
-                        .filter(
-                          (row) => row.threshold > 1 && row.effect.trim(),
-                        );
-                      setCoagEffects(rows);
-                    } else {
-                      setCoagEffects([]);
-                    }
-                  },
-                ),
+              onBrowse: handleBrowse,
             }}
           />
           <Grid size={12}>
@@ -3454,11 +3527,6 @@ function HoplospherePanel() {
               </Button>
             </Stack>
           </Grid>
-          <Box sx={{ mt: 1 }}>
-            <Button size="small" variant="outlined" onClick={handleClear}>
-              {t("Clear All Fields")}
-            </Button>
-          </Box>
         </>
       }
       previewContent={
@@ -3498,8 +3566,24 @@ function ItemPanel() {
     createDefaultStateFromFields(itemFieldConfig),
   );
   const data = { ...formState, fuid: formState.fuid || undefined };
+
+  const applyImported = (item) =>
+    importIntoSchemaForm(itemFieldConfig, setFormState, item, null, {
+      translate: true,
+    });
+
+  const handleBrowse = () =>
+    openImport(QUICK_CREATE_TAB_TO_VIEWER_TYPE.item, applyImported);
+
+  const handleClear = () => {
+    setFormState(createDefaultStateFromFields(itemFieldConfig));
+  };
+
   return (
     <PanelLayout
+      onImportFromCompendium={handleBrowse}
+      onUploadJson={applyImported}
+      onClear={handleClear}
       formContent={
         <TabbedSchemaFormRenderer
           tabs={itemTabs}
@@ -3511,16 +3595,7 @@ function ItemPanel() {
           cols={2}
           extraProps={{
             name: String(formState.name ?? ""),
-            onBrowse: () =>
-              openImport(QUICK_CREATE_TAB_TO_VIEWER_TYPE.item, (item) =>
-                importIntoSchemaForm(
-                  itemFieldConfig,
-                  setFormState,
-                  item,
-                  null,
-                  { translate: true },
-                ),
-              ),
+            onBrowse: handleBrowse,
           }}
         />
       }
@@ -3542,8 +3617,24 @@ function ConsumablePanel() {
     createDefaultStateFromFields(consumableFieldConfig),
   );
   const data = { ...formState, fuid: formState.fuid || undefined };
+
+  const applyImported = (item) =>
+    importIntoSchemaForm(consumableFieldConfig, setFormState, item, null, {
+      translate: true,
+    });
+
+  const handleBrowse = () =>
+    openImport(QUICK_CREATE_TAB_TO_VIEWER_TYPE.consumable, applyImported);
+
+  const handleClear = () => {
+    setFormState(createDefaultStateFromFields(consumableFieldConfig));
+  };
+
   return (
     <PanelLayout
+      onImportFromCompendium={handleBrowse}
+      onUploadJson={applyImported}
+      onClear={handleClear}
       formContent={
         <TabbedSchemaFormRenderer
           tabs={consumableTabs}
@@ -3555,16 +3646,7 @@ function ConsumablePanel() {
           cols={2}
           extraProps={{
             name: String(formState.name ?? ""),
-            onBrowse: () =>
-              openImport(QUICK_CREATE_TAB_TO_VIEWER_TYPE.consumable, (item) =>
-                importIntoSchemaForm(
-                  consumableFieldConfig,
-                  setFormState,
-                  item,
-                  null,
-                  { translate: true },
-                ),
-              ),
+            onBrowse: handleBrowse,
           }}
         />
       }
@@ -3590,8 +3672,24 @@ function NotePanel() {
     createDefaultStateFromFields(noteFieldConfig),
   );
   const data = { ...formState, fuid: formState.fuid || undefined };
+
+  const applyImported = (item) =>
+    importIntoSchemaForm(noteFieldConfig, setFormState, item, null, {
+      translate: true,
+    });
+
+  const handleBrowse = () =>
+    openImport(QUICK_CREATE_TAB_TO_VIEWER_TYPE.note, applyImported);
+
+  const handleClear = () => {
+    setFormState(createDefaultStateFromFields(noteFieldConfig));
+  };
+
   return (
     <PanelLayout
+      onImportFromCompendium={handleBrowse}
+      onUploadJson={applyImported}
+      onClear={handleClear}
       formContent={
         <TabbedSchemaFormRenderer
           tabs={noteTabs}
@@ -3603,16 +3701,7 @@ function NotePanel() {
           cols={2}
           extraProps={{
             name: String(formState.name ?? ""),
-            onBrowse: () =>
-              openImport(QUICK_CREATE_TAB_TO_VIEWER_TYPE.note, (item) =>
-                importIntoSchemaForm(
-                  noteFieldConfig,
-                  setFormState,
-                  item,
-                  null,
-                  { translate: true },
-                ),
-              ),
+            onBrowse: handleBrowse,
           }}
         />
       }
@@ -3627,10 +3716,12 @@ function NotePanel() {
 }
 
 function EffectPanel() {
-  const [formState, setFormState] = useState(() => ({
+  const { openImport } = useQuickCreateImport();
+  const buildState = () => ({
     ...createDefaultStateFromFields(effectFieldConfig),
     behaviors: [BLANK_BEHAVIOR()],
-  }));
+  });
+  const [formState, setFormState] = useState(buildState);
 
   const firstBehavior = formState.behaviors?.[0];
 
@@ -3641,8 +3732,30 @@ function EffectPanel() {
 
   const data = firstBehavior ?? {};
 
+  const applyImported = (item) => {
+    if (!item || typeof item !== "object") return;
+    const cleaned = stripPrivateFields(item);
+    const behavior = Array.isArray(cleaned.behaviors)
+      ? cleaned.behaviors[0]
+      : cleaned;
+    setFormState({
+      ...createDefaultStateFromFields(effectFieldConfig),
+      behaviors: [{ ...BLANK_BEHAVIOR(), ...(behavior ?? {}) }],
+    });
+  };
+
+  const handleBrowse = () =>
+    openImport(QUICK_CREATE_TAB_TO_VIEWER_TYPE.effect, applyImported);
+
+  const handleClear = () => {
+    setFormState(buildState());
+  };
+
   return (
     <PanelLayout
+      onImportFromCompendium={handleBrowse}
+      onUploadJson={applyImported}
+      onClear={handleClear}
       formContent={
         <TabbedSchemaFormRenderer
           tabs={effectTabs}
@@ -3664,6 +3777,16 @@ function EffectPanel() {
   );
 }
 
+function QuickCreateRitualPanel() {
+  const { openImport } = useQuickCreateImport();
+  return <RitualPanel PanelLayout={PanelLayout} openImport={openImport} />;
+}
+
+function QuickCreateProjectPanel() {
+  const { openImport } = useQuickCreateImport();
+  return <ProjectPanel PanelLayout={PanelLayout} openImport={openImport} />;
+}
+
 const TAB_CONFIG = {
   "npc-attack": { Panel: NpcAttackPanel },
   "npc-spell": { Panel: NpcSpellPanel },
@@ -3683,6 +3806,8 @@ const TAB_CONFIG = {
   optional: { Panel: OptionalPanel },
   item: { Panel: ItemPanel },
   consumable: { Panel: ConsumablePanel },
+  ritual: { Panel: QuickCreateRitualPanel },
+  project: { Panel: QuickCreateProjectPanel },
   note: { Panel: NotePanel },
   effect: { Panel: EffectPanel },
 };
@@ -3693,13 +3818,28 @@ const TABS = QUICK_CREATE_TAB_KEYS.map((key) => ({
   ...TAB_CONFIG[key],
 }));
 
-// Main component
+function resolveTabIndex(tabKey, lockedToViewerType) {
+  if (lockedToViewerType) {
+    const lockedKey = VIEWER_TYPE_TO_TAB_KEY[lockedToViewerType];
+    const idx = lockedKey
+      ? TABS.findIndex((item) => item.key === lockedKey)
+      : -1;
+    if (idx >= 0) return idx;
+  }
+  if (tabKey) {
+    const idx = TABS.findIndex((item) => item.key === tabKey);
+    if (idx >= 0) return idx;
+  }
+  return 0;
+}
 
-export default function QuickCreateModal({
-  open,
-  onClose,
+export function QuickCreateWorkspace({
+  mode = "modal",
   lockedToViewerType,
+  initialTabKey,
+  onTabKeyChange,
   initialSubtype,
+  resetTrigger,
 }) {
   const { t } = useTranslate();
   const tabsWrapRef = useRef(null);
@@ -3709,19 +3849,21 @@ export default function QuickCreateModal({
     startScrollLeft: 0,
   });
 
-  const lockedTabKey = lockedToViewerType
-    ? VIEWER_TYPE_TO_TAB_KEY[lockedToViewerType]
-    : null;
-  const lockedTabIdx =
-    lockedTabKey != null ? TABS.findIndex((t) => t.key === lockedTabKey) : -1;
-  const initialTab = lockedTabIdx >= 0 ? lockedTabIdx : 0;
-
-  const [tab, setTab] = useState(initialTab);
+  const [tab, setTab] = useState(() =>
+    resolveTabIndex(initialTabKey, lockedToViewerType),
+  );
   const [importRequest, setImportRequest] = useState(null);
 
   useEffect(() => {
-    if (open) setTab(lockedTabIdx >= 0 ? lockedTabIdx : 0);
-  }, [open, lockedTabIdx]);
+    if (resetTrigger === false) return;
+    setTab(resolveTabIndex(initialTabKey, lockedToViewerType));
+  }, [initialTabKey, lockedToViewerType, resetTrigger]);
+
+  const handleTabChange = (_, nextIndex) => {
+    setTab(nextIndex);
+    const nextKey = TABS[nextIndex]?.key;
+    if (nextKey) onTabKeyChange?.(nextKey);
+  };
 
   const getTabsScroller = () =>
     tabsWrapRef.current?.querySelector?.(".MuiTabs-scroller") ?? null;
@@ -3762,6 +3904,77 @@ export default function QuickCreateModal({
 
   const closeImport = () => setImportRequest(null);
 
+  const isPage = mode === "page";
+  const activeTab = TABS[tab] ?? TABS[0];
+  const ActivePanel = activeTab.Panel;
+
+  return (
+    <QuickCreateModeContext.Provider value={mode}>
+      <Box
+        ref={tabsWrapRef}
+        sx={isPage ? { mb: 1 } : { borderBottom: 1, borderColor: "divider" }}
+        onPointerDown={handleTabsPointerDown}
+        onPointerMove={handleTabsPointerMove}
+        onPointerUp={stopTabsDrag}
+        onPointerLeave={stopTabsDrag}
+        onWheel={handleTabsWheel}
+      >
+        <Tabs
+          value={tab}
+          onChange={handleTabChange}
+          variant="scrollable"
+          scrollButtons="auto"
+          allowScrollButtonsMobile
+        >
+          {TABS.map((item) => (
+            <Tab key={item.key} label={t(item.label)} disabled={false} />
+          ))}
+        </Tabs>
+      </Box>
+      <QuickCreateImportContext.Provider value={{ openImport }}>
+        <QuickCreateSubtypeContext.Provider value={initialSubtype ?? null}>
+          {isPage ? (
+            <Box key={activeTab.key}>
+              <ActivePanel />
+            </Box>
+          ) : (
+            <DialogContent sx={{ p: 0, flex: 1, overflow: "auto" }}>
+              <Box key={activeTab.key} sx={{ height: "100%" }}>
+                <ActivePanel />
+              </Box>
+            </DialogContent>
+          )}
+        </QuickCreateSubtypeContext.Provider>
+      </QuickCreateImportContext.Provider>
+      <CompendiumViewerModal
+        open={Boolean(importRequest)}
+        onClose={closeImport}
+        onAddItem={(item) => {
+          importRequest?.onImport?.(item);
+          closeImport();
+        }}
+        initialType={
+          importRequest?.viewerType ?? QUICK_CREATE_TAB_TO_VIEWER_TYPE.class
+        }
+        restrictToTypes={
+          importRequest?.viewerType ? [importRequest.viewerType] : undefined
+        }
+        {...(importRequest?.extraProps ?? {})}
+      />
+    </QuickCreateModeContext.Provider>
+  );
+}
+
+// Main component
+
+export default function QuickCreateModal({
+  open,
+  onClose,
+  lockedToViewerType,
+  initialSubtype,
+}) {
+  const { t } = useTranslate();
+
   return (
     <Dialog
       open={open}
@@ -3787,51 +4000,11 @@ export default function QuickCreateModal({
           <Close fontSize="small" />
         </IconButton>
       </DialogTitle>
-      <Box
-        ref={tabsWrapRef}
-        sx={{ borderBottom: 1, borderColor: "divider" }}
-        onPointerDown={handleTabsPointerDown}
-        onPointerMove={handleTabsPointerMove}
-        onPointerUp={stopTabsDrag}
-        onPointerLeave={stopTabsDrag}
-        onWheel={handleTabsWheel}
-      >
-        <Tabs
-          value={tab}
-          onChange={(_, v) => setTab(v)}
-          variant="scrollable"
-          scrollButtons="auto"
-        >
-          {TABS.map((item, _idx) => (
-            <Tab key={item.key} label={t(item.label)} disabled={false} />
-          ))}
-        </Tabs>
-      </Box>
-      <QuickCreateImportContext.Provider value={{ openImport }}>
-        <QuickCreateSubtypeContext.Provider value={initialSubtype ?? null}>
-          <DialogContent sx={{ p: 0, flex: 1, overflow: "auto" }}>
-            {TABS.map(({ key, Panel }, _idx) => (
-              <Box key={key} hidden={tab !== _idx} sx={{ height: "100%" }}>
-                {tab === _idx && <Panel />}
-              </Box>
-            ))}
-          </DialogContent>
-        </QuickCreateSubtypeContext.Provider>
-      </QuickCreateImportContext.Provider>
-      <CompendiumViewerModal
-        open={Boolean(importRequest)}
-        onClose={closeImport}
-        onAddItem={(item) => {
-          importRequest?.onImport?.(item);
-          closeImport();
-        }}
-        initialType={
-          importRequest?.viewerType ?? QUICK_CREATE_TAB_TO_VIEWER_TYPE.class
-        }
-        restrictToTypes={
-          importRequest?.viewerType ? [importRequest.viewerType] : undefined
-        }
-        {...(importRequest?.extraProps ?? {})}
+      <QuickCreateWorkspace
+        mode="modal"
+        lockedToViewerType={lockedToViewerType}
+        initialSubtype={initialSubtype}
+        resetTrigger={open}
       />
     </Dialog>
   );

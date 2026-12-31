@@ -102,6 +102,8 @@ import {
   SharedQualityCard,
   SharedMnemosphereCard,
   SharedHoplosphereCard,
+  SharedRitualCard,
+  SharedProjectCard,
 } from "../../components/shared/items";
 import { SharedEffectCard } from "../../components/shared/items/effects/SharedEffectCard";
 import { EFFECT_APPLICABLE_TYPE_OPTIONS } from "../../forms/rendering/config/itemConfigs/effect";
@@ -158,6 +160,8 @@ function SidebarSecondaryValue(type, item, t) {
   if (type === "mnemospheres") return `${item.class ?? ""} Lv.${item.lvl ?? 1}`;
   if (type === "hoplospheres") return `${item.cost ?? 0}z`;
   if (type === "optionals") return item.subtype ?? "";
+  if (type === "rituals") return item.pm != null ? `${item.pm} MP` : "";
+  if (type === "projects") return item.cost != null ? `${item.cost}z` : "";
   if (type === "special") return item.spCost != null ? `${item.spCost} SP` : "";
   if (type === "actions") return item.spCost != null ? `${item.spCost} SP` : "";
   return "";
@@ -172,6 +176,8 @@ function SidebarSecondaryLabel(type, t) {
   if (type === "mnemospheres") return t("Class");
   if (type === "hoplospheres") return t("Cost");
   if (type === "optionals") return t("Subtype");
+  if (type === "rituals") return t("MP");
+  if (type === "projects") return t("Cost");
   if (type === "consumables") return t("IP");
   return t("Cost");
 }
@@ -1082,6 +1088,10 @@ export const ItemCard = React.memo(function ItemCard({
       return <SharedActionCard {...sharedProps} />;
     case "optionals":
       return <SharedOptionalCard {...sharedProps} />;
+    case "rituals":
+      return <SharedRitualCard {...sharedProps} />;
+    case "projects":
+      return <SharedProjectCard {...sharedProps} />;
     case "effects":
       return <SharedEffectCard {...sharedProps} />;
     default:

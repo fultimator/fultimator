@@ -59,10 +59,14 @@ export function getActionIconKey(rawType?: string): BaseActionIconKey | null {
 
     case "objective":
     case "other":
+    case "project":
+    case "projects":
       return "objective";
 
     case "spell":
     case "spells":
+    case "ritual":
+    case "rituals":
     case "invocation":
     case "invocations":
     case "wellspring":
@@ -134,8 +138,12 @@ export const ACTION_ICON_SRC_BY_KEY: Record<string, string> = {
   consumables: `${ACTION_ICON_BASE}/action_c_inventory.png`,
   objective: `${ACTION_ICON_BASE}/action_c_objective.png`,
   other: `${ACTION_ICON_BASE}/action_c_objective.png`,
+  project: `${ACTION_ICON_BASE}/action_c_objective.png`,
+  projects: `${ACTION_ICON_BASE}/action_c_objective.png`,
   spell: `${ACTION_ICON_BASE}/action_c_spell.png`,
   spells: `${ACTION_ICON_BASE}/action_c_spell.png`,
+  ritual: `${ACTION_ICON_BASE}/action_c_spell.png`,
+  rituals: `${ACTION_ICON_BASE}/action_c_spell.png`,
   invocation: `${ACTION_ICON_BASE}/action_c_spell.png`,
   invocations: `${ACTION_ICON_BASE}/action_c_spell.png`,
   wellspring: `${ACTION_ICON_BASE}/action_c_spell.png`,

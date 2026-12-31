@@ -84,8 +84,21 @@ import {
 import { BLANK_BEHAVIOR } from "../../forms/rendering/config/shared/behaviorFields";
 import {
   playerSpellFieldConfig,
+  playerSpellGroupLabels,
   playerSpellTabs,
 } from "../../forms/rendering/config/itemConfigs/playerSpell";
+import {
+  ritualFieldConfig,
+  ritualGroupLabels,
+  ritualTabs,
+} from "../../forms/rendering/config/itemConfigs/ritual";
+import {
+  projectFieldConfig,
+  projectGroupLabels,
+  projectTabs,
+} from "../../forms/rendering/config/itemConfigs/project";
+import { calculateRitualStats } from "../../forms/schema/itemSchemas/ritual";
+import { calculateProjectStats } from "../../forms/schema/itemSchemas/project";
 import { createDefaultStateFromFields } from "../../forms/registry/helpers";
 import { deriveIsOfficial } from "../../forms/rendering/config/metaFieldConfig";
 import { resolveArcanumFields } from "../../libs/player/arcanumFields";
@@ -314,6 +327,231 @@ function NpcSpellForm({ packId, onClose, editData, editItemId }) {
   );
 }
 
+function RitualForm({ packId, onClose, editData, editItemId }) {
+  const { t } = useTranslate();
+  const { addItem, updateItem } = useCompendiumPacks();
+  const customTheme = useCustomTheme();
+
+  const buildState = useCallback(
+    () => ({
+      ...createDefaultStateFromFields(ritualFieldConfig),
+      ...(editData ?? {}),
+      "meta.book": editData?.meta?.book ?? "",
+      "meta.page": editData?.meta?.page,
+      "meta.bookName": editData?.meta?.bookName ?? "",
+      "meta.isOfficial": editData?.meta?.isOfficial ?? false,
+    }),
+    [editData],
+  );
+
+  const [formState, setFormState] = useState(buildState);
+  const [saving, setSaving] = useState(false);
+  const isEditing = Boolean(editItemId);
+
+  useEffect(() => {
+    setFormState(buildState());
+  }, [buildState]);
+
+  const handleSave = async () => {
+    if (!formState.name?.trim()) return;
+    setSaving(true);
+    const dlReduction = Number(formState.dlReduction) || 0;
+    const stats = calculateRitualStats({
+      power: formState.power,
+      area: formState.area,
+      ingredient: Boolean(formState.ingredient),
+      itemHeld: Boolean(formState.itemHeld),
+      dlReduction,
+      fastRitual: Boolean(formState.fastRitual),
+    });
+    const payload = {
+      ...formState,
+      name: formState.name.trim(),
+      dlReduction,
+      ...stats,
+      meta: {
+        book: formState["meta.book"] || undefined,
+        page: formState["meta.page"],
+        bookName: formState["meta.bookName"] || undefined,
+        isOfficial: deriveIsOfficial(formState["meta.book"]),
+      },
+    };
+    delete payload["meta.book"];
+    delete payload["meta.page"];
+    delete payload["meta.bookName"];
+    delete payload["meta.isOfficial"];
+    if (isEditing) await updateItem(packId, editItemId, payload);
+    else await addItem(packId, "ritual", payload);
+    setSaving(false);
+    onClose();
+  };
+
+  return (
+    <>
+      <DialogTitle
+        sx={{
+          background: customTheme.primary,
+          color: "#fff",
+          fontWeight: "bold",
+          textTransform: "uppercase",
+          fontSize: "0.95rem",
+          py: 1.25,
+        }}
+      >
+        {t(isEditing ? "Edit Ritual" : "New Ritual")}
+        <IconButton
+          size="small"
+          onClick={onClose}
+          sx={{
+            position: "absolute",
+            right: 8,
+            top: 8,
+            color: "rgba(255,255,255,0.8)",
+          }}
+        >
+          <Close fontSize="small" />
+        </IconButton>
+      </DialogTitle>
+      <DialogContent sx={{ pt: "16px !important" }}>
+        <TabbedSchemaFormRenderer
+          tabs={ritualTabs}
+          config={ritualFieldConfig}
+          groupLabels={ritualGroupLabels}
+          state={formState}
+          onChange={setFormState}
+          surface="edit"
+          cols={2}
+        />
+      </DialogContent>
+      <DialogActions>
+        <Button onClick={onClose}>{t("Cancel")}</Button>
+        <Button
+          variant="contained"
+          onClick={handleSave}
+          disabled={!formState.name?.trim() || saving}
+        >
+          {t(isEditing ? "Save" : "Add")}
+        </Button>
+      </DialogActions>
+    </>
+  );
+}
+
+function ProjectForm({ packId, onClose, editData, editItemId }) {
+  const { t } = useTranslate();
+  const { addItem, updateItem } = useCompendiumPacks();
+  const customTheme = useCustomTheme();
+
+  const buildState = useCallback(
+    () => ({
+      ...createDefaultStateFromFields(projectFieldConfig),
+      ...(editData ?? {}),
+      "meta.book": editData?.meta?.book ?? "",
+      "meta.page": editData?.meta?.page,
+      "meta.bookName": editData?.meta?.bookName ?? "",
+      "meta.isOfficial": editData?.meta?.isOfficial ?? false,
+    }),
+    [editData],
+  );
+
+  const [formState, setFormState] = useState(buildState);
+  const [saving, setSaving] = useState(false);
+  const isEditing = Boolean(editItemId);
+
+  useEffect(() => {
+    setFormState(buildState());
+  }, [buildState]);
+
+  const handleSave = async () => {
+    if (!formState.name?.trim()) return;
+    setSaving(true);
+    const tinkerers = Number(formState.tinkerers) || 0;
+    const helpers = Number(formState.helpers) || 0;
+    const visionary = Number(formState.visionary) || 0;
+    const stats = calculateProjectStats({
+      power: formState.power,
+      area: formState.area,
+      uses: formState.uses,
+      defect: Boolean(formState.defect),
+      tinkerers,
+      helpers,
+      visionary,
+    });
+    const payload = {
+      ...formState,
+      name: formState.name.trim(),
+      tinkerers,
+      helpers,
+      visionary,
+      ...stats,
+      meta: {
+        book: formState["meta.book"] || undefined,
+        page: formState["meta.page"],
+        bookName: formState["meta.bookName"] || undefined,
+        isOfficial: deriveIsOfficial(formState["meta.book"]),
+      },
+    };
+    delete payload["meta.book"];
+    delete payload["meta.page"];
+    delete payload["meta.bookName"];
+    delete payload["meta.isOfficial"];
+    if (isEditing) await updateItem(packId, editItemId, payload);
+    else await addItem(packId, "project", payload);
+    setSaving(false);
+    onClose();
+  };
+
+  return (
+    <>
+      <DialogTitle
+        sx={{
+          background: customTheme.primary,
+          color: "#fff",
+          fontWeight: "bold",
+          textTransform: "uppercase",
+          fontSize: "0.95rem",
+          py: 1.25,
+        }}
+      >
+        {t(isEditing ? "Edit Project" : "New Project")}
+        <IconButton
+          size="small"
+          onClick={onClose}
+          sx={{
+            position: "absolute",
+            right: 8,
+            top: 8,
+            color: "rgba(255,255,255,0.8)",
+          }}
+        >
+          <Close fontSize="small" />
+        </IconButton>
+      </DialogTitle>
+      <DialogContent sx={{ pt: "16px !important" }}>
+        <TabbedSchemaFormRenderer
+          tabs={projectTabs}
+          config={projectFieldConfig}
+          groupLabels={projectGroupLabels}
+          state={formState}
+          onChange={setFormState}
+          surface="edit"
+          cols={2}
+        />
+      </DialogContent>
+      <DialogActions>
+        <Button onClick={onClose}>{t("Cancel")}</Button>
+        <Button
+          variant="contained"
+          onClick={handleSave}
+          disabled={!formState.name?.trim() || saving}
+        >
+          {t(isEditing ? "Save" : "Add")}
+        </Button>
+      </DialogActions>
+    </>
+  );
+}
+
 function NpcSpecialForm({ packId, onClose, editData, editItemId }) {
   const { t } = useTranslate();
   const { addItem, updateItem } = useCompendiumPacks();
@@ -490,6 +728,8 @@ function PlayerSpellForm({ packId, onClose, editData, editItemId }) {
       editData?.spellType === "arcanist" ||
       editData?.spellType === "arcanist-rework";
     const arcanumFields = isArcanum ? resolveArcanumFields(editData, t) : null;
+    const seed0 =
+      editData?.spellType === "magiseed" ? editData?.magiseeds?.[0] : null;
     return {
       ...createDefaultStateFromFields(playerSpellFieldConfig),
       ...(editData ?? {}),
@@ -497,6 +737,19 @@ function PlayerSpellForm({ packId, onClose, editData, editItemId }) {
         ? {
             domain: arcanumFields.domain,
             description: arcanumFields.description,
+          }
+        : {}),
+      ...(seed0
+        ? {
+            description: seed0.description ?? editData?.description ?? "",
+            rangeStart: seed0.rangeStart ?? editData?.rangeStart ?? 0,
+            rangeEnd: seed0.rangeEnd ?? editData?.rangeEnd ?? 3,
+            effects: {
+              0: seed0.effects?.[0] ?? seed0.effects?.["0"] ?? "",
+              1: seed0.effects?.[1] ?? seed0.effects?.["1"] ?? "",
+              2: seed0.effects?.[2] ?? seed0.effects?.["2"] ?? "",
+              3: seed0.effects?.[3] ?? seed0.effects?.["3"] ?? "",
+            },
           }
         : {}),
       spellType:
@@ -776,6 +1029,7 @@ function PlayerSpellForm({ packId, onClose, editData, editItemId }) {
         <TabbedSchemaFormRenderer
           tabs={playerSpellTabs}
           config={playerSpellFieldConfig}
+          groupLabels={playerSpellGroupLabels}
           state={formState}
           onChange={setFormState}
           surface="edit"
@@ -2582,6 +2836,22 @@ export default function CompendiumItemCreateDialog({
       )}
       {itemType === "optional" && (
         <OptionalForm
+          packId={packId}
+          onClose={onClose}
+          editData={editData}
+          editItemId={editItemId}
+        />
+      )}
+      {itemType === "ritual" && (
+        <RitualForm
+          packId={packId}
+          onClose={onClose}
+          editData={editData}
+          editItemId={editItemId}
+        />
+      )}
+      {itemType === "project" && (
+        <ProjectForm
           packId={packId}
           onClose={onClose}
           editData={editData}

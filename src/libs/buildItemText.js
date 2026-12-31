@@ -737,6 +737,33 @@ export function buildItemText(type, item, fmt) {
       if (stats.length) parts.push(stats.join("\n"));
       return parts.join("\n\n");
     }
+    case "rituals": {
+      const parts = [h1(resolve(item.name))];
+      const stats = [
+        item.power && field("Potency", resolve(staticT(item.power))),
+        item.area && field("Area", resolve(staticT(item.area))),
+        item.pm != null && field("MP", item.pm),
+        item.dl != null && field("DL", item.dl),
+        item.clock != null && field("Clock", item.clock),
+      ].filter(Boolean);
+      if (stats.length) parts.push(stats.join("\n"));
+      if (item.description) parts.push(resolve(item.description));
+      return parts.join("\n\n");
+    }
+    case "projects": {
+      const parts = [h1(resolve(item.name))];
+      const stats = [
+        item.power && field("Potency", resolve(staticT(item.power))),
+        item.area && field("Area", resolve(staticT(item.area))),
+        item.uses && field("Uses", resolve(staticT(item.uses))),
+        item.cost != null && field("Cost", `${item.cost}z`),
+        item.progress != null && field("Progress", item.progress),
+        item.days != null && field("Days", item.days),
+      ].filter(Boolean);
+      if (stats.length) parts.push(stats.join("\n"));
+      if (item.description) parts.push(resolve(item.description));
+      return parts.join("\n\n");
+    }
     case "special":
     case "actions": {
       const parts = [h1(resolve(item.name))];
