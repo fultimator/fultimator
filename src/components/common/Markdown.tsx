@@ -15,6 +15,10 @@ type Props = Omit<Options, "children"> & {
 };
 
 export default function Markdown({ className, children, ...props }: Props) {
-  const markdown = <ReactMarkdown {...props}>{toText(children)}</ReactMarkdown>;
+  const markdown = (
+    <ReactMarkdown {...props}>
+      {toText(children).replace(/\\n/g, "\n")}
+    </ReactMarkdown>
+  );
   return className ? <div className={className}>{markdown}</div> : markdown;
 }

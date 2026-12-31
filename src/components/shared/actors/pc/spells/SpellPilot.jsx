@@ -22,6 +22,7 @@ import {
 } from "@mui/icons-material";
 import { useTranslate } from "/src/translation/translate";
 import ReactMarkdown from "/src/components/common/Markdown";
+import remarkBreaks from "remark-breaks";
 import { useCustomTheme } from "/src/hooks/useCustomTheme";
 import { availableFrames } from "/src/libs/pilotVehicleData";
 import VehicleModule from "./VehicleModule";
@@ -199,14 +200,15 @@ function ThemedSpellPilot({
           </Icon>
           <Typography variant="h4">{t("pilot_details")}</Typography>
         </AccordionSummary>
-        <AccordionDetails sx={{ py: "6px", px: "12px" }}>
-          <ReactMarkdown
-            components={{
-              p: ({ node: _n, ...props }) => (
-                <p style={{ margin: 0 }} {...props} />
-              ),
-            }}
-          >
+        <AccordionDetails
+          sx={{
+            py: "6px",
+            px: "12px",
+            "& p": { m: 0 },
+            "& p + p": { mt: 1 },
+          }}
+        >
+          <ReactMarkdown remarkPlugins={[remarkBreaks]}>
             {t("pilot_details_1")}
           </ReactMarkdown>
         </AccordionDetails>

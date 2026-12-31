@@ -18,6 +18,7 @@ import {
 } from "@mui/icons-material";
 import { useTranslate } from "/src/translation/translate";
 import ReactMarkdown from "/src/components/common/Markdown";
+import remarkBreaks from "remark-breaks";
 import { useCustomTheme } from "/src/hooks/useCustomTheme";
 import Clock from "/src/components/shared/actors/pc/playerSheet/Clock";
 import ClockStepper from "/src/components/shared/common/ClockStepper";
@@ -86,14 +87,15 @@ function ThemedSpellGift({ gift, isEditMode, onEdit, onClockChange }) {
           </Icon>
           <Typography variant="h4">{t("esper_details")}</Typography>
         </AccordionSummary>
-        <AccordionDetails sx={{ py: "6px", px: "12px" }}>
-          <ReactMarkdown
-            components={{
-              p: ({ _node, ...props }) => (
-                <p style={{ margin: 0 }} {...props} />
-              ),
-            }}
-          >
+        <AccordionDetails
+          sx={{
+            py: "6px",
+            px: "12px",
+            "& p": { m: 0 },
+            "& p + p": { mt: 1 },
+          }}
+        >
+          <ReactMarkdown remarkPlugins={[remarkBreaks]}>
             {t("esper_details_1")}
           </ReactMarkdown>
         </AccordionDetails>
