@@ -327,7 +327,7 @@ export const STATIC_THEME_COMPONENTS: Components<Theme> = {
         textShadow: "var(--fu-text-shadow)",
         zIndex: 1,
         "&.Mui-selected": {
-          color: "var(--fu-tab-selected-color)",
+          color: "var(--fu-tab-selected-text)",
         },
       },
     },

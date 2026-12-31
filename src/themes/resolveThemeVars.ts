@@ -260,7 +260,9 @@ export function resolveThemeVars({
         : `linear-gradient(${gradDir}deg, #ffffff 0%, ${mixAlpha(palette.ternary, 98)} 100%)`;
 
   const dialogTitleBg = !gradientsOn
-    ? mixAlpha(palette.paper, isDark ? 95 : 98)
+    ? isDark
+      ? mixAlpha(palette.paper, 95)
+      : palette.primary
     : isDark
       ? `linear-gradient(${gradDir}deg, ${mixAlpha(palette.secondary, 78)} 0%, ${mixAlpha(palette.primary, 92)} 100%)`
       : `linear-gradient(${gradDir}deg, ${mixAlpha(palette.secondary, 90)} 0%, ${mixAlpha(palette.primary, 94)} 100%)`;
@@ -457,7 +459,7 @@ export function resolveThemeVars({
       "--fu-surface-end": surfaceEnd,
       "--fu-text-primary": resolvedTextPrimary,
       "--fu-text-secondary": resolvedTextSecondary,
-      "--fu-heading-color": eff.headingColor ?? resolvedTextPrimary,
+      "--fu-heading-color": eff.headingColor ?? "",
       "--fu-divider": divider,
       "--fu-panel-radius": `${panelRadius}px`,
       "--fu-control-radius": `${controlRadius}px`,
@@ -478,13 +480,16 @@ export function resolveThemeVars({
       "--fu-dialog-title-color": dialogTitleColor,
       "--fu-tabs-bg": tabsBg,
       "--fu-tab-indicator-bg": !gradientsOn
-        ? mixAlpha(palette.primary, 60)
+        ? palette.primary
         : `linear-gradient(${gradDir}deg, ${mixAlpha(palette.secondary, isDark ? 50 : 35)} 0%, ${mixAlpha(palette.primary, isDark ? 55 : 35)} 100%)`,
       "--fu-tab-indicator-border": `1px solid ${mixAlpha(palette.quaternary, isDark ? 80 : 50)}`,
       "--fu-tab-color": isDark
         ? mixAlpha(palette.secondary, 90)
         : palette.quaternary,
       "--fu-tab-selected-color": tabSelectedColor,
+      "--fu-tab-selected-text": !gradientsOn
+        ? dialogTitleColor
+        : tabSelectedColor,
       "--fu-link-color": hasExplicitAccent
         ? palette.accent
         : isDark
