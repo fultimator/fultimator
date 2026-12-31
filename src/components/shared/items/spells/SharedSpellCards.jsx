@@ -2921,7 +2921,21 @@ export const SharedMagichantCard = React.memo(function SharedMagichantCard({
                 component="div"
                 sx={{ color: "text.secondary", "& p": { margin: 0 } }}
               >
-                {item.type ? md(t(item.type)) : "-"}
+                {item.type
+                  ? md(
+                      (() => {
+                        const str = String(item.type);
+                        const capKey =
+                          str.charAt(0).toUpperCase() + str.slice(1);
+                        const translated = t(capKey);
+                        if (translated !== capKey) return translated;
+                        const fallback = t(str);
+                        return (
+                          fallback.charAt(0).toUpperCase() + fallback.slice(1)
+                        );
+                      })(),
+                    )
+                  : "-"}
               </Typography>
             </Grid>
             <Grid size={3} sx={{ textAlign: "center" }}>

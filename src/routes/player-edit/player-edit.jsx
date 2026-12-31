@@ -2126,7 +2126,7 @@ export default function PlayerEdit() {
 const Tab = styled(Button, {
   shouldForwardProp: (prop) => prop !== "isActive",
 })(({ theme, isActive }) => ({
-  fontFamily: "IBM Plex Sans, sans-serif",
+  fontFamily: theme.typography.fontFamily,
   color: isActive
     ? theme.palette.primary.contrastText
     : theme.palette.text.primary,
@@ -2160,7 +2160,6 @@ function TabPanel({ children, value, currentValue }) {
     <Box
       sx={{
         width: "100%",
-        fontFamily: "IBM Plex Sans, sans-serif",
         fontSize: "0.875rem",
       }}
     >

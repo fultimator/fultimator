@@ -1319,12 +1319,21 @@ export function AutocompleteRenderer({
   const selectedSingle =
     typeof value === "string" && value.trim().length > 0 ? value : null;
 
-  const inputRef = React.useRef<string>(typeof value === "string" ? value : "");
+  const getLabel = (opt: string) => {
+    const found = options.find((o) => o.value === opt);
+    if (!found) return String(opt);
+    if (found.label === found.value) return found.value as string;
+    return translateOrHumanize(t, found.label);
+  };
+
+  const currentLabel =
+    typeof value === "string" && value ? getLabel(value) : "";
+  const inputRef = React.useRef<string>(currentLabel);
   React.useEffect(() => {
     if (freeSolo && !multiple && typeof value === "string") {
-      inputRef.current = value;
+      inputRef.current = currentLabel;
     }
-  }, [value, freeSolo, multiple]);
+  }, [value, currentLabel, freeSolo, multiple]);
 
   if (noOptionsText !== undefined && options.length === 0) {
     return (
@@ -1359,8 +1368,14 @@ export function AutocompleteRenderer({
       onBlur={
         freeSolo && !multiple
           ? () => {
-              if (inputRef.current !== (value ?? ""))
-                onCommit(inputRef.current);
+              if (inputRef.current !== currentLabel) {
+                const matched = options.find(
+                  (o) =>
+                    o.value === inputRef.current ||
+                    getLabel(o.value as string) === inputRef.current,
+                );
+                onCommit(matched ? matched.value : inputRef.current);
+              }
             }
           : undefined
       }
@@ -1373,13 +1388,7 @@ export function AutocompleteRenderer({
             : (newValue ?? ""),
         )
       }
-      getOptionLabel={(opt: string) => {
-        const found = options.find((o) => o.value === opt);
-        if (!found) return String(opt);
-        // Raw-key options (label === value): show the key as-is in the input
-        if (found.label === found.value) return found.value as string;
-        return translateOrHumanize(t, found.label);
-      }}
+      getOptionLabel={getLabel}
       renderOption={(props: object, opt: string) => {
         const found = options.find((o) => o.value === opt);
         const human = found ? translateOrHumanize(t, found.label) : String(opt);

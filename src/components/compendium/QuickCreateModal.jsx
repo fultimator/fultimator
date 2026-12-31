@@ -1287,7 +1287,7 @@ function PlayerSpellPanel() {
           {/* Pilot-vehicle custom UI - not schema-driven */}
           {spellType === "pilot-vehicle" && activeTabKey === "attributes" && (
             <>
-              <Grid size={12}>
+              <Grid size={12} sx={{ mt: 1.5, mb: 1.5 }}>
                 <ToggleButtonGroup
                   value={pilotSubtype}
                   exclusive

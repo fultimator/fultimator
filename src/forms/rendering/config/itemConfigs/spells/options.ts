@@ -100,7 +100,10 @@ const mkKeyOptions = (key: string) =>
     ),
   ).map((v) => ({ value: v, label: v }));
 
-export const MAGICHANT_KEY_TYPES = mkKeyOptions("type");
+export const MAGICHANT_KEY_TYPES = mkKeyOptions("type").map((opt) => ({
+  value: opt.value,
+  label: opt.value.charAt(0).toUpperCase() + opt.value.slice(1),
+}));
 export const MAGICHANT_KEY_STATUSES = mkKeyOptions("status");
 export const MAGICHANT_KEY_ATTRIBUTES = mkKeyOptions("attribute");
 export const MAGICHANT_KEY_RECOVERIES = mkKeyOptions("recovery");
