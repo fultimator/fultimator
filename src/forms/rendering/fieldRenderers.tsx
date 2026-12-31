@@ -206,6 +206,8 @@ export function ColorRenderer({
       </Typography>
       <BevelColorPicker
         value={color}
+        defaultValue="#888888"
+        showPaletteRefs={false}
         onChange={disabled ? () => {} : onCommit}
         onReset={() => onCommit("#888888")}
       />

@@ -11101,7 +11101,7 @@
   },
   {
     "key": "One equipped weapon",
-    "en": "One equipped **weapon**",
+    "en": "One equipped weapon",
     "it": "Un’arma equipaggiata",
     "de": "Eine ausgerüstete Waffe",
     "fr": "Une arme équipée",
@@ -30300,6 +30300,66 @@
     "zh-CN": "Could not load this encounter."
   },
   {
+    "key": "Edit Ritual",
+    "en": "Edit Ritual",
+    "it": "Edit Ritual",
+    "de": "Edit Ritual",
+    "fr": "Edit Ritual",
+    "es": "Edit Ritual",
+    "pt-BR": "Edit Ritual",
+    "ru": "Edit Ritual",
+    "pl": "Edit Ritual",
+    "zh-CN": "Edit Ritual"
+  },
+  {
+    "key": "New Ritual",
+    "en": "New Ritual",
+    "it": "New Ritual",
+    "de": "New Ritual",
+    "fr": "New Ritual",
+    "es": "New Ritual",
+    "pt-BR": "New Ritual",
+    "ru": "New Ritual",
+    "pl": "New Ritual",
+    "zh-CN": "New Ritual"
+  },
+  {
+    "key": "Edit Project",
+    "en": "Edit Project",
+    "it": "Edit Project",
+    "de": "Edit Project",
+    "fr": "Edit Project",
+    "es": "Edit Project",
+    "pt-BR": "Edit Project",
+    "ru": "Edit Project",
+    "pl": "Edit Project",
+    "zh-CN": "Edit Project"
+  },
+  {
+    "key": "New Project",
+    "en": "New Project",
+    "it": "New Project",
+    "de": "New Project",
+    "fr": "New Project",
+    "es": "New Project",
+    "pt-BR": "New Project",
+    "ru": "New Project",
+    "pl": "New Project",
+    "zh-CN": "New Project"
+  },
+  {
+    "key": "quality_generator_placeholder",
+    "en": "Click Generate to create a random quality effect.",
+    "it": "Click Generate to create a random quality effect.",
+    "de": "Click Generate to create a random quality effect.",
+    "fr": "Click Generate to create a random quality effect.",
+    "es": "Click Generate to create a random quality effect.",
+    "pt-BR": "Click Generate to create a random quality effect.",
+    "ru": "Click Generate to create a random quality effect.",
+    "pl": "Click Generate to create a random quality effect.",
+    "zh-CN": "Click Generate to create a random quality effect."
+  },
+  {
     "key": "shared.fuid",
     "en": "FUID",
     "it": "FUID",
@@ -30574,6 +30634,18 @@
     "ru": "Cost",
     "pl": "Cost",
     "zh-CN": "花费"
+  },
+  {
+    "key": "shared.quantity",
+    "en": "Quantity",
+    "it": "Quantity",
+    "de": "Quantity",
+    "fr": "Quantity",
+    "es": "Quantity",
+    "pt-BR": "Quantity",
+    "ru": "Quantity",
+    "pl": "Quantity",
+    "zh-CN": "Quantity"
   },
   {
     "key": "shared.cost.resource",

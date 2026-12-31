@@ -86,6 +86,7 @@ function useColorPickerState(
 export interface BevelColorPickerProps {
   value: string | null;
   defaultValue?: string | null;
+  showPaletteRefs?: boolean;
   onChange: (value: string) => void;
   onReset: () => void;
 }
@@ -93,6 +94,7 @@ export interface BevelColorPickerProps {
 export const BevelColorPicker = React.memo(function BevelColorPicker({
   value,
   defaultValue = null,
+  showPaletteRefs = true,
   onChange,
   onReset,
 }: BevelColorPickerProps) {
@@ -261,90 +263,96 @@ export const BevelColorPicker = React.memo(function BevelColorPicker({
         </ButtonBase>
       </Tooltip>
 
-      <Box sx={{ display: "flex", gap: 0.5, alignItems: "center" }}>
-        {PALETTE_COLOR_REFS.map((ref) => {
-          const isSelected = activeRef === ref;
-          const swatchColor = paletteRefs[ref];
-          const textColor = getSwatchTextColor(swatchColor);
-          return (
-            <Tooltip key={ref} title={PALETTE_REF_META[ref].label}>
-              <ButtonBase
-                type="button"
-                aria-label={PALETTE_REF_META[ref].label}
-                aria-pressed={isSelected}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  if (isSelected) onReset();
-                  else onChange(ref);
-                }}
-                sx={{
-                  position: "relative",
-                  minWidth: 36,
-                  height: 36,
-                  borderRadius: 1,
-                  backgroundColor: swatchColor,
-                  ...(isSelected ? activeRingSx : inactiveRingSx),
-                  display: "inline-flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  transition:
-                    "transform 0.15s ease, opacity 0.15s ease, box-shadow 0.15s ease",
-                  "&:hover": { transform: "scale(1.06)", opacity: 1 },
-                  "&.Mui-focusVisible": {
-                    outline: "2px solid",
-                    outlineColor: "primary.main",
-                    outlineOffset: 2,
-                  },
-                }}
-              >
-                <Typography
-                  variant="caption"
+      {showPaletteRefs && (
+        <Box sx={{ display: "flex", gap: 0.5, alignItems: "center" }}>
+          {PALETTE_COLOR_REFS.map((ref) => {
+            const isSelected = activeRef === ref;
+            const swatchColor = paletteRefs[ref];
+            const textColor = getSwatchTextColor(swatchColor);
+            return (
+              <Tooltip key={ref} title={PALETTE_REF_META[ref].label}>
+                <ButtonBase
+                  type="button"
+                  aria-label={PALETTE_REF_META[ref].label}
+                  aria-pressed={isSelected}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    if (isSelected) onReset();
+                    else onChange(ref);
+                  }}
                   sx={{
-                    fontWeight: 800,
-                    fontSize: "0.75rem",
-                    lineHeight: 1,
-                    color: textColor,
-                    textShadow: "none",
-                    userSelect: "none",
+                    position: "relative",
+                    minWidth: 36,
+                    height: 36,
+                    borderRadius: 1,
+                    backgroundColor: swatchColor,
+                    ...(isSelected ? activeRingSx : inactiveRingSx),
+                    display: "inline-flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    transition:
+                      "transform 0.15s ease, opacity 0.15s ease, box-shadow 0.15s ease",
+                    "&:hover": { transform: "scale(1.06)", opacity: 1 },
+                    "&.Mui-focusVisible": {
+                      outline: "2px solid",
+                      outlineColor: "primary.main",
+                      outlineOffset: 2,
+                    },
                   }}
                 >
-                  {PALETTE_REF_META[ref].short}
-                </Typography>
-                {isSelected && (
-                  <Box
+                  <Typography
+                    variant="caption"
                     sx={{
-                      position: "absolute",
-                      top: -5,
-                      right: -5,
-                      width: 14,
-                      height: 14,
-                      borderRadius: "50%",
-                      bgcolor:
-                        theme.palette.mode === "dark"
-                          ? "#ffffff"
-                          : "primary.main",
-                      color:
-                        theme.palette.mode === "dark" ? "#000000" : "#ffffff",
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "center",
-                      boxShadow: "0 1px 3px rgba(0,0,0,0.65)",
-                      pointerEvents: "none",
+                      fontWeight: 800,
+                      fontSize: "0.75rem",
+                      lineHeight: 1,
+                      color: textColor,
+                      textShadow: "none",
+                      userSelect: "none",
                     }}
                   >
-                    <CheckIcon sx={{ fontSize: "0.65rem" }} />
-                  </Box>
-                )}
-              </ButtonBase>
-            </Tooltip>
-          );
-        })}
-      </Box>
+                    {PALETTE_REF_META[ref].short}
+                  </Typography>
+                  {isSelected && (
+                    <Box
+                      sx={{
+                        position: "absolute",
+                        top: -5,
+                        right: -5,
+                        width: 14,
+                        height: 14,
+                        borderRadius: "50%",
+                        bgcolor:
+                          theme.palette.mode === "dark"
+                            ? "#ffffff"
+                            : "primary.main",
+                        color:
+                          theme.palette.mode === "dark" ? "#000000" : "#ffffff",
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        boxShadow: "0 1px 3px rgba(0,0,0,0.65)",
+                        pointerEvents: "none",
+                      }}
+                    >
+                      <CheckIcon sx={{ fontSize: "0.65rem" }} />
+                    </Box>
+                  )}
+                </ButtonBase>
+              </Tooltip>
+            );
+          })}
+        </Box>
+      )}
 
-      {value && (
-        <Tooltip title="Reset to scheme default">
+      {value && (showPaletteRefs || value !== defaultValue) && (
+        <Tooltip
+          title={showPaletteRefs ? "Reset to scheme default" : "Reset color"}
+        >
           <IconButton
-            aria-label="Reset to scheme default"
+            aria-label={
+              showPaletteRefs ? "Reset to scheme default" : "Reset color"
+            }
             onClick={onReset}
             sx={{ width: 36, height: 36 }}
           >
@@ -365,93 +373,95 @@ export const BevelColorPicker = React.memo(function BevelColorPicker({
         }}
       >
         <Stack spacing={1} sx={{ width: 240 }}>
-          <Box>
-            <Typography
-              variant="caption"
-              sx={{ color: "text.secondary", display: "block", mb: 0.5 }}
-            >
-              Theme Color Reference
-            </Typography>
-            <Box
-              sx={{
-                display: "grid",
-                gridTemplateColumns: "repeat(5, 1fr)",
-                gap: 0.75,
-              }}
-            >
-              {PALETTE_COLOR_REFS.map((ref) => {
-                const isSelected = activeRef === ref;
-                const swatchColor = paletteRefs[ref];
-                return (
-                  <Tooltip key={ref} title={PALETTE_REF_META[ref].label}>
-                    <ButtonBase
-                      type="button"
-                      aria-label={PALETTE_REF_META[ref].label}
-                      aria-pressed={isSelected}
-                      onClick={() => {
-                        onChange(ref);
-                        setAnchorEl(null);
-                      }}
-                      sx={{
-                        position: "relative",
-                        height: 36,
-                        borderRadius: 1,
-                        backgroundColor: swatchColor,
-                        ...(isSelected ? activeRingSx : inactiveRingSx),
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "center",
-                        transition:
-                          "transform 0.15s ease, opacity 0.15s ease, box-shadow 0.15s ease",
-                        "&:hover": { transform: "scale(1.06)", opacity: 1 },
-                      }}
-                    >
-                      <Typography
-                        variant="caption"
+          {showPaletteRefs && (
+            <Box>
+              <Typography
+                variant="caption"
+                sx={{ color: "text.secondary", display: "block", mb: 0.5 }}
+              >
+                Theme Color Reference
+              </Typography>
+              <Box
+                sx={{
+                  display: "grid",
+                  gridTemplateColumns: "repeat(5, 1fr)",
+                  gap: 0.75,
+                }}
+              >
+                {PALETTE_COLOR_REFS.map((ref) => {
+                  const isSelected = activeRef === ref;
+                  const swatchColor = paletteRefs[ref];
+                  return (
+                    <Tooltip key={ref} title={PALETTE_REF_META[ref].label}>
+                      <ButtonBase
+                        type="button"
+                        aria-label={PALETTE_REF_META[ref].label}
+                        aria-pressed={isSelected}
+                        onClick={() => {
+                          onChange(ref);
+                          setAnchorEl(null);
+                        }}
                         sx={{
-                          fontWeight: 800,
-                          fontSize: "0.75rem",
-                          lineHeight: 1,
-                          color: getSwatchTextColor(swatchColor),
-                          textShadow: "none",
-                          userSelect: "none",
+                          position: "relative",
+                          height: 36,
+                          borderRadius: 1,
+                          backgroundColor: swatchColor,
+                          ...(isSelected ? activeRingSx : inactiveRingSx),
+                          display: "flex",
+                          alignItems: "center",
+                          justifyContent: "center",
+                          transition:
+                            "transform 0.15s ease, opacity 0.15s ease, box-shadow 0.15s ease",
+                          "&:hover": { transform: "scale(1.06)", opacity: 1 },
                         }}
                       >
-                        {PALETTE_REF_META[ref].short}
-                      </Typography>
-                      {isSelected && (
-                        <Box
+                        <Typography
+                          variant="caption"
                           sx={{
-                            position: "absolute",
-                            top: -5,
-                            right: -5,
-                            width: 14,
-                            height: 14,
-                            borderRadius: "50%",
-                            bgcolor:
-                              theme.palette.mode === "dark"
-                                ? "#ffffff"
-                                : "primary.main",
-                            color:
-                              theme.palette.mode === "dark"
-                                ? "#000000"
-                                : "#ffffff",
-                            display: "flex",
-                            alignItems: "center",
-                            justifyContent: "center",
-                            boxShadow: "0 1px 3px rgba(0,0,0,0.65)",
-                            pointerEvents: "none",
+                            fontWeight: 800,
+                            fontSize: "0.75rem",
+                            lineHeight: 1,
+                            color: getSwatchTextColor(swatchColor),
+                            textShadow: "none",
+                            userSelect: "none",
                           }}
                         >
-                          <CheckIcon sx={{ fontSize: "0.65rem" }} />
-                        </Box>
-                      )}
-                    </ButtonBase>
-                  </Tooltip>
-                );
-              })}
+                          {PALETTE_REF_META[ref].short}
+                        </Typography>
+                        {isSelected && (
+                          <Box
+                            sx={{
+                              position: "absolute",
+                              top: -5,
+                              right: -5,
+                              width: 14,
+                              height: 14,
+                              borderRadius: "50%",
+                              bgcolor:
+                                theme.palette.mode === "dark"
+                                  ? "#ffffff"
+                                  : "primary.main",
+                              color:
+                                theme.palette.mode === "dark"
+                                  ? "#000000"
+                                  : "#ffffff",
+                              display: "flex",
+                              alignItems: "center",
+                              justifyContent: "center",
+                              boxShadow: "0 1px 3px rgba(0,0,0,0.65)",
+                              pointerEvents: "none",
+                            }}
+                          >
+                            <CheckIcon sx={{ fontSize: "0.65rem" }} />
+                          </Box>
+                        )}
+                      </ButtonBase>
+                    </Tooltip>
+                  );
+                })}
+              </Box>
             </Box>
-          </Box>
+          )}
           <Box
             onPointerDown={(e) => e.stopPropagation()}
             sx={{

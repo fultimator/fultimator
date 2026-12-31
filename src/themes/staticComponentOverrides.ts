@@ -298,11 +298,12 @@ export const STATIC_THEME_COMPONENTS: Components<Theme> = {
         borderRadius: 0,
         zIndex: 0,
         background: "var(--fu-tab-indicator-bg)",
-        border: "var(--fu-tab-indicator-border)",
+        boxShadow: "var(--fu-tab-indicator-shadow)",
         boxSizing: "border-box",
       },
       root: {
         minHeight: 34,
+        overflow: "hidden",
         borderTop: "var(--fu-panel-border-top)",
         borderRight: "var(--fu-panel-border-right)",
         borderBottom: "var(--fu-panel-border-bottom)",

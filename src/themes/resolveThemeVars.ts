@@ -272,7 +272,7 @@ export function resolveThemeVars({
   const tabsBg = !gradientsOn
     ? paperBg
     : isDark
-      ? `linear-gradient(180deg, color-mix(in srgb, ${palette.primary} 75%, ${palette.secondary}) 0%, ${palette.quaternary} 100%)`
+      ? `linear-gradient(180deg, color-mix(in srgb, ${palette.primary} 38%, ${palette.paper}) 0%, ${palette.paper} 100%)`
       : `linear-gradient(180deg, rgba(255, 255, 255, 0.92) 0%, ${palette.ternary} 100%)`;
 
   const isMetallicWindow = isMetallicDark && bevelEnabled;
@@ -479,17 +479,19 @@ export function resolveThemeVars({
       "--fu-dialog-title-bg": dialogTitleBg,
       "--fu-dialog-title-color": dialogTitleColor,
       "--fu-tabs-bg": tabsBg,
-      "--fu-tab-indicator-bg": !gradientsOn
-        ? palette.primary
-        : `linear-gradient(${gradDir}deg, ${mixAlpha(palette.secondary, isDark ? 50 : 35)} 0%, ${mixAlpha(palette.primary, isDark ? 55 : 35)} 100%)`,
-      "--fu-tab-indicator-border": `1px solid ${mixAlpha(palette.quaternary, isDark ? 80 : 50)}`,
+      "--fu-tab-indicator-bg": nearBlackDark
+        ? "rgba(255, 255, 255, 0.16)"
+        : !gradientsOn
+          ? palette.primary
+          : `linear-gradient(${gradDir}deg, color-mix(in srgb, ${palette.primary} 78%, ${palette.secondary}) 0%, ${palette.primary} 100%)`,
+      "--fu-tab-indicator-shadow": gradientsOn
+        ? "inset 0 1px 0 rgba(255, 255, 255, 0.22)"
+        : "none",
       "--fu-tab-color": isDark
         ? mixAlpha(palette.secondary, 90)
         : palette.quaternary,
       "--fu-tab-selected-color": tabSelectedColor,
-      "--fu-tab-selected-text": !gradientsOn
-        ? dialogTitleColor
-        : tabSelectedColor,
+      "--fu-tab-selected-text": isDark ? "#f4f8ff" : "#ffffff",
       "--fu-link-color": hasExplicitAccent
         ? palette.accent
         : isDark
